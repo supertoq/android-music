@@ -3,6 +3,7 @@
 package sh.hnet.music.ui.player
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -259,8 +261,24 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDuratio
             position = target
         },
         interactionSource = interaction,
-        thumb = { SliderDefaults.Thumb(interactionSource = interaction, isVertical = false, thumbSize = DpSize(4.dp, 44.dp)) },
-        track = { current -> SliderDefaults.Track(sliderState = current, modifier = Modifier.height(16.dp)) },
+        // A dot as the handle (the box around it keeps the tall touch area) on a thin, quiet track
+        thumb = {
+            Box(Modifier.size(DpSize(14.dp, 44.dp)), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(14.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
+            }
+        },
+        track = { current ->
+            SliderDefaults.Track(
+                sliderState = current,
+                modifier = Modifier.height(4.dp),
+                colors = SliderDefaults.colors(
+                    activeTrackColor = MaterialTheme.colorScheme.secondary,
+                    inactiveTrackColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                ),
+                drawStopIndicator = null,
+                thumbTrackGapSize = 4.dp,
+            )
+        },
         modifier = Modifier.semantics {
             stateDescription = value
             customActions = listOf(
