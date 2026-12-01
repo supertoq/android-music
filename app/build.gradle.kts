@@ -15,7 +15,7 @@ android {
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = "sh.hnet.music"
+        applicationId = "io.github.supertoq.music.android"
         minSdk = 34
         targetSdk = 37
         versionCode = 9
