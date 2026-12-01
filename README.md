@@ -1,12 +1,11 @@
 # <img src="metadata/en-US/icon.png" width="42"/> Music
 
 A private, offline music player for Android with DSD, bit-perfect USB output and a parametric equalizer.
+This repository is a personal fork of [Original Project](https://github.com/legal-hkr/music). I have modified it to suit my personal needs. Changes in this repository are my own and are not necessarily part of, or endorsed by, the original project.
 
-**Current version**: v0.3.5
+Please refer to the original repository for the upstream project, its authors, and applicable license.
 
-Source code and releases: [git.hnet.sh/hkr/music](https://git.hnet.sh/hkr/music)
-
-Bug reports and feature requests: [github.com/legal-hkr/music](https://github.com/legal-hkr/music/issues)
+**Current version**: v0.1.2 (based 0.3.5)
 
 ## Overview
 
@@ -14,7 +13,7 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 
 ## Screenshots
 
-<img src="metadata/en-US/images/phoneScreenshots/1.png" width="200"/> <img src="metadata/en-US/images/phoneScreenshots/2.png" width="200"/> <img src="metadata/en-US/images/phoneScreenshots/3.png" width="200"/> <img src="metadata/en-US/images/phoneScreenshots/4.png" width="200"/> <img src="metadata/en-US/images/phoneScreenshots/5.png" width="200"/> <img src="metadata/en-US/images/phoneScreenshots/6.png" width="200"/>
+- ...
 
 ## Features
 
@@ -45,14 +44,11 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 
 ### Interface
 
-- **Material 3 Expressive** design with your phone’s colors
-- **Home-screen widgets**: Now playing with playback controls, a playlist of your choice to play or shuffle, and the covers of your most played albums; all sit directly on the wallpaper, without a background
+- ...
 
 ### Settings
 
 - **Backup and restore** of settings, playlists, equalizer presets and remembered devices to a file you choose, also offered on the first start
-- **Language**: English or Polish, independent of the system language
-- **What’s new**, the **license** and the open-source licenses, readable offline
 
 ## Requirements
 
@@ -62,7 +58,7 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 ## Building
 
 ```bash
-git clone https://git.hnet.sh/hkr/music.git
+git clone https://github.com/supertoq/android-music
 cd music
 ./gradlew assembleDebug
 ```
@@ -71,10 +67,7 @@ Set the Android SDK path in `local.properties` (`sdk.dir=…`) first. Unit tests
 
 ## Contributing
 
-Development happens on [git.hnet.sh](https://git.hnet.sh/hkr/music), where the releases are published too. The [GitHub repository](https://github.com/legal-hkr/music) is a read-only mirror, updated on every push, and the place to report problems:
-
-- **Issues**: Open them on [GitHub](https://github.com/legal-hkr/music/issues), with the app version and your Android version
-- **Pull requests**: Welcome on GitHub as well, but they can’t be merged there – accepted changes are applied on git.hnet.sh and reach the mirror from there, so the pull request itself ends up closed rather than merged
+If you’d like to contribute to the original project, please see https://git.hnet.sh/hkr/music.
 
 ## Tech stack
 
@@ -89,8 +82,12 @@ Development happens on [git.hnet.sh](https://git.hnet.sh/hkr/music), where the r
 
 ## License
 
-[GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.en.html)
+This project is a modified fork of [Original Project](https://git.hnet.sh/hkr/music). The original project is licensed under the GNU General Public License v3.0 [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.en.html).
+
+This fork retains the GPL-3.0 license. The original authors retain their copyright in the original code. My changes are identified in the relevant files or commit history.
+
 
 ## Acknowledgments
-
-- [Claude](https://claude.ai) by Anthropic – AI assistant that provided valuable support during the development process, helping with code implementation, architecture decisions, and documentation
+  
+- I gratefully acknowledge and respect the work of the original authors and contributors. Thank you for making this project available and for your contributions to the open-source community.
+- [Claude](https://claude.ai) by Anthropic – AI assistant that provided valuable support during the development process, helping with code implementation, architecture decisions, and documentation.
