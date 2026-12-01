@@ -1,27 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Music's mark: a note with a curved flag in a teal gradient. The artwork is drawn on a 512 grid and moved by 128 on the 768-unit canvas of the 108 dp adaptive icon: the note is 48 dp tall, inside the 66 dp safe zone. Also the in-app logo (About, the welcome wizard).
+    Music's mark: a note with a square flag in light orange (the accent color, ui/theme/Theme.kt). The artwork is drawn on a 768-unit canvas of the 108 dp adaptive icon: the note is 340 units (about 48 dp) tall, centered, inside the 66 dp safe zone. Also the in-app logo (About, the welcome wizard).
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="768"
     android:viewportHeight="768">
     <group
-        android:translateX="128"
-        android:translateY="128">
-        <path android:pathData="M241,85 C272,118 410,148 392,236 C386,264 366,286 338,298 C352,272 350,244 330,226 C314,212 296,206 275,204 V350 A76,76 0 1,1 241,286.7 Z">
-            <aapt:attr name="android:fillColor">
-                <gradient
-                    android:type="linear"
-                    android:startX="388"
-                    android:startY="85"
-                    android:endX="123"
-                    android:endY="426"
-                    android:startColor="#FF5CF0D0"
-                    android:endColor="#FF06708F" />
-            </aapt:attr>
-        </path>
+        android:pivotX="0"
+        android:pivotY="0"
+        android:scaleX="3.3"
+        android:scaleY="3.3"
+        android:translateX="-111"
+        android:translateY="-91.2">
+        <path
+            android:fillColor="#FFFFB366"
+            android:pathData="M150,93 H185 V116 H161 V172 H150 Z M161,172 A23,23 0 1,1 115,172 A23,23 0 1,1 161,172 Z" />
     </group>
 </vector>

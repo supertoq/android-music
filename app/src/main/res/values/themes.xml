@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Window theme only; the UI is themed in Compose (ui/theme). -->
-    <style name="Theme.Music" parent="@android:style/Theme.DeviceDefault.DayNight">
+    <!-- Window theme only; the UI is themed in Compose (ui/theme). Always dark with a black window. -->
+    <style name="Theme.Music" parent="@android:style/Theme.DeviceDefault">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/black</item>
     </style>
 </resources>

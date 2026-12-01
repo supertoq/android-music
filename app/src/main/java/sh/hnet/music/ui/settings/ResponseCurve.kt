@@ -40,6 +40,7 @@ import sh.hnet.music.playback.EqFilter
 import sh.hnet.music.playback.EqSettings
 import sh.hnet.music.playback.Equalizer
 import sh.hnet.music.ui.player.decibels
+import sh.hnet.music.ui.theme.AccentColor
 
 /**
  * The equalizer's response curve (SPEC-equalizer §4): the combined response of the enabled filters
@@ -60,7 +61,7 @@ fun ResponseCurve(settings: EqSettings, applied: Boolean, edited: EqFilter?, tag
     val range by animateFloatAsState(if (wide) WIDE_DB else NARROW_DB, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "curveRange")
     val gridDb = if (wide) WIDE_DB / 2 else NARROW_DB / 2
 
-    val curveColor = if (applied) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+    val curveColor = if (applied) AccentColor else MaterialTheme.colorScheme.outline
     val zeroColor = MaterialTheme.colorScheme.outline
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val editedColor = MaterialTheme.colorScheme.tertiary

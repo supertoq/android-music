@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -88,6 +89,8 @@ import sh.hnet.music.ui.components.formatDuration
 import sh.hnet.music.ui.library.AddRequest
 import sh.hnet.music.ui.library.LocalAddToPlaylist
 import sh.hnet.music.ui.library.LocalStarring
+import sh.hnet.music.ui.theme.AccentColor
+import sh.hnet.music.ui.theme.OnAccentColor
 
 /**
  * Now playing (SPEC §9.2), full screen. [dragArea] goes on the top bar and the cover: a downward
@@ -187,7 +190,14 @@ private fun ColumnScope.Controls(
     val bitPerfect by (LocalContext.current.applicationContext as MusicApplication).bitPerfect.active.collectAsStateWithLifecycle()
     // Technical details: only here and on the details page (SPEC §2.5)
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.heightIn(min = 32.dp)) {
-        if (details != null) item { AssistChip(onClick = onDetails, label = { Text(techLabel(details)) }) }
+        if (details != null) item {
+            AssistChip(
+                onClick = onDetails,
+                label = { Text(techLabel(details)) },
+                colors = AssistChipDefaults.assistChipColors(containerColor = AccentColor, labelColor = OnAccentColor),
+                border = null,
+            )
+        }
         // Each chip opens what it is about: the file's details, the output's or the playback settings
         // Sent to the USB DAC unchanged: ReplayGain doesn't apply, so its chip gives way (SPEC §9.3)
         // A DSD file goes out bit-perfect only as DoP (converted to PCM it is float, never bit-perfect): the chip says which

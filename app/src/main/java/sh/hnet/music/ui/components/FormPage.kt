@@ -128,8 +128,8 @@ fun AppLogo(titleInset: Dp, modifier: Modifier = Modifier) {
 
 private val LOGO_SIZE = 144.dp
 
-/** Where the note starts in ic_launcher_foreground, as a share of its width (x 123 on the 512 grid, moved by 128 on the 768-unit canvas). */
-private const val LOGO_MARK_START = (128f + 123f) / 768f
+/** Where the note starts in ic_launcher_foreground, as a share of its width (x 268.5 on the 768-unit canvas). */
+private const val LOGO_MARK_START = 268.5f / 768f
 
-/** The empty band below the note, as a share of the height (the note ends at y 426 on the 512 grid). */
-private const val LOGO_EMPTY_BELOW = (768f - 128f - 426f) / 768f
+/** The empty band below the note, as a share of the height (the note ends at y 552.3 on the 768-unit canvas). */
+private const val LOGO_EMPTY_BELOW = (768f - 552.3f) / 768f
