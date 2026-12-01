@@ -388,6 +388,11 @@
     <string name="title_about_license">License</string>
     <string name="label_about_license_name" translatable="false">GNU General Public License v3.0 (GPL-3.0)</string>
     <string name="msg_license_english_only">Only the original English text is legally binding.</string>
+    <!-- Attribution on the license page: English only, like the license itself -->
+    <string name="title_license_attribution" translatable="false">Origin and attribution</string>
+    <string name="msg_license_attribution_origin" translatable="false">This app is a modified version of Music by HKr and is based on its source code, which is available at:</string>
+    <string name="msg_license_attribution_rights" translatable="false">The original work and its authorship belong to HKr, who published it under the GNU General Public License, version 3. This modified version builds on that work with respect and gratitude, and keeps its license, its copyright notices and its attribution intact.</string>
+    <string name="msg_license_attribution_changes" translatable="false">Modified in 2026 by supertoq. The changes concern the app’s appearance (design and layout); the audio playback is unchanged. They are marked here as section 5 of the license requires and are released under the same license, whose text follows below.</string>
     <string name="title_about_source">Source code</string>
     <string name="msg_no_browser">No app to open the link</string>
     <string name="whats_new_title">What’s new</string>

@@ -16,10 +16,13 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -56,7 +59,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -275,6 +280,12 @@ fun rememberMediaVolume(): MediaVolume {
     return volume
 }
 
+/** The buttons over the cover: black at 55 % opacity, so the cover shows through. */
+private val OVER_COVER_CONTAINER = Color.Black.copy(alpha = 0.55f)
+
+private val overCoverColors
+    @Composable get() = IconButtonDefaults.filledTonalIconButtonColors(containerColor = OVER_COVER_CONTAINER)
+
 /** How long the volume bar stays after the last touch (§4.2). */
 private const val VOLUME_BAR_MS = 5_000L
 
@@ -303,17 +314,18 @@ fun Modifier.closesVolumeBar(state: VolumeBarState): Modifier = composed {
 }
 
 /**
- * Volume (start) and Queue (end); Volume grows into the volume bar (§4), which closes on Back, a tap
+ * The buttons over the cover: Queue (start), Close (middle) and Volume (end); Volume grows into the volume bar (§4), which closes on Back, a tap
  * outside it, or 5 s after the last touch. The output music plays on is a button of that bar
  * (owner's decision 23.11.2026, over SPEC-output-and-grid §A2: the row keeps its symmetry); the
  * equalizer is reached from the output's page, its stage there (owner's decision 27.11.2026).
  */
 @Composable
-fun BottomRow(
+fun CoverButtons(
     bar: VolumeBarState,
     output: AudioOutput?,
     onOutput: () -> Unit,
     onQueue: () -> Unit,
+    onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val volume = rememberMediaVolume()
@@ -332,11 +344,18 @@ fun BottomRow(
             val shared = Modifier.sharedBounds(rememberSharedContentState("volume"), this@AnimatedContent)
             if (!isOpen) {
                 Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    FilledTonalIconButton(onClick = { bar.open = true; bar.touched++ }, modifier = shared.size(48.dp)) {
-                        Icon(painterResource(volume.icon), contentDescription = stringResource(R.string.content_description_volume))
-                    }
-                    FilledTonalIconButton(onClick = onQueue, modifier = Modifier.size(48.dp)) {
+                    FilledTonalIconButton(onClick = onQueue, colors = overCoverColors, modifier = Modifier.size(48.dp)) {
                         Icon(painterResource(R.drawable.ic_queue_music), contentDescription = stringResource(R.string.content_description_queue))
+                    }
+                    // A small line instead of a button, like a sheet's drag handle; a tap on it closes the screen too
+                    Box(
+                        Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = stringResource(R.string.content_description_close_now_playing), onClick = onClose),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(Modifier.size(width = 32.dp, height = 4.dp).background(Color.White.copy(alpha = 0.85f), RoundedCornerShape(2.dp)))
+                    }
+                    FilledTonalIconButton(onClick = { bar.open = true; bar.touched++ }, colors = overCoverColors, modifier = shared.size(48.dp)) {
+                        Icon(painterResource(volume.icon), contentDescription = stringResource(R.string.content_description_volume))
                     }
                 }
             } else {

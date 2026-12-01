@@ -13,22 +13,15 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import sh.hnet.music.BuildConfig
 import sh.hnet.music.R
-import sh.hnet.music.about.WhatsNew
 import sh.hnet.music.ui.components.SettingsGroup
 import sh.hnet.music.ui.components.SettingsLinkRow
 import sh.hnet.music.ui.components.SettingsNavigationRow
@@ -36,23 +29,17 @@ import sh.hnet.music.ui.components.SettingsNote
 import sh.hnet.music.ui.components.SettingsPage
 
 /** Where the source lives; handed to the browser (Music itself has no network access). */
-const val SOURCE_ADDRESS = "git.hnet.sh/hkr/music"
+const val SOURCE_ADDRESS = "github.com/supertoq/android-music"
 
 /**
- * Settings › About, as ComfyChair's: the app's mark, name and version, then What's new (badge New
- * until opened for this version), License with the open-source licenses under it, Source code; then
- * the privacy note.
+ * Settings › About, as ComfyChair's: the app's mark, name and version, then License with the open-source
+ * licenses under it, Source code; then the privacy note. What's new is no longer a row here (its page
+ * and the update notice still exist); [onOpenWhatsNew] is kept for the row that may take its place.
  */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun AboutScreen(onBack: () -> Unit, onOpenWhatsNew: () -> Unit, onOpenLicense: () -> Unit, onOpenLicenses: () -> Unit) {
     val context = LocalContext.current
-    // No row without this version's notes; the badge until the page was opened (checked again on coming back)
-    val notes = remember { WhatsNew.notes(context) }
-    var seen by remember { mutableStateOf(true) }
-    LifecycleResumeEffect(Unit) {
-        seen = WhatsNew.isSeen(context)
-        onPauseOrDispose { }
-    }
     val version = BuildConfig.VERSION_NAME.removePrefix("v")
     val noBrowser = stringResource(R.string.msg_no_browser)
     SettingsPage(title = stringResource(R.string.title_settings_about), onBack = onBack) {
@@ -63,20 +50,7 @@ fun AboutScreen(onBack: () -> Unit, onOpenWhatsNew: () -> Unit, onOpenLicense: (
             Text(stringResource(R.string.label_version_value, version), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         SettingsGroup {
-            notes?.let { notes ->
-                row { shapes ->
-                    val count = notes.changelog.itemCount
-                    SettingsNavigationRow(
-                        shapes,
-                        R.drawable.ic_new_releases,
-                        stringResource(R.string.whats_new_title),
-                        supporting = if (count > 0) pluralStringResource(R.plurals.whats_new_row_supporting, count, notes.version, count)
-                        else stringResource(R.string.label_version_value, notes.version),
-                        badge = if (seen) null else stringResource(R.string.whats_new_badge),
-                        onClick = onOpenWhatsNew,
-                    )
-                }
-            }
+            // Placeholder, invisible: room for a future row (here was "What's new")
             row { shapes ->
                 SettingsNavigationRow(shapes, R.drawable.ic_workspace_premium, stringResource(R.string.title_about_license), stringResource(R.string.label_about_license_name), onClick = onOpenLicense)
             }

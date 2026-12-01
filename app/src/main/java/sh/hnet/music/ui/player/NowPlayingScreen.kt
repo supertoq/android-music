@@ -95,7 +95,7 @@ import sh.hnet.music.ui.theme.AccentColor
 import sh.hnet.music.ui.theme.OnAccentColor
 
 /**
- * Now playing (SPEC §9.2), full screen. [dragArea] goes on the top bar and the cover: a downward
+ * Now playing (SPEC §9.2), full screen. [dragArea] goes on the cover (and the buttons' free space over it): a downward
  * drag there closes the screen. The cover's colors are never used for the UI.
  */
 // Two modifiers on purpose: [modifier] for the screen, [dragArea] for the parts that close it on a drag
@@ -121,6 +121,8 @@ fun NowPlayingScreen(
     // A Surface, not just a background: it also sets the content color (onSurface), which this
     // overlay outside the Scaffold wouldn't get otherwise (black text and icons in dark theme)
     val volumeBar = remember { VolumeBarState() }
+    // The output music plays on, or would play on before anything has (SPEC-output-and-grid §A2)
+    val outputs by (LocalContext.current.applicationContext as MusicApplication).outputs.system.collectAsStateWithLifecycle()
     Surface(modifier.fillMaxSize().closesVolumeBar(volumeBar), color = MaterialTheme.colorScheme.surface) {
     // Portrait only, as the whole app (the activity is locked to portrait)
     Column(
@@ -129,19 +131,19 @@ fun NowPlayingScreen(
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
-        Row(Modifier.fillMaxWidth().height(64.dp).then(dragArea).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            TooltipIconButton(R.drawable.ic_keyboard_arrow_down, stringResource(R.string.content_description_close_now_playing), onClose)
-        }
         BoxWithConstraints(
             Modifier.weight(1f).fillMaxWidth().heightIn(min = 200.dp).then(dragArea),
-            contentAlignment = Alignment.Center,
+            contentAlignment = Alignment.TopCenter,
         ) {
-            // Full width and square; if the space is shorter than wide, as tall as it allows (cropped), so the controls below always fit
+            // From the very top, full width and square; if the space is shorter than wide, as tall as it allows (cropped), so the controls below always fit
             Cover(track, RectangleShape, Modifier.fillMaxWidth().height(minOf(maxWidth, maxHeight)), player = true)
+            // The buttons lie over the cover: queue at the start, close in the middle, volume at the end
+            CoverButtons(volumeBar, outputs.current, onOutput = onOutput, onQueue = onQueue, onClose = onClose, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
         }
         Spacer(Modifier.height(20.dp))
-        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 16.dp)) {
-            Controls(track, details, gain, state, player, volumeBar, onGoToArtist, onGoToAlbum, onDetails, onQueue, onOutputSettings, onOutput, onPlaybackSettings)
+        // The generous bottom margin keeps a thumb on pause away from the system's navigation buttons
+        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 48.dp)) {
+            Controls(track, details, gain, state, player, onGoToArtist, onGoToAlbum, onDetails, onOutputSettings, onPlaybackSettings)
         }
     }
     }
@@ -154,13 +156,10 @@ private fun ColumnScope.Controls(
     gain: AppliedGain?,
     state: PlayerState,
     player: PlayerConnection,
-    volumeBar: VolumeBarState,
     onGoToArtist: (String) -> Unit,
     onGoToAlbum: (LibraryTrack) -> Unit,
     onDetails: () -> Unit,
-    onQueue: () -> Unit,
     onOutputSettings: () -> Unit,
-    onOutput: () -> Unit,
     onPlaybackSettings: () -> Unit,
 ) {
     // Title block and the track's actions
@@ -217,10 +216,6 @@ private fun ColumnScope.Controls(
     SeekBar(state, player, track?.durationMs)
     Spacer(Modifier.height(16.dp))
     Transport(state, player)
-    Spacer(Modifier.height(16.dp))
-    // The output music plays on, or would play on before anything has (SPEC-output-and-grid §A2)
-    val outputs by (LocalContext.current.applicationContext as MusicApplication).outputs.system.collectAsStateWithLifecycle()
-    BottomRow(volumeBar, outputs.current, onOutput = onOutput, onQueue = onQueue)
 }
 
 /** Slider with elapsed and total time; the label follows a drag, the seek happens on release. */
