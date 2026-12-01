@@ -8,12 +8,12 @@
     <group
         android:pivotX="0"
         android:pivotY="0"
-        android:scaleX="3.3"
-        android:scaleY="3.3"
-        android:translateX="-111"
-        android:translateY="-91.2">
+        android:scaleX="2.8"
+        android:scaleY="2.8"
+        android:translateX="-36"
+        android:translateY="-10.8">
         <path
             android:fillColor="#FF000000"
-            android:pathData="M150,93 H185 V116 H161 V172 H150 Z M161,172 A23,23 0 1,1 115,172 A23,23 0 1,1 161,172 Z" />
+            android:pathData="M150,87 H185 V110 H161 V172 H150 Z M161,172 A23,23 0 1,1 115,172 A23,23 0 1,1 161,172 Z" />
     </group>
 </vector>

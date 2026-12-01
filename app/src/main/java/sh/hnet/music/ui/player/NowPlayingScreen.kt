@@ -10,11 +10,11 @@ import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DropdownMenuGroup
@@ -61,6 +60,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
@@ -132,11 +132,12 @@ fun NowPlayingScreen(
         Row(Modifier.fillMaxWidth().height(64.dp).then(dragArea).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             TooltipIconButton(R.drawable.ic_keyboard_arrow_down, stringResource(R.string.content_description_close_now_playing), onClose)
         }
-        Box(
-            Modifier.weight(1f).fillMaxWidth().heightIn(min = 200.dp).then(dragArea).padding(horizontal = 24.dp),
+        BoxWithConstraints(
+            Modifier.weight(1f).fillMaxWidth().heightIn(min = 200.dp).then(dragArea),
             contentAlignment = Alignment.Center,
         ) {
-            Cover(track, RoundedCornerShape(28.dp), Modifier.aspectRatio(1f, matchHeightConstraintsFirst = true), player = true)
+            // Full width and square; if the space is shorter than wide, as tall as it allows (cropped), so the controls below always fit
+            Cover(track, RectangleShape, Modifier.fillMaxWidth().height(minOf(maxWidth, maxHeight)), player = true)
         }
         Spacer(Modifier.height(20.dp))
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 16.dp)) {

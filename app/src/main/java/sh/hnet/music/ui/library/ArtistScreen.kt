@@ -42,6 +42,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -188,7 +189,7 @@ private fun SectionTitle(text: String) {
 @Composable
 private fun SmallAlbumTile(album: Album, onClick: () -> Unit) {
     Column(Modifier.width(136.dp).clickable(onClick = onClick)) {
-        Cover(album.coverTrack, RoundedCornerShape(12.dp), Modifier.fillMaxWidth().aspectRatio(1f))
+        Cover(album.coverTrack, RectangleShape, Modifier.fillMaxWidth().aspectRatio(1f))
         Spacer(Modifier.height(8.dp))
         Text(album.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
         album.year?.let {
@@ -203,7 +204,7 @@ fun AlbumRow(album: Album, onClick: () -> Unit) {
     val artist = albumArtistText(album)
     ListItem(
         onClick = onClick,
-        leadingContent = { Cover(album.coverTrack, RoundedCornerShape(12.dp), Modifier.size(48.dp)) },
+        leadingContent = { Cover(album.coverTrack, RectangleShape, Modifier.size(48.dp)) },
         supportingContent = {
             // "Album artist (year)"; either alone when the other is unknown
             val year = album.year?.toString()

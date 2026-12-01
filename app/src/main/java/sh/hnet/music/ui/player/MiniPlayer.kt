@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
@@ -66,7 +67,7 @@ fun MiniPlayer(
                 .clickable(onClick = onOpen)
                 .padding(start = 8.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         ) {
-            Cover(track, RoundedCornerShape(12.dp), Modifier.size(48.dp), player = true)
+            Cover(track, RectangleShape, Modifier.size(48.dp), player = true)
             Spacer(Modifier.width(COVER_GAP))
             Column(
                 verticalArrangement = Arrangement.Center,

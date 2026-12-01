@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Music's mark: a note with a square flag in light orange (the accent color, ui/theme/Theme.kt). The artwork is drawn on a 768-unit canvas of the 108 dp adaptive icon: the note is 340 units (about 48 dp) tall, centered, inside the 66 dp safe zone. Also the in-app logo (About, the welcome wizard).
+    Music's mark: a note with a square flag in light orange (the accent color, ui/theme/Theme.kt). The artwork is drawn on a 768-unit canvas of the 108 dp adaptive icon: the note is about 302 units (42 dp) tall, centered, inside the 66 dp safe zone. Also the in-app logo (About, the welcome wizard).
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
@@ -10,12 +10,12 @@
     <group
         android:pivotX="0"
         android:pivotY="0"
-        android:scaleX="3.3"
-        android:scaleY="3.3"
-        android:translateX="-111"
-        android:translateY="-91.2">
+        android:scaleX="2.8"
+        android:scaleY="2.8"
+        android:translateX="-36"
+        android:translateY="-10.8">
         <path
             android:fillColor="#FFFFB366"
-            android:pathData="M150,93 H185 V116 H161 V172 H150 Z M161,172 A23,23 0 1,1 115,172 A23,23 0 1,1 161,172 Z" />
+            android:pathData="M150,87 H185 V110 H161 V172 H150 Z M161,172 A23,23 0 1,1 115,172 A23,23 0 1,1 161,172 Z" />
     </group>
 </vector>
