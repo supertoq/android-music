@@ -277,8 +277,8 @@ fun rememberMediaVolume(): MediaVolume {
     return volume
 }
 
-/** The buttons over the cover (the star): black at 55 % opacity, so the cover shows through. */
-internal val OVER_COVER_CONTAINER = Color.Black.copy(alpha = 0.55f)
+/** What lies over the cover (the star, the file's format): black at 50 % opacity, so the cover shows through. */
+internal val OVER_COVER_CONTAINER = Color.Black.copy(alpha = 0.5f)
 
 /** How long the volume bar stays after the last touch (§4.2). */
 private const val VOLUME_BAR_MS = 5_000L

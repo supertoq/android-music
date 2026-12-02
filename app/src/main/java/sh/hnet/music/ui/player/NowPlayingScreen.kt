@@ -20,11 +20,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
@@ -60,7 +62,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
@@ -138,15 +139,25 @@ fun NowPlayingScreen(
                 // Over the cover: the handle as high as it goes, the file's format at the bottom start (text only, no button;
                 // the details are in the track's menu) and the star at the bottom end
                 CoverHandle(onClose, Modifier.align(Alignment.TopCenter))
-                if (details != null) {
-                    Text(
-                        techLabel(details),
-                        color = AccentColor,
-                        style = MaterialTheme.typography.labelLarge.copy(shadow = Shadow(Color.Black.copy(alpha = 0.8f), Offset(0f, 1f), 6f)),
-                        modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 14.dp),
-                    )
+                // One row along the bottom edge, so the format and the star share their middle line
+                Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) {
+                        if (details != null) {
+                            // The backdrop is as wide as the text and only a little more: it grows and shrinks with it
+                            Text(
+                                techLabel(details),
+                                color = AccentColor,
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .background(OVER_COVER_CONTAINER, RoundedCornerShape(4.dp))
+                                    .padding(horizontal = 6.dp, vertical = 2.dp),
+                            )
+                        }
+                    }
+                    if (track != null) StarButton(track)
                 }
-                if (track != null) StarButton(track, Modifier.align(Alignment.BottomEnd).padding(10.dp))
             }
         }
         Spacer(Modifier.height(20.dp))
@@ -174,9 +185,10 @@ private fun ColumnScope.Controls(
     onOutput: () -> Unit,
     onPlaybackSettings: () -> Unit,
 ) {
-    // Title block and the track's actions
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+    // Title block and the track's actions: the actions button sits a little lower, below the title's line, so the
+    // title can run to the right edge; artist and album stop before the button. The block keeps its height
+    Box(Modifier.fillMaxWidth().heightIn(min = 76.dp)) {
+        Column(Modifier.fillMaxWidth()) {
             // A title too long for the line scrolls after a moment, pauses at its start and goes again; a new
             // track starts from the beginning
             val title = track?.displayTitle.orEmpty()
@@ -189,14 +201,14 @@ private fun ColumnScope.Controls(
                 )
             }
             track?.artists?.joinToString(", ")?.ifEmpty { null }?.let {
-                Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 48.dp))
             }
             track?.album?.ifBlank { null }?.let {
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 48.dp))
             }
         }
-        // The star lies over the cover now; the title has its room
-        if (track != null) TrackActions(track, onGoToArtist, onGoToAlbum, onDetails)
+        // The star lies over the cover now
+        if (track != null) Box(Modifier.align(Alignment.TopEnd).offset(y = 28.dp)) { TrackActions(track, onGoToArtist, onGoToAlbum, onDetails) }
     }
     Spacer(Modifier.height(8.dp))
     val bitPerfect by (LocalContext.current.applicationContext as MusicApplication).bitPerfect.active.collectAsStateWithLifecycle()
@@ -296,7 +308,7 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDuratio
 
 /**
  * The star (SPEC-now-playing-v2 §3.1): follows the current track and changes made elsewhere; the
- * icon is the feedback, no snackbar. Over the cover now, on a black disc at 55 % like the other buttons there.
+ * icon is the feedback, no snackbar. Over the cover now, on a black disc at 50 % like the format text there.
  */
 @Composable
 private fun StarButton(track: LibraryTrack, modifier: Modifier = Modifier) {
