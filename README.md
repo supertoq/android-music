@@ -1,11 +1,11 @@
-# <img src="metadata/en-US/icon.png" width="42"/> Music
+# <img src="metadata/en-US/music-icon.png" width="42"/> Music
 
 A private, offline music player for Android with DSD, bit-perfect USB output and a parametric equalizer.
 This repository is a personal fork of [Original Project](https://github.com/legal-hkr/music). I have modified it to suit my personal needs. Changes in this repository are my own and are not necessarily part of, or endorsed by, the original project.
 
 Please refer to the original repository for the upstream project, its authors, and applicable license.
 
-**Current version**: v0.1.2 (based 0.3.5)
+**Current version**: v0.1.2 (based on 0.3.5)
 
 ## Overview
 
@@ -13,7 +13,7 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 
 ## Screenshots
 
-- ...
+<img src="metadata/en-US/images/Screenshots/preview_1.png.png" width="220"/> 
 
 ## Features
 
@@ -44,7 +44,7 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 
 ### Interface
 
-- ...
+- **Custom look** instead of the original Material 3 Expressive design. Black and white look with orange accents, square covers, and small rounded corners throughout. It is built with Jetpack Compose and Material 3 components.
 
 ### Settings
 

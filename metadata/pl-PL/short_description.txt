@@ -1,1 +1,0 @@
-Odtwarzacz offline z wyjściem bit-perfect, DSD i korektorem parametrycznym
