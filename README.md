@@ -1,4 +1,4 @@
-# <img src="metadata/en-US/music-icon.png" width="42"/> Music
+# <img src="metadata/en-US/music-icon.png" width="48"/> Music
 
 A private, offline music player for Android with DSD, bit-perfect USB output and a parametric equalizer.
 This repository is a personal fork of [Original Project](https://github.com/legal-hkr/music). I have modified it to suit my personal needs. Changes in this repository are my own and are not necessarily part of, or endorsed by, the original project.
@@ -13,7 +13,7 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 
 ## Screenshots
 
-<img src="metadata/en-US/images/Screenshots/preview_1.png.png" width="220"/> 
+<img src="metadata/en-US/images/Screenshots/preview_1.png" width="220"/> 
 
 ## Features
 
