@@ -139,8 +139,9 @@ fun NowPlayingScreen(
                 // Over the cover: the handle as high as it goes, the file's format at the bottom start (text only, no button;
                 // the details are in the track's menu) and the star at the bottom end
                 CoverHandle(onClose, Modifier.align(Alignment.TopCenter))
-                // One row along the bottom edge, so the format and the star share their middle line
-                Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                // One row along the bottom edge, so the format and the star share their bottom line (the format's backdrop
+                // ends where the star's disc does)
+                Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.Bottom) {
                     Box(Modifier.weight(1f)) {
                         if (details != null) {
                             // The backdrop is as wide as the text and only a little more: it grows and shrinks with it
