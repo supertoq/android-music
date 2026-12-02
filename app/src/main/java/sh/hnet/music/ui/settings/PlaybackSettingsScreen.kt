@@ -45,10 +45,12 @@ import sh.hnet.music.MusicApplication
 import sh.hnet.music.R
 import sh.hnet.music.playback.GainSettings
 import sh.hnet.music.playback.ReplayGainMode
+import sh.hnet.music.ui.components.RingThumb
 import sh.hnet.music.ui.components.SettingsGroup
 import sh.hnet.music.ui.components.SettingsNote
 import sh.hnet.music.ui.components.SettingsPage
 import sh.hnet.music.ui.components.SingleChoiceDialog
+import sh.hnet.music.ui.components.ThickTrack
 import sh.hnet.music.ui.components.settingsRowColors
 import sh.hnet.music.ui.player.decibels
 import sh.hnet.music.ui.player.sampleRateText
@@ -217,6 +219,8 @@ private fun PreampRow(shapes: ListItemShapes, saved: Float, onChange: (Float) ->
                 state = slider,
                 onValueChange = { slider.value = (it * 2).roundToInt() / 2f },
                 onValueChangeFinished = { onChange(slider.value) },
+                thumb = { RingThumb() },
+                track = { ThickTrack(it) },
             )
         }
     }

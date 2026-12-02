@@ -97,6 +97,7 @@ import sh.hnet.music.playback.Equalizer
 import sh.hnet.music.playback.FilterType
 import sh.hnet.music.ui.components.DestructiveButton
 import sh.hnet.music.ui.components.LocalBottomOverlay
+import sh.hnet.music.ui.components.RingThumb
 import sh.hnet.music.ui.components.RowIcon
 import sh.hnet.music.ui.components.RowIconCircle
 import sh.hnet.music.ui.components.SettingsDescription
@@ -105,6 +106,7 @@ import sh.hnet.music.ui.components.SettingsNavigationRow
 import sh.hnet.music.ui.components.SettingsNote
 import sh.hnet.music.ui.components.SettingsPage
 import sh.hnet.music.ui.components.StepperField
+import sh.hnet.music.ui.components.ThickTrack
 import sh.hnet.music.ui.components.settingsRowColors
 import sh.hnet.music.ui.library.ErrorDetails
 import sh.hnet.music.ui.library.ErrorDetailsDialog
@@ -531,6 +533,8 @@ private fun ValueSlider(position: Float, range: ClosedFloatingPointRange<Float> 
             dragging = false
             state.value = current
         },
+        thumb = { RingThumb() },
+        track = { ThickTrack(it) },
     )
 }
 

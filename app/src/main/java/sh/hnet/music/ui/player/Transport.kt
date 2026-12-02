@@ -44,7 +44,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -72,7 +71,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 import kotlin.math.roundToInt
@@ -81,6 +79,8 @@ import sh.hnet.music.R
 import sh.hnet.music.playback.AudioOutput
 import sh.hnet.music.playback.PlayerConnection
 import sh.hnet.music.playback.PlayerState
+import sh.hnet.music.ui.components.RingThumb
+import sh.hnet.music.ui.components.ThickTrack
 import sh.hnet.music.ui.settings.outputIcon
 import sh.hnet.music.ui.settings.outputName
 
@@ -404,8 +404,8 @@ private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, onTouch: () -> 
                 onValueChange = { slider.value = it; volume.set(it.roundToInt()); onTouch() },
                 enabled = !volume.fixed,
                 interactionSource = interaction,
-                thumb = { SliderDefaults.Thumb(interactionSource = interaction, isVertical = false, thumbSize = DpSize(4.dp, 32.dp), enabled = !volume.fixed) },
-                track = { current -> SliderDefaults.Track(sliderState = current, modifier = Modifier.height(16.dp), enabled = !volume.fixed) },
+                thumb = { RingThumb(enabled = !volume.fixed, height = 32.dp) },
+                track = { current -> ThickTrack(current, enabled = !volume.fixed) },
                 modifier = Modifier
                     .weight(1f)
                     .padding(horizontal = 12.dp)
