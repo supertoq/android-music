@@ -2,6 +2,8 @@
 
 package sh.hnet.music.ui.library
 
+import sh.hnet.music.ui.theme.AccentColor
+import androidx.compose.foundation.shape.CircleShape
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -30,8 +32,7 @@ import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SnackbarDuration
@@ -279,7 +280,7 @@ private fun CreateMenu(visible: Boolean, busy: Boolean, onNew: () -> Unit, onImp
             ) {
                 val icon by remember { derivedStateOf { if (checkedProgress > 0.5f) R.drawable.ic_close else R.drawable.ic_add } }
                 // The control that started the work shows it (§9.1)
-                if (busy && !expanded) LoadingIndicator(Modifier.size(24.dp))
+                if (busy && !expanded) CircularProgressIndicator(Modifier.size(24.dp), color = AccentColor, strokeWidth = 3.dp)
                 else Icon(painterResource(icon), contentDescription = null, modifier = Modifier.animateIcon({ checkedProgress }))
             }
         },
@@ -436,7 +437,7 @@ fun PlaylistPicture(summary: PlaylistSummary, size: Dp) {
             covers.isNotEmpty() -> Cover(covers.first(), RectangleShape, Modifier.size(size))
             else -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
                 Box(
-                    Modifier.fillMaxSize(0.62f).clip(MaterialShapes.Cookie9Sided.toShape()).background(MaterialTheme.colorScheme.secondaryContainer),
+                    Modifier.fillMaxSize(0.62f).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(painterResource(R.drawable.ic_playlist_play), contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(size * 0.3f))

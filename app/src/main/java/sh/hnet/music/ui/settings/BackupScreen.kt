@@ -2,6 +2,7 @@
 
 package sh.hnet.music.ui.settings
 
+import sh.hnet.music.ui.theme.AccentColor
 import android.content.Context
 import android.net.Uri
 import android.text.format.DateUtils
@@ -14,7 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemShapes
-import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -168,7 +169,7 @@ private fun CreateBackupRow(shapes: ListItemShapes, saving: Boolean, supporting:
         shapes = shapes,
         colors = settingsRowColors(),
         leadingContent = {
-            if (saving) Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { LoadingIndicator(Modifier.size(40.dp)) }
+            if (saving) Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(40.dp), color = AccentColor, strokeWidth = 4.dp) }
             else RowIcon(R.drawable.ic_save)
         },
         supportingContent = { Text(if (saving) savingText else supporting) },

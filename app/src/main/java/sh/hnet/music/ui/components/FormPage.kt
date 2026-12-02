@@ -24,7 +24,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -91,7 +91,7 @@ fun FormPage(
                 modifier = Modifier.fillMaxWidth().padding(16.dp).height(56.dp),
             ) {
                 if (busy) {
-                    LoadingIndicator(color = LocalContentColor.current, modifier = Modifier.size(24.dp))
+                    CircularProgressIndicator(color = LocalContentColor.current, strokeWidth = 3.dp, modifier = Modifier.size(24.dp))
                 } else {
                     if (confirmIcon != null) {
                         Icon(painterResource(confirmIcon), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))

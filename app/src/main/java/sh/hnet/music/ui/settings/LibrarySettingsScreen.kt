@@ -16,9 +16,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItemShapes
-import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
@@ -55,6 +55,7 @@ import sh.hnet.music.ui.components.SettingsPage
 import sh.hnet.music.ui.components.SingleChoiceDialog
 import sh.hnet.music.ui.components.formatCount
 import sh.hnet.music.ui.components.settingsRowColors
+import sh.hnet.music.ui.theme.AccentColor
 
 /**
  * Settings › Music folders: the picked folders, their scans and access, and adding one; then
@@ -143,7 +144,7 @@ private fun ScanNowRow(shapes: ListItemShapes, scan: ScanStatus?, lastScan: Long
         colors = settingsRowColors(),
         leadingContent = {
             if (scan == null) RowIcon(R.drawable.ic_refresh)
-            else Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { LoadingIndicator(Modifier.size(40.dp)) }
+            else Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(40.dp), color = AccentColor, strokeWidth = 4.dp) }
         },
         supportingContent = {
             Text(
@@ -231,7 +232,11 @@ private fun ScanProgress(scan: FolderScan) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 4.dp)) {
         if (scan.listing || scan.total == 0) {
             Text(stringResource(R.string.msg_scan_listing))
-            LinearWavyProgressIndicator(Modifier.fillMaxWidth())
+            LinearProgressIndicator(
+                modifier = Modifier.fillMaxWidth(),
+                color = AccentColor,
+                trackColor = AccentColor.copy(alpha = 0.2f),
+            )
         } else {
             // Announced politely, at 25 % steps only
             val step = scan.done * 4 / scan.total
@@ -239,7 +244,12 @@ private fun ScanProgress(scan: FolderScan) {
                 stringResource(R.string.label_scanning_progress, formatCount(scan.done), formatCount(scan.total)),
                 modifier = Modifier.semantics { if (step >= 0) liveRegion = LiveRegionMode.Polite },
             )
-            LinearWavyProgressIndicator(progress = { scan.done.toFloat() / scan.total }, modifier = Modifier.fillMaxWidth())
+            LinearProgressIndicator(
+                progress = { scan.done.toFloat() / scan.total },
+                modifier = Modifier.fillMaxWidth(),
+                color = AccentColor,
+                trackColor = AccentColor.copy(alpha = 0.2f),
+            )
         }
     }
 }
