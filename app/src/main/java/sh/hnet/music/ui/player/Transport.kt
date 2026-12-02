@@ -96,16 +96,13 @@ private val MAX_PLAY = 96.dp
 /** Previous and next against play: smaller squares, 72 to 96 (owner's decision). */
 private const val SIDE_RATIO = 0.75f
 
-/** Play's corner radius while paused; while playing it is round. */
-private val PAUSED_RADIUS = 28.dp
-
 /**
  * Shuffle – previous – play – next – repeat in one mirrored row (§2). Previous, play and next form a
  * ButtonGroup side by side (owner's decision, after the overlapping cluster), each square at rest:
  * play as large as the row allows, up to [MAX_PLAY], previous and next [SIDE_RATIO] of it. Widths
  * are weighted by size, so the pressed one widens and its neighbors give way (animateWidth on all
  * three) and all come back square; each takes its own shape on press. Play is a toggle, round
- * while playing.
+ * both paused and playing; only while pressed it takes the small corners of the others.
  */
 @Composable
 fun Transport(state: PlayerState, player: PlayerConnection) = BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -148,8 +145,9 @@ fun Transport(state: PlayerState, player: PlayerConnection) = BoxWithConstraints
                     FilledIconToggleButton(
                         checked = state.isPlaying,
                         onCheckedChange = { if (state.ended) player.playFromStart() else player.togglePlayPause() },
-                        shapes = IconButtonDefaults.toggleableShapes(shape = RoundedCornerShape(PAUSED_RADIUS), checkedShape = CircleShape),
-                        // The same colors playing or paused: the shape tells them apart
+                        // Round paused and playing; the pressed shape stays the default (small corners), so a tap still morphs
+                        shapes = IconButtonDefaults.toggleableShapes(shape = CircleShape, checkedShape = CircleShape),
+                        // The same colors and shape playing or paused: the icon tells them apart
                         colors = IconButtonDefaults.filledIconToggleButtonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -382,7 +380,7 @@ fun CoverHandle(onClose: () -> Unit, modifier: Modifier = Modifier) {
  */
 @Composable
 private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, onTouch: () -> Unit, onOutput: () -> Unit, modifier: Modifier) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = CircleShape, modifier = modifier.fillMaxWidth().height(48.dp)) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(8.dp), modifier = modifier.fillMaxWidth().height(48.dp)) {
         Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (!volume.fixed) {
                 IconButton(onClick = { volume.toggleMute(); onTouch() }, modifier = Modifier.size(40.dp)) {

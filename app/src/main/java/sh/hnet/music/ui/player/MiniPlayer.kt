@@ -52,7 +52,7 @@ fun MiniPlayer(
     val nextLabel = stringResource(R.string.content_description_next)
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(8.dp),
         // It floats over the content, as a floating toolbar does: a light shadow sets it apart where the
         // tone alone is too close to the rows under it (Settings)
         shadowElevation = FLOATING_ELEVATION,

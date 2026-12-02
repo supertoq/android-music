@@ -393,7 +393,7 @@ private fun QueueRow(
     Surface(
         color = container,
         contentColor = content,
-        shape = if (isCurrent) RoundedCornerShape(20.dp) else RoundedCornerShape(0.dp),
+        shape = if (isCurrent) RoundedCornerShape(8.dp) else RoundedCornerShape(0.dp),
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = if (isCurrent) 8.dp else 0.dp)
@@ -415,7 +415,7 @@ private fun QueueRow(
         ) {
             if (isCurrent) {
                 Box(
-                    Modifier.size(40.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp)),
+                    Modifier.size(40.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(4.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
                     PlayingIndicator(isPlaying, MaterialTheme.colorScheme.onPrimaryContainer)

@@ -222,7 +222,7 @@ fun AlbumRow(album: Album, onClick: () -> Unit) {
 }
 
 /** Pressed, an action button of a row turns a little squarer, as Dialer's (the owner, 27 Nov 2026: separate pills, 16 dp at 56 dp high). */
-val PRESSED_ACTION_SHAPE = RoundedCornerShape(16.dp)
+val PRESSED_ACTION_SHAPE = RoundedCornerShape(6.dp)
 
 /** Play and Shuffle side by side, medium buttons (SPEC §4.3, §6.2). */
 @Composable

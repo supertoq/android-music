@@ -84,7 +84,7 @@ fun StepperField(
         supportingText = if (invalid) ({ Text(rangeError) }) else null,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { apply(); focus.clearFocus() }),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(10.dp),
         leadingIcon = {
             IconButton(onClick = { onChange(stepDown(value).coerceIn(range)) }, enabled = value > range.start) {
                 Icon(painterResource(R.drawable.ic_remove), contentDescription = stringResource(R.string.content_description_decrease, label))

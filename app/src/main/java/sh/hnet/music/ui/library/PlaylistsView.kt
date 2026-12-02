@@ -411,7 +411,7 @@ private fun PlaylistMenu(
 @Composable
 fun PlaylistPicture(summary: PlaylistSummary, size: Dp) {
     val covers = summary.coverTracks
-    val shape = RoundedCornerShape(if (size >= 96.dp) 28.dp else 12.dp)
+    val shape = RoundedCornerShape(if (size >= 96.dp) 10.dp else 4.dp)
     Box(Modifier.size(size).clip(shape)) {
         when {
             // Starred: its own tile instead of the mosaic (SPEC-now-playing-v2 §6)

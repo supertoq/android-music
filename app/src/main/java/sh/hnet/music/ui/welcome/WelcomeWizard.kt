@@ -252,7 +252,7 @@ private fun ChoiceRow(shapes: ListItemShapes, title: Int, supporting: Int, @Draw
 /** After a restore with no folder yet (SPEC-settings-v2 §7.4): the playlists wait for the folders. */
 @Composable
 fun PlaylistsReadyCard(count: Int, modifier: Modifier = Modifier) {
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             RowIcon(R.drawable.ic_playlist_play)
             Column(Modifier.semantics(mergeDescendants = true) {}) {
@@ -355,7 +355,7 @@ private fun RestorePage(onBack: () -> Unit, onRestored: (Int) -> Unit) {
 /** What a backup brings back: a plain list in one card, not interactive. */
 @Composable
 private fun BackupContentsCard() {
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(vertical = 6.dp)) {
             ContentsRow(R.drawable.ic_tune, stringResource(R.string.label_backup_item_settings), stringResource(R.string.desc_backup_item_settings))
             ContentsRow(R.drawable.ic_playlist_play, stringResource(R.string.label_backup_item_playlists), stringResource(R.string.desc_backup_item_playlists))
@@ -406,7 +406,7 @@ private fun NoFoldersNote() {
 private fun BackupFileCard(name: String, valid: BackupCheck.Valid, enabled: Boolean, onChange: () -> Unit) {
     val context = LocalContext.current
     val summary = stringResource(R.string.label_backup_file_summary, valid.playlists, valid.tracks, backupDate(context, valid.backup.createdAt))
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -426,7 +426,7 @@ private fun BackupFileCard(name: String, valid: BackupCheck.Valid, enabled: Bool
 @Composable
 private fun RestoreErrorCard(title: String, body: String) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(8.dp),
         color = MaterialTheme.colorScheme.errorContainer,
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
         modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive },

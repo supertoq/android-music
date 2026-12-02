@@ -1,11 +1,14 @@
 package sh.hnet.music.ui.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 /**
  * The one accent color of the app (light orange): the file-format chip on the player page and the
@@ -56,12 +59,28 @@ private val BlackColorScheme = darkColorScheme(
     surfaceContainerHighest = Color(0xFF262626),
 )
 
+/**
+ * Smaller corners than Material's (about half): menus, list rows, dialogs, snackbars and cards take theirs from here.
+ * Round buttons and the like keep their own shape.
+ */
+private val SmallerShapes = Shapes(
+    extraSmall = RoundedCornerShape(2.dp),
+    small = RoundedCornerShape(4.dp),
+    medium = RoundedCornerShape(6.dp),
+    large = RoundedCornerShape(8.dp),
+    largeIncreased = RoundedCornerShape(10.dp),
+    extraLarge = RoundedCornerShape(14.dp),
+    extraLargeIncreased = RoundedCornerShape(16.dp),
+    extraExtraLarge = RoundedCornerShape(24.dp),
+)
+
 /** Always the black scheme, independent of the system's light/dark setting and wallpaper colors. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MusicTheme(content: @Composable () -> Unit) {
     MaterialExpressiveTheme(
         colorScheme = BlackColorScheme,
+        shapes = SmallerShapes,
         motionScheme = MotionScheme.standard(),
         content = content,
     )

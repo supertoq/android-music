@@ -286,7 +286,7 @@ fun EqualizerScreen(onBack: () -> Unit, snackbars: SnackbarHostState, messageSco
                         // Space above too: scrolled, the top bar takes the curve's own color
                         modifier = Modifier
                             .padding(horizontal = 16.dp, vertical = 8.dp)
-                            .clip(RoundedCornerShape(20.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .clickable(enabled = editing != null) { editing = null },
                     )
                 },
@@ -484,7 +484,7 @@ fun EqualizerScreen(onBack: () -> Unit, snackbars: SnackbarHostState, messageSco
 /** The pre-amp (§5.2): the exact value in a stepper field, and a slider to move it by ear. */
 @Composable
 private fun Preamp(db: Float, onChange: (Float) -> Unit) {
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             GainControl(stringResource(R.string.label_eq_preamp), db, onChange)
         }

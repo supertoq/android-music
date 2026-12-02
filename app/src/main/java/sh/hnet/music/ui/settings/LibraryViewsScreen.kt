@@ -195,4 +195,4 @@ private fun ViewRow(
 }
 
 /** A lifted row (§4.1): radius 16, elevation 1. */
-private val LIFTED_SHAPE = RoundedCornerShape(16.dp)
+private val LIFTED_SHAPE = RoundedCornerShape(6.dp)

@@ -137,7 +137,7 @@ private fun FastScroller(
                             .requiredHeight(BUBBLE_SIZE)
                             .widthIn(min = BUBBLE_SIZE)
                             .offset(y = (THUMB_HEIGHT - BUBBLE_SIZE) / 2)
-                            .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp, bottomEnd = 6.dp, bottomStart = 32.dp))
+                            .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomEnd = 3.dp, bottomStart = 12.dp))
                             .background(MaterialTheme.colorScheme.primaryContainer)
                             .padding(horizontal = 16.dp),
                         contentAlignment = Alignment.Center,

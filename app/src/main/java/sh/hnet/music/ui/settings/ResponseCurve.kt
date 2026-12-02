@@ -75,7 +75,7 @@ fun ResponseCurve(settings: EqSettings, applied: Boolean, edited: EqFilter?, tag
     val enabledCount = settings.filters.count { it.enabled }
     val description = pluralStringResource(R.plurals.desc_curve, enabledCount, enabledCount, decibels(total.max()))
 
-    Surface(shape = RoundedCornerShape(20.dp), color = containerColor, modifier = modifier.fillMaxWidth().height(HEIGHT)) {
+    Surface(shape = RoundedCornerShape(8.dp), color = containerColor, modifier = modifier.fillMaxWidth().height(HEIGHT)) {
         Canvas(
             Modifier.fillMaxSize().padding(8.dp).semantics {
                 role = Role.Image
