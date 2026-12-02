@@ -94,6 +94,7 @@
         <item quantity="other">%s albumu</item>
     </plurals>
     <string name="label_sort_album_artist">Wykonawca albumu</string>
+    <string name="label_albums_as_list">Pokaż jako listę</string>
     <string name="label_sort_title">Tytuł</string>
     <string name="label_sort_year">Rok</string>
     <string name="label_sort_recently_added">Ostatnio dodane</string>

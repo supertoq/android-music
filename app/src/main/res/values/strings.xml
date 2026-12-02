@@ -82,6 +82,7 @@
         <item quantity="other">%s albums</item>
     </plurals>
     <string name="label_sort_album_artist">Album artist</string>
+    <string name="label_albums_as_list">Show as list</string>
     <string name="label_sort_title">Title</string>
     <string name="label_sort_year">Year</string>
     <string name="label_sort_recently_added">Recently added</string>
@@ -505,14 +506,14 @@
     <string name="desc_own_preset">Your own</string>
     <string name="desc_modified">Modified</string>
     <string name="label_eq_preamp">Pre-amp</string>
-    <string name="title_filters">Filters (%d)</string>
+    <string name="title_filters">EQ Bands (%d)</string>
     <string name="label_filter_type_peak">Peak</string>
     <string name="label_filter_type_low_shelf">Low shelf</string>
     <string name="label_filter_type_high_shelf">High shelf</string>
     <string name="content_description_filter_type">Type</string>
     <string name="label_filter_row">%1$s: %2$s Hz</string>
     <string name="desc_filter_row">Gain %1$s dB, Q %2$s</string>
-    <string name="title_filter">Filter %d</string>
+    <string name="title_filter">Band %d</string>
     <string name="label_frequency">Frequency</string>
     <string name="label_gain">Gain</string>
     <string name="label_q">Q</string>
@@ -523,22 +524,22 @@
     <string name="error_q_range">Enter 0.10 to 10.00</string>
     <string name="content_description_decrease">Decrease: %s</string>
     <string name="content_description_increase">Increase: %s</string>
-    <string name="button_add_filter">Add filter</string>
-    <string name="desc_filter_limit">20 filters at most</string>
+    <string name="button_add_filter">Add band</string>
+    <string name="desc_filter_limit">20 bands at most</string>
     <string name="button_sort_by_frequency">Sort by frequency</string>
     <string name="msg_sorted_by_frequency">Sorted by frequency</string>
-    <string name="button_remove_filter">Remove filter</string>
-    <string name="msg_removed_filter">Removed filter %1$d (%2$s: %3$s Hz)</string>
+    <string name="button_remove_filter">Remove EQ band</string>
+    <string name="msg_removed_filter">Removed EQ band %1$d (%2$s: %3$s Hz)</string>
     <string name="msg_clipping">The curve peaks at %s dB, so loud passages can distort.</string>
     <string name="button_set_preamp">Set pre-amp to %s dB</string>
     <string name="label_curve_off">Off</string>
     <plurals name="desc_curve">
-        <item quantity="one">Response curve: %1$d filter, peak %2$s dB</item>
-        <item quantity="other">Response curve: %1$d filters, peak %2$s dB</item>
+        <item quantity="one">Response curve: %1$d band, peak %2$s dB</item>
+        <item quantity="other">Response curve: %1$d bands, peak %2$s dB</item>
     </plurals>
     <plurals name="desc_filter_count">
-        <item quantity="one">%d filter</item>
-        <item quantity="other">%d filters</item>
+        <item quantity="one">%d band</item>
+        <item quantity="other">%d bands</item>
     </plurals>
     <string name="label_flat">Flat</string>
     <string name="msg_changes_discarded">Changes discarded</string>
@@ -551,10 +552,10 @@
     <string name="title_save_as_new_preset">Save as new preset</string>
     <string name="title_rename_preset">Rename preset</string>
     <plurals name="msg_saves_current">
-        <item quantity="one">Saves the current values: pre-amp and %d filter.</item>
-        <item quantity="other">Saves the current values: pre-amp and %d filters.</item>
+        <item quantity="one">Saves the current values: pre-amp and %d band.</item>
+        <item quantity="other">Saves the current values: pre-amp and %d bands.</item>
     </plurals>
-    <string name="msg_saves_empty">Starts empty: no filters, pre-amp at 0 dB.</string>
+    <string name="msg_saves_empty">Starts empty: no bands, pre-amp at 0 dB.</string>
     <string name="title_start_from">Start from</string>
     <string name="label_current_values">Current values</string>
     <string name="label_empty_flat">Empty (Flat)</string>

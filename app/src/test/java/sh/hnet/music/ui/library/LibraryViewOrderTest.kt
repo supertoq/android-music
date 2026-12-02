@@ -10,18 +10,18 @@ import sh.hnet.music.ui.library.LibraryView.TRACKS
 class LibraryViewOrderTest {
     @Test
     fun `nothing saved gives the default order`() {
-        assertEquals(listOf(PLAYLISTS, ALBUMS, ARTISTS, TRACKS), LibraryView.order(null))
-        assertEquals(listOf(PLAYLISTS, ALBUMS, ARTISTS, TRACKS), LibraryView.order(""))
+        assertEquals(listOf(TRACKS, ARTISTS, ALBUMS, PLAYLISTS), LibraryView.order(null))
+        assertEquals(listOf(TRACKS, ARTISTS, ALBUMS, PLAYLISTS), LibraryView.order(""))
     }
 
     @Test
     fun `a saved order round-trips`() {
-        val order = listOf(TRACKS, ARTISTS, ALBUMS, PLAYLISTS)
+        val order = listOf(PLAYLISTS, ALBUMS, ARTISTS, TRACKS)
         assertEquals(order, LibraryView.order(LibraryView.save(order)))
     }
 
     @Test
     fun `unknown and repeated names are dropped and missing views appended`() {
-        assertEquals(listOf(TRACKS, PLAYLISTS, ALBUMS, ARTISTS), LibraryView.order("TRACKS,FOLDERS,TRACKS"))
+        assertEquals(listOf(PLAYLISTS, TRACKS, ARTISTS, ALBUMS), LibraryView.order("PLAYLISTS,FOLDERS,PLAYLISTS,TRACKS"))
     }
 }

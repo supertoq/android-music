@@ -57,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -68,6 +69,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineScope
 import sh.hnet.music.R
@@ -79,17 +81,18 @@ import sh.hnet.music.ui.components.EmptyState
 import sh.hnet.music.ui.components.FastScroller
 import sh.hnet.music.ui.components.FilterToggleChip
 import sh.hnet.music.ui.components.LocalBottomOverlay
+import sh.hnet.music.ui.components.MenuToggle
 import sh.hnet.music.ui.components.SortChip
 import sh.hnet.music.ui.components.TrackNavigation
 import sh.hnet.music.ui.components.formatCount
 import sh.hnet.music.ui.settings.LibrarySummary
 
 enum class LibraryView(val label: Int, val icon: Int, val selectedIcon: Int) {
-    // The default order of the switch (owner's decision); the default start view is Albums
-    PLAYLISTS(R.string.label_view_playlists, R.drawable.ic_playlist_play, R.drawable.ic_playlist_play_filled),
-    ALBUMS(R.string.label_view_albums, R.drawable.ic_album, R.drawable.ic_album_filled),
+    // The default order of the switch (this version's choice: Tracks, Artists, Albums, Playlists); the default start view is Albums
+    TRACKS(R.string.label_view_tracks, R.drawable.ic_music_note, R.drawable.ic_music_note_filled),
     ARTISTS(R.string.label_view_artists, R.drawable.ic_person, R.drawable.ic_person_filled),
-    TRACKS(R.string.label_view_tracks, R.drawable.ic_music_note, R.drawable.ic_music_note_filled);
+    ALBUMS(R.string.label_view_albums, R.drawable.ic_album, R.drawable.ic_album_filled),
+    PLAYLISTS(R.string.label_view_playlists, R.drawable.ic_playlist_play, R.drawable.ic_playlist_play_filled);
 
     companion object {
         /**
@@ -238,11 +241,13 @@ fun LibraryViewSwitch(views: List<LibraryView>, selected: LibraryView, onSelect:
 private fun AlbumsView(viewModel: BrowseViewModel, state: LazyGridState, onOpenAlbum: (String) -> Unit) {
     val albums by viewModel.albums.collectAsStateWithLifecycle()
     val sort by viewModel.albumSort.collectAsStateWithLifecycle()
+    val asList by viewModel.albumsAsList.collectAsStateWithLifecycle()
     val sorted = albums ?: return
     val list = sorted.items
     Box(Modifier.fillMaxSize()) {
+        // The list is the grid with one column: the scroll position, the sections and the fast scroller stay
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(160.dp),
+            columns = if (asList) GridCells.Fixed(1) else GridCells.Adaptive(160.dp),
             state = state,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp + LocalBottomOverlay.current),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -250,7 +255,13 @@ private fun AlbumsView(viewModel: BrowseViewModel, state: LazyGridState, onOpenA
         ) {
             item(key = LIST_HEADER_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = "header") {
                 ListHeader(pluralStringResource(R.plurals.label_album_count, list.size, formatCount(list.size))) {
-                    SortChip(AlbumSort.entries, sort, { stringResource(it.label()) }, viewModel::setAlbumSort)
+                    SortChip(
+                        AlbumSort.entries,
+                        sort,
+                        { stringResource(it.label()) },
+                        viewModel::setAlbumSort,
+                        toggle = MenuToggle(stringResource(R.string.label_albums_as_list), asList, viewModel::setAlbumsAsList),
+                    )
                 }
             }
             // A section header takes a whole row; the gaps are the tiles' own 16 dp below, so a header
@@ -266,7 +277,9 @@ private fun AlbumsView(viewModel: BrowseViewModel, state: LazyGridState, onOpenA
                         row.label,
                         Modifier.animateItem().padding(top = if (row.start == 0) 16.dp else 0.dp, bottom = 8.dp),
                     )
-                    is SectionRow.Item -> AlbumTile(row.item, Modifier.animateItem().padding(bottom = 16.dp)) { onOpenAlbum(row.item.key) }
+                    is SectionRow.Item ->
+                        if (asList) AlbumListRow(row.item, Modifier.animateItem().padding(bottom = 8.dp)) { onOpenAlbum(row.item.key) }
+                        else AlbumTile(row.item, Modifier.animateItem().padding(bottom = 16.dp)) { onOpenAlbum(row.item.key) }
                 }
             }
         }
@@ -328,6 +341,35 @@ private fun AlbumTile(album: Album, modifier: Modifier, onClick: () -> Unit) {
         Text(album.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (artist.isNotEmpty()) {
             Text(artist, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/**
+ * An album as a row, for the list option of the Albums view: the cover as tall as three lines of text, and the title
+ * and the artist starting in the second line, so the first stays free for a third line above them.
+ */
+@Composable
+private fun AlbumListRow(album: Album, modifier: Modifier, onClick: () -> Unit) {
+    val artist = albumArtistText(album)
+    val description = stringResource(R.string.content_description_album, album.title, artist)
+    val typography = MaterialTheme.typography
+    // The lines' heights follow the font size, so the cover does too
+    val small = with(LocalDensity.current) { typography.bodyMedium.lineHeight.takeIf { it.isSpecified }?.toDp() ?: 20.dp }
+    val large = with(LocalDensity.current) { typography.bodyLarge.lineHeight.takeIf { it.isSpecified }?.toDp() ?: 24.dp }
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .semantics(mergeDescendants = true) { contentDescription = description },
+    ) {
+        Cover(album.coverTrack, RectangleShape, Modifier.size(small + large + small))
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f).padding(top = small)) {
+            Text(album.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (artist.isNotEmpty()) {
+                Text(artist, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }

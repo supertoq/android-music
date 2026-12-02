@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
  * The one accent color of the app (light orange): the file-format chip on the player page and the
  * equalizer's response curve. Change this single value to give the app another accent.
  */
-val AccentColor = Color(0xFFFFB366)
+val AccentColor = Color(0xffffa243)
 
 /** Text and icons on [AccentColor] when it is used as a filled surface. */
 val OnAccentColor = Color(0xFF000000)

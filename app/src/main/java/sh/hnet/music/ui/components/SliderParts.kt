@@ -26,10 +26,19 @@ fun RingThumb(enabled: Boolean = true, height: Dp = 44.dp) {
     }
 }
 
-/** The thick line of these sliders: the track at 16 dp, as the equalizer draws it. */
+/**
+ * The thick line of these sliders: the track at 16 dp, as the equalizer draws it. No tick marks for the steps of a
+ * stepped slider (the volume's): with that many they would run together into a line of their own along the track.
+ */
 @Composable
 fun ThickTrack(state: SliderState, enabled: Boolean = true) {
-    SliderDefaults.Track(sliderState = state, modifier = Modifier.height(16.dp), enabled = enabled, thumbTrackGapSize = 4.dp)
+    SliderDefaults.Track(
+        sliderState = state,
+        modifier = Modifier.height(16.dp),
+        enabled = enabled,
+        drawTick = { _, _ -> },
+        thumbTrackGapSize = 4.dp,
+    )
 }
 
 private val RING_SIZE = 20.dp

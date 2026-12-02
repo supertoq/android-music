@@ -41,6 +41,13 @@ class Preferences(private val context: Context) {
         context.settings.edit { it[albumSortKey] = sort.name }
     }
 
+    private val albumsAsListKey = booleanPreferencesKey("albums_as_list")
+
+    /** The Albums view as a list instead of the grid; the grid by default. */
+    val albumsAsList: Flow<Boolean> = context.settings.data.map { it[albumsAsListKey] ?: false }
+
+    suspend fun setAlbumsAsList(on: Boolean) = context.settings.edit { it[albumsAsListKey] = on }
+
     private val trackSortKey = stringPreferencesKey("track_sort")
 
     val trackSort: Flow<TrackSort> = context.settings.data.map { prefs ->

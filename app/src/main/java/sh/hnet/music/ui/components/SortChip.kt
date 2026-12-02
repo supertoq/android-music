@@ -3,6 +3,8 @@
 package sh.hnet.music.ui.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -29,6 +31,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import sh.hnet.music.R
 
@@ -48,9 +52,15 @@ fun FilterToggleChip(label: String, selected: Boolean, onToggle: () -> Unit) {
     )
 }
 
-/** The sort chip of a list's header row (SPEC §4.2): the current order, a single-choice menu. */
+/** A checkable entry at the top of a sort menu, independent of the order chosen below it. */
+class MenuToggle(val label: String, val checked: Boolean, val onChange: (Boolean) -> Unit)
+
+/**
+ * The sort chip of a list's header row (SPEC §4.2): the current order, a single-choice menu; with a [toggle],
+ * a checkable entry of its own above the choices.
+ */
 @Composable
-fun <T> SortChip(options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit) {
+fun <T> SortChip(options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit, toggle: MenuToggle? = null) {
     var open by remember { mutableStateOf(false) }
     val current = label(selected)
     val description = stringResource(R.string.content_description_sort, current)
@@ -69,7 +79,29 @@ fun <T> SortChip(options: List<T>, selected: T, label: @Composable (T) -> String
             modifier = Modifier.semantics { contentDescription = description },
         )
         DropdownMenuPopup(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
+            val groups = if (toggle != null) 2 else 1
+            if (toggle != null) {
+                // Ticking it leaves the menu open: it has nothing to do with the order
+                DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, groups)) {
+                    DropdownMenuItem(
+                        text = { Text(toggle.label, maxLines = 1) },
+                        // The tick behind the text, as the order's own choices below show theirs
+                        trailingContent = {
+                            if (toggle.checked) {
+                                Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                            }
+                        },
+                        shape = MenuDefaults.itemShape(0, 1).shape,
+                        modifier = Modifier.semantics {
+                            role = Role.Checkbox
+                            toggleableState = ToggleableState(toggle.checked)
+                        },
+                        onClick = { toggle.onChange(!toggle.checked) },
+                    )
+                }
+                Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+            }
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(groups - 1, groups)) {
                 options.forEachIndexed { index, option ->
                     val isSelected = option == selected
                     DropdownMenuItem(
