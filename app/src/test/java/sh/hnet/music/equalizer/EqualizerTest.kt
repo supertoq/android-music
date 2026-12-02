@@ -325,4 +325,26 @@ class EqualizerTest {
         // Nothing to do: the same state
         assertEquals(clean, clean.withoutMissingBuiltIns())
     }
+
+    @Test
+    fun `Default ships built in and a fresh equalizer doesn't use it`() {
+        val default = BuiltInPresets.byId("default")!!
+        assertEquals("Default", default.name)
+        assertEquals(-2f, default.settings.preampDb, 0f)
+        assertEquals(
+            listOf(
+                EqFilter(frequencyHz = 160, gainDb = 2.5f, q = 0.5f),
+                EqFilter(frequencyHz = 1450, gainDb = -2.5f, q = 0.45f),
+                EqFilter(frequencyHz = 4752, gainDb = 0f, q = 1f),
+                EqFilter(frequencyHz = 13000, gainDb = -1.3f, q = 1.48f),
+            ),
+            default.settings.filters,
+        )
+        // Not in use on a fresh install: the equalizer is off, on Flat; Default is there to be chosen
+        val fresh = EqualizerState()
+        assertFalse(fresh.enabled)
+        assertEquals(PresetRef.FLAT, fresh.preset)
+        assertEquals(PresetRef(builtIn = "default"), fresh.withBuiltIn(default).preset)
+        assertEquals(default.settings, fresh.withBuiltIn(default).current)
+    }
 }
