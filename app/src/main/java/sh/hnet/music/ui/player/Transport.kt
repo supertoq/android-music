@@ -59,7 +59,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -280,11 +279,8 @@ fun rememberMediaVolume(): MediaVolume {
     return volume
 }
 
-/** The buttons over the cover: black at 55 % opacity, so the cover shows through. */
-private val OVER_COVER_CONTAINER = Color.Black.copy(alpha = 0.55f)
-
-private val overCoverColors
-    @Composable get() = IconButtonDefaults.filledTonalIconButtonColors(containerColor = OVER_COVER_CONTAINER)
+/** The buttons over the cover (the star): black at 55 % opacity, so the cover shows through. */
+internal val OVER_COVER_CONTAINER = Color.Black.copy(alpha = 0.55f)
 
 /** How long the volume bar stays after the last touch (§4.2). */
 private const val VOLUME_BAR_MS = 5_000L
@@ -314,19 +310,19 @@ fun Modifier.closesVolumeBar(state: VolumeBarState): Modifier = composed {
 }
 
 /**
- * The buttons over the cover: Queue (start), Close (middle) and Volume (end); Volume grows into the volume bar (§4), which closes on Back, a tap
+ * Queue (start) and Volume (end), [middle] between them; Volume grows into the volume bar (§4), which closes on Back, a tap
  * outside it, or 5 s after the last touch. The output music plays on is a button of that bar
  * (owner's decision 23.11.2026, over SPEC-output-and-grid §A2: the row keeps its symmetry); the
  * equalizer is reached from the output's page, its stage there (owner's decision 27.11.2026).
  */
 @Composable
-fun CoverButtons(
+fun QueueVolumeRow(
     bar: VolumeBarState,
     output: AudioOutput?,
     onOutput: () -> Unit,
     onQueue: () -> Unit,
-    onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    middle: @Composable () -> Unit = {},
 ) {
     val volume = rememberMediaVolume()
     val open = bar.open
@@ -339,22 +335,16 @@ fun CoverButtons(
     }
     val fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     val fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-    SharedTransitionLayout(modifier.fillMaxWidth().height(56.dp)) {
+    SharedTransitionLayout(modifier.fillMaxWidth().height(48.dp)) {
         AnimatedContent(open, transitionSpec = { fadeIn(fadeInSpec) togetherWith fadeOut(fadeOutSpec) }, label = "volume") { isOpen ->
             val shared = Modifier.sharedBounds(rememberSharedContentState("volume"), this@AnimatedContent)
             if (!isOpen) {
-                Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    FilledTonalIconButton(onClick = onQueue, colors = overCoverColors, modifier = Modifier.size(48.dp)) {
+                Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    FilledTonalIconButton(onClick = onQueue, modifier = Modifier.size(40.dp)) {
                         Icon(painterResource(R.drawable.ic_queue_music), contentDescription = stringResource(R.string.content_description_queue))
                     }
-                    // A small line instead of a button, like a sheet's drag handle; a tap on it closes the screen too
-                    Box(
-                        Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = stringResource(R.string.content_description_close_now_playing), onClick = onClose),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Box(Modifier.size(width = 32.dp, height = 4.dp).background(Color.White.copy(alpha = 0.85f), RoundedCornerShape(2.dp)))
-                    }
-                    FilledTonalIconButton(onClick = { bar.open = true; bar.touched++ }, colors = overCoverColors, modifier = shared.size(48.dp)) {
+                    Box(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) { middle() }
+                    FilledTonalIconButton(onClick = { bar.open = true; bar.touched++ }, modifier = shared.size(40.dp)) {
                         Icon(painterResource(volume.icon), contentDescription = stringResource(R.string.content_description_volume))
                     }
                 }
@@ -372,16 +362,30 @@ fun CoverButtons(
 }
 
 /**
+ * The small line at the top edge of the cover, like a sheet's drag handle: the screen closes with a tap on it too
+ * (or with a downward drag on the cover, or Back).
+ */
+@Composable
+fun CoverHandle(onClose: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier.size(width = 64.dp, height = 24.dp).clickable(onClickLabel = stringResource(R.string.content_description_close_now_playing), onClick = onClose),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Box(Modifier.padding(top = 4.dp).size(width = 32.dp, height = 4.dp).background(Color.White.copy(alpha = 0.85f), RoundedCornerShape(2.dp)))
+    }
+}
+
+/**
  * The pill (§4.2): mute, the volume slider and the output music plays on – the device's kind as its
  * icon, its name for TalkBack; opens the output's page, which leads on to ReplayGain, DSD and the
  * equalizer (owner's decision 27.11.2026: no equalizer button of its own here, over SPEC-equalizer §2.2).
  */
 @Composable
 private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, onTouch: () -> Unit, onOutput: () -> Unit, modifier: Modifier) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = CircleShape, modifier = modifier.fillMaxWidth().height(56.dp)) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = CircleShape, modifier = modifier.fillMaxWidth().height(48.dp)) {
         Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (!volume.fixed) {
-                IconButton(onClick = { volume.toggleMute(); onTouch() }, modifier = Modifier.size(48.dp)) {
+                IconButton(onClick = { volume.toggleMute(); onTouch() }, modifier = Modifier.size(40.dp)) {
                     Icon(
                         painterResource(volume.icon),
                         contentDescription = stringResource(if (volume.muted) R.string.content_description_unmute else R.string.content_description_mute),
@@ -402,7 +406,7 @@ private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, onTouch: () -> 
                 onValueChange = { slider.value = it; volume.set(it.roundToInt()); onTouch() },
                 enabled = !volume.fixed,
                 interactionSource = interaction,
-                thumb = { SliderDefaults.Thumb(interactionSource = interaction, isVertical = false, thumbSize = DpSize(4.dp, 40.dp), enabled = !volume.fixed) },
+                thumb = { SliderDefaults.Thumb(interactionSource = interaction, isVertical = false, thumbSize = DpSize(4.dp, 32.dp), enabled = !volume.fixed) },
                 track = { current -> SliderDefaults.Track(sliderState = current, modifier = Modifier.height(16.dp), enabled = !volume.fixed) },
                 modifier = Modifier
                     .weight(1f)
@@ -414,7 +418,7 @@ private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, onTouch: () -> 
             )
             // Always there: it is the way to the output page and, from it, to the equalizer; while Android names no
             // output (it may, for a moment) a generic icon
-            IconButton(onClick = onOutput, modifier = Modifier.size(48.dp)) {
+            IconButton(onClick = onOutput, modifier = Modifier.size(40.dp)) {
                 if (output != null) {
                     Icon(painterResource(outputIcon(output.kind)), contentDescription = stringResource(R.string.content_description_output, outputName(output)))
                 } else {

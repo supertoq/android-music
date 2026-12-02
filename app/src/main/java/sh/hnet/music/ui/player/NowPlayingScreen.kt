@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -61,6 +60,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
@@ -92,7 +92,6 @@ import sh.hnet.music.ui.library.AddRequest
 import sh.hnet.music.ui.library.LocalAddToPlaylist
 import sh.hnet.music.ui.library.LocalStarring
 import sh.hnet.music.ui.theme.AccentColor
-import sh.hnet.music.ui.theme.OnAccentColor
 
 /**
  * Now playing (SPEC §9.2), full screen. [dragArea] goes on the cover (and the buttons' free space over it): a downward
@@ -121,8 +120,6 @@ fun NowPlayingScreen(
     // A Surface, not just a background: it also sets the content color (onSurface), which this
     // overlay outside the Scaffold wouldn't get otherwise (black text and icons in dark theme)
     val volumeBar = remember { VolumeBarState() }
-    // The output music plays on, or would play on before anything has (SPEC-output-and-grid §A2)
-    val outputs by (LocalContext.current.applicationContext as MusicApplication).outputs.system.collectAsStateWithLifecycle()
     Surface(modifier.fillMaxSize().closesVolumeBar(volumeBar), color = MaterialTheme.colorScheme.surface) {
     // Portrait only, as the whole app (the activity is locked to portrait)
     Column(
@@ -136,14 +133,26 @@ fun NowPlayingScreen(
             contentAlignment = Alignment.TopCenter,
         ) {
             // From the very top, full width and square; if the space is shorter than wide, as tall as it allows (cropped), so the controls below always fit
-            Cover(track, RectangleShape, Modifier.fillMaxWidth().height(minOf(maxWidth, maxHeight)), player = true)
-            // The buttons lie over the cover: queue at the start, close in the middle, volume at the end
-            CoverButtons(volumeBar, outputs.current, onOutput = onOutput, onQueue = onQueue, onClose = onClose, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+            Box(Modifier.fillMaxWidth().height(minOf(maxWidth, maxHeight))) {
+                Cover(track, RectangleShape, Modifier.fillMaxSize(), player = true)
+                // Over the cover: the handle as high as it goes, the file's format at the bottom start (text only, no button;
+                // the details are in the track's menu) and the star at the bottom end
+                CoverHandle(onClose, Modifier.align(Alignment.TopCenter))
+                if (details != null) {
+                    Text(
+                        techLabel(details),
+                        color = AccentColor,
+                        style = MaterialTheme.typography.labelLarge.copy(shadow = Shadow(Color.Black.copy(alpha = 0.8f), Offset(0f, 1f), 6f)),
+                        modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 14.dp),
+                    )
+                }
+                if (track != null) StarButton(track, Modifier.align(Alignment.BottomEnd).padding(10.dp))
+            }
         }
         Spacer(Modifier.height(20.dp))
         // The generous bottom margin keeps a thumb on pause away from the system's navigation buttons
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 48.dp)) {
-            Controls(track, details, gain, state, player, onGoToArtist, onGoToAlbum, onDetails, onOutputSettings, onPlaybackSettings)
+            Controls(track, details, gain, state, player, volumeBar, onGoToArtist, onGoToAlbum, onDetails, onQueue, onOutputSettings, onOutput, onPlaybackSettings)
         }
     }
     }
@@ -156,10 +165,13 @@ private fun ColumnScope.Controls(
     gain: AppliedGain?,
     state: PlayerState,
     player: PlayerConnection,
+    volumeBar: VolumeBarState,
     onGoToArtist: (String) -> Unit,
     onGoToAlbum: (LibraryTrack) -> Unit,
     onDetails: () -> Unit,
+    onQueue: () -> Unit,
     onOutputSettings: () -> Unit,
+    onOutput: () -> Unit,
     onPlaybackSettings: () -> Unit,
 ) {
     // Title block and the track's actions
@@ -183,36 +195,29 @@ private fun ColumnScope.Controls(
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        if (track != null) {
-            StarButton(track)
-            TrackActions(track, onGoToArtist, onGoToAlbum, onDetails)
-        }
+        // The star lies over the cover now; the title has its room
+        if (track != null) TrackActions(track, onGoToArtist, onGoToAlbum, onDetails)
     }
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(8.dp))
     val bitPerfect by (LocalContext.current.applicationContext as MusicApplication).bitPerfect.active.collectAsStateWithLifecycle()
-    // Technical details: only here and on the details page (SPEC §2.5)
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.heightIn(min = 32.dp)) {
-        if (details != null) item {
-            AssistChip(
-                onClick = onDetails,
-                label = { Text(techLabel(details)) },
-                colors = AssistChipDefaults.assistChipColors(containerColor = AccentColor, labelColor = OnAccentColor),
-                border = null,
-            )
-        }
-        // Each chip opens what it is about: the file's details, the output's or the playback settings
-        // Sent to the USB DAC unchanged: ReplayGain doesn't apply, so its chip gives way (SPEC §9.3)
-        // A DSD file goes out bit-perfect only as DoP (converted to PCM it is float, never bit-perfect): the chip says which
-        if (bitPerfect) item {
-            val label = if (details?.codec == AudioCodec.DSD) R.string.label_dop else R.string.label_bit_perfect
-            AssistChip(onClick = onOutputSettings, label = { Text(stringResource(label)) })
-        }
-        // The gain actually applied, while ReplayGain is on (SPEC §9.3)
-        if (gain != null && !bitPerfect) item {
-            AssistChip(onClick = onPlaybackSettings, label = { Text(stringResource(R.string.label_replaygain_applied, decibels(gain.db))) })
+    // The output music plays on, or would play on before anything has (SPEC-output-and-grid §A2)
+    val outputs by (LocalContext.current.applicationContext as MusicApplication).outputs.system.collectAsStateWithLifecycle()
+    // Queue and volume at the sides; between them the chips, each opening what it is about: the output's or the playback settings
+    QueueVolumeRow(volumeBar, outputs.current, onOutput = onOutput, onQueue = onQueue) {
+        LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            // Sent to the USB DAC unchanged: ReplayGain doesn't apply, so its chip gives way (SPEC §9.3)
+            // A DSD file goes out bit-perfect only as DoP (converted to PCM it is float, never bit-perfect): the chip says which
+            if (bitPerfect) item {
+                val label = if (details?.codec == AudioCodec.DSD) R.string.label_dop else R.string.label_bit_perfect
+                AssistChip(onClick = onOutputSettings, label = { Text(stringResource(label)) })
+            }
+            // The gain actually applied, while ReplayGain is on (SPEC §9.3)
+            if (gain != null && !bitPerfect) item {
+                AssistChip(onClick = onPlaybackSettings, label = { Text(stringResource(R.string.label_replaygain_applied, decibels(gain.db))) })
+            }
         }
     }
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(8.dp))
     SeekBar(state, player, track?.durationMs)
     Spacer(Modifier.height(16.dp))
     Transport(state, player)
@@ -291,10 +296,10 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDuratio
 
 /**
  * The star (SPEC-now-playing-v2 §3.1): follows the current track and changes made elsewhere; the
- * icon is the feedback, no snackbar.
+ * icon is the feedback, no snackbar. Over the cover now, on a black disc at 55 % like the other buttons there.
  */
 @Composable
-private fun StarButton(track: LibraryTrack) {
+private fun StarButton(track: LibraryTrack, modifier: Modifier = Modifier) {
     val starring = LocalStarring.current ?: return
     val starred = starring.isStarred(track)
     val state = stringResource(if (starred) R.string.desc_starred else R.string.desc_not_starred)
@@ -302,10 +307,12 @@ private fun StarButton(track: LibraryTrack) {
         checked = starred,
         onCheckedChange = { starring.set(track, it) },
         colors = IconButtonDefaults.iconToggleButtonColors(
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            containerColor = OVER_COVER_CONTAINER,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            checkedContainerColor = OVER_COVER_CONTAINER,
             checkedContentColor = MaterialTheme.colorScheme.primary,
         ),
-        modifier = Modifier.semantics { stateDescription = state },
+        modifier = modifier.size(40.dp).semantics { stateDescription = state },
     ) {
         Icon(
             painterResource(if (starred) R.drawable.ic_star_filled else R.drawable.ic_star),
