@@ -43,6 +43,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -50,7 +51,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import sh.hnet.music.MusicApplication
 import sh.hnet.music.R
-import sh.hnet.music.ui.components.SettingsDescription
 import sh.hnet.music.ui.components.SettingsGroup
 import sh.hnet.music.ui.components.SettingsGroupHeader
 import sh.hnet.music.ui.components.SettingsPage
@@ -96,29 +96,45 @@ fun AppearanceScreen(onBack: () -> Unit) {
             }
         }
         Preview()
-        SettingsGroupHeader(stringResource(R.string.title_accent_1))
-        SettingsDescription(stringResource(R.string.desc_accent_1))
-        AccentPicker(
-            swatches = SWATCHES,
-            chosen = appearance.accent1,
-            withHexField = true,
-            onChoose = { scope.launch { preferences.setAppearanceAccent1(it) } },
-        )
-        SettingsGroupHeader(stringResource(R.string.title_accent_2))
-        SettingsDescription(stringResource(R.string.desc_accent_2))
-        // Until one is chosen the base's own color is in force, and its swatch shows it
-        AccentPicker(
-            swatches = IN_MUSIC_SWATCHES,
-            chosen = appearance.accent2 ?: if (appearance.base == AppBase.LIGHT) SecondAccentColorLight else SecondAccentColor,
-            withHexField = false,
-            onChoose = { scope.launch { preferences.setAppearanceAccent2(it) } },
-        )
+        ColorSection(stringResource(R.string.title_accent_1), stringResource(R.string.desc_accent_1)) {
+            AccentPicker(
+                swatches = SWATCHES,
+                chosen = appearance.accent1,
+                withHexField = true,
+                onChoose = { scope.launch { preferences.setAppearanceAccent1(it) } },
+            )
+        }
+        ColorSection(stringResource(R.string.title_accent_2), stringResource(R.string.desc_accent_2)) {
+            // Until one is chosen the base's own color is in force, and its swatch shows it
+            AccentPicker(
+                swatches = IN_MUSIC_SWATCHES,
+                chosen = appearance.accent2 ?: if (appearance.base == AppBase.LIGHT) SecondAccentColorLight else SecondAccentColor,
+                withHexField = false,
+                onChoose = { scope.launch { preferences.setAppearanceAccent2(it) } },
+            )
+        }
         OutlinedButton(
             onClick = { scope.launch { preferences.resetAppearanceColors() } },
             modifier = Modifier.padding(top = 16.dp, bottom = 24.dp),
         ) {
             Icon(painterResource(R.drawable.ic_history), contentDescription = null, modifier = Modifier.size(18.dp))
             Text(stringResource(R.string.button_reset_colors), modifier = Modifier.padding(start = 8.dp))
+        }
+    }
+}
+
+/** One color's title, its description and its choices, together on a dark gray card. */
+@Composable
+private fun ColorSection(title: String, description: String, content: @Composable () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { heading() })
+            Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            content()
         }
     }
 }
@@ -152,7 +168,7 @@ private fun Preview() {
 /** A row of color swatches, and below it a field for a hex value when [withHexField] is set. */
 @Composable
 private fun AccentPicker(swatches: List<Color>, chosen: Color, withHexField: Boolean, onChoose: (Color) -> Unit) {
-    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             swatches.forEach { color ->
                 Swatch(color, selected = chosen.toArgb() == color.toArgb(), description = hex(color), onClick = { onChoose(color) })
