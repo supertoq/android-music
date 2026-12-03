@@ -1,4 +1,4 @@
-v0.2.1 (0.3.5)
+v0.2.2 (0.3.5)
 
 New:
 - Appearance settings: choose a dark or light theme, an accent colour and an “In Music” colour for the activated steps on the Output page; the app icon follows the theme
