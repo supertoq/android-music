@@ -426,12 +426,11 @@
     <string name="desc_settings_appearance_row">Zmień motyw i kolory aplikacji</string>
     <string name="title_appearance_base">Motyw</string>
     <string name="title_appearance_preview">Podgląd</string>
-    <string name="title_accent_1">Akcent 1</string>
+    <string name="title_accent_1">Kolor akcentu</string>
     <string name="desc_accent_1">Etykieta formatu, krzywa korektora i paski postępu</string>
-    <string name="title_accent_2">Akcent 2</string>
+    <string name="title_accent_2">Kolor w aplikacji</string>
     <string name="desc_accent_2">To, co zmienia dźwięk, oraz edytowana krzywa</string>
     <string name="label_accent_hex">Kolor szesnastkowy</string>
-    <string name="label_accent_automatic">Automatyczny</string>
     <string name="button_reset_colors">Przywróć kolory</string>
     <string name="label_preview_format">FLAC 24 bit / 96 kHz</string>
     <string name="label_base_dark">Ciemny</string>

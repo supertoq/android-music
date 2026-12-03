@@ -17,8 +17,8 @@ val AccentColor = Color(0xffffa243)
  */
 val SecondAccentColor = Color(0xFFF2E394)
 
-/** The second accent on the light base, until one is chosen: the pink of the original app. */
-val SecondAccentColorLight = Color(0xFFD6538F)
+/** The second accent on the light base, until one is chosen: a pink like the original app's. */
+val SecondAccentColorLight = Color(0xFFF06292)
 
 /** Text and icons on [AccentColor] when it is used as a filled surface. */
 val OnAccentColor = Color(0xFF000000)

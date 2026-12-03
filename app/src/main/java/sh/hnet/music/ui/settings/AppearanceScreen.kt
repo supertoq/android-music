@@ -62,12 +62,16 @@ import sh.hnet.music.ui.theme.AppearanceSettings
 import sh.hnet.music.ui.theme.LocalAccent
 import sh.hnet.music.ui.theme.LocalAccentOnCover
 import sh.hnet.music.ui.theme.SecondAccentColor
+import sh.hnet.music.ui.theme.SecondAccentColorLight
 
 /** The colors on offer: readable on black and, darkened by the theme, on the light base. */
 private val SWATCHES = listOf(AccentColor) + listOf(
     0xFFFFD54F, 0xFFF2E394, 0xFFAED581, 0xFF4DB6AC, 0xFF4DD0E1,
     0xFF64B5F6, 0xFF9575CD, 0xFFF06292, 0xFFD6538F, 0xFFEF5350, 0xFFE0E0E0,
 ).map { Color(it) }
+
+/** The few colors on offer for "In Music Color": yellow, green, turquoise, blue and pink. */
+private val IN_MUSIC_SWATCHES = listOf(SecondAccentColor) + listOf(0xFF4DB6AC, 0xFF4DD0E1, 0xFF64B5F6).map { Color(it) } + SecondAccentColorLight
 
 /** Settings › Appearance: the base (dark or light), the two accents with a preview, and a way back to the defaults. */
 @Composable
@@ -95,15 +99,18 @@ fun AppearanceScreen(onBack: () -> Unit) {
         SettingsGroupHeader(stringResource(R.string.title_accent_1))
         SettingsDescription(stringResource(R.string.desc_accent_1))
         AccentPicker(
+            swatches = SWATCHES,
             chosen = appearance.accent1,
-            automatic = null,
+            withHexField = true,
             onChoose = { scope.launch { preferences.setAppearanceAccent1(it) } },
         )
         SettingsGroupHeader(stringResource(R.string.title_accent_2))
         SettingsDescription(stringResource(R.string.desc_accent_2))
+        // Until one is chosen the base's own color is in force, and its swatch shows it
         AccentPicker(
-            chosen = appearance.accent2,
-            automatic = { scope.launch { preferences.clearAppearanceAccent2() } },
+            swatches = IN_MUSIC_SWATCHES,
+            chosen = appearance.accent2 ?: if (appearance.base == AppBase.LIGHT) SecondAccentColorLight else SecondAccentColor,
+            withHexField = false,
             onChoose = { scope.launch { preferences.setAppearanceAccent2(it) } },
         )
         OutlinedButton(
@@ -142,28 +149,21 @@ private fun Preview() {
     }
 }
 
-/**
- * A row of color swatches and a field for a hex value. [chosen] is null while the second accent is automatic;
- * [automatic] (only for that one) adds the swatch that goes back to it.
- */
+/** A row of color swatches, and below it a field for a hex value when [withHexField] is set. */
 @Composable
-private fun AccentPicker(chosen: Color?, automatic: (() -> Unit)?, onChoose: (Color) -> Unit) {
+private fun AccentPicker(swatches: List<Color>, chosen: Color, withHexField: Boolean, onChoose: (Color) -> Unit) {
     Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (automatic != null) {
-                val label = stringResource(R.string.label_accent_automatic)
-                Swatch(SecondAccentColor, selected = chosen == null, description = label, onClick = automatic, automatic = true)
-            }
-            SWATCHES.forEach { color ->
-                Swatch(color, selected = chosen != null && chosen.toArgb() == color.toArgb(), description = hex(color), onClick = { onChoose(color) })
+            swatches.forEach { color ->
+                Swatch(color, selected = chosen.toArgb() == color.toArgb(), description = hex(color), onClick = { onChoose(color) })
             }
         }
-        HexField(chosen, onChoose)
+        if (withHexField) HexField(chosen, onChoose)
     }
 }
 
 @Composable
-private fun Swatch(color: Color, selected: Boolean, description: String, onClick: () -> Unit, automatic: Boolean = false) {
+private fun Swatch(color: Color, selected: Boolean, description: String, onClick: () -> Unit) {
     Box(
         Modifier
             .size(44.dp)
@@ -176,17 +176,14 @@ private fun Swatch(color: Color, selected: Boolean, description: String, onClick
     ) {
         if (selected) {
             Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = if (color.luminance() > 0.5f) Color.Black else Color.White)
-        } else if (automatic) {
-            // A crossed-out look would need an icon of its own: a small "A" does
-            Text("A", color = if (color.luminance() > 0.5f) Color.Black else Color.White, style = MaterialTheme.typography.labelLarge)
         }
     }
 }
 
 /** A value typed here is saved as soon as it is a full six-digit hex number. */
 @Composable
-private fun HexField(chosen: Color?, onChoose: (Color) -> Unit) {
-    var text by remember(chosen) { mutableStateOf(chosen?.let { hex(it).removePrefix("#") }.orEmpty()) }
+private fun HexField(chosen: Color, onChoose: (Color) -> Unit) {
+    var text by remember(chosen) { mutableStateOf(hex(chosen).removePrefix("#")) }
     OutlinedTextField(
         value = text,
         onValueChange = { input ->
