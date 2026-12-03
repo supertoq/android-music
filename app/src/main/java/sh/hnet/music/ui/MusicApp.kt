@@ -594,7 +594,6 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                 onQueue = { queueOpen = true },
                 onOutputSettings = { settingsOpen = "output" },
                 onOutput = { outputOpen = true },
-                onPlaybackSettings = { settingsOpen = "playback" },
             )
             if (queueOpen) {
                 QueueSheet(

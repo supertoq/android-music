@@ -115,7 +115,6 @@ fun NowPlayingScreen(
     onQueue: () -> Unit,
     onOutputSettings: () -> Unit,
     onOutput: () -> Unit,
-    onPlaybackSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // A Surface, not just a background: it also sets the content color (onSurface), which this
@@ -164,7 +163,7 @@ fun NowPlayingScreen(
         Spacer(Modifier.height(20.dp))
         // The generous bottom margin keeps a thumb on pause away from the system's navigation buttons
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 48.dp)) {
-            Controls(track, details, gain, state, player, volumeBar, onGoToArtist, onGoToAlbum, onDetails, onQueue, onOutputSettings, onOutput, onPlaybackSettings)
+            Controls(track, details, gain, state, player, volumeBar, onGoToArtist, onGoToAlbum, onDetails, onQueue, onOutputSettings, onOutput)
         }
     }
     }
@@ -184,7 +183,6 @@ private fun ColumnScope.Controls(
     onQueue: () -> Unit,
     onOutputSettings: () -> Unit,
     onOutput: () -> Unit,
-    onPlaybackSettings: () -> Unit,
 ) {
     // Title block and the track's actions: the actions button sits a little lower, below the title's line, so the
     // title can run to the right edge; artist and album stop before the button. The block keeps its height
@@ -224,21 +222,19 @@ private fun ColumnScope.Controls(
                 val label = if (details?.codec == AudioCodec.DSD) R.string.label_dop else R.string.label_bit_perfect
                 AssistChip(onClick = onOutputSettings, label = { Text(stringResource(label)) })
             }
-            // The gain actually applied, while ReplayGain is on (SPEC §9.3)
-            if (gain != null && !bitPerfect) item {
-                AssistChip(onClick = onPlaybackSettings, label = { Text(stringResource(R.string.label_replaygain_applied, decibels(gain.db))) })
-            }
         }
     }
     Spacer(Modifier.height(8.dp))
-    SeekBar(state, player, track?.durationMs)
+    // The gain actually applied, while ReplayGain is on, shown under the bar (SPEC §9.3); not with bit-perfect output
+    val gainText = if (gain != null && !bitPerfect) stringResource(R.string.label_replaygain_applied, decibels(gain.db)) else null
+    SeekBar(state, player, track?.durationMs, gainText)
     Spacer(Modifier.height(16.dp))
     Transport(state, player)
 }
 
 /** Slider with elapsed and total time; the label follows a drag, the seek happens on release. */
 @Composable
-private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDurationMs: Long?) {
+private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDurationMs: Long?, gainText: String?) {
     // Read again for a new track: the previous track's position must not be drawn against the new
     // track's length
     var position by remember(state.currentId) { mutableLongStateOf(player.positionMs()) }
@@ -301,9 +297,13 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDuratio
             )
         },
     )
-    Row {
-        Text(formatDuration(shown), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-        Text(formatDuration(known ?: 0), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Box(Modifier.fillMaxWidth()) {
+        Row {
+            Text(formatDuration(shown), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text(formatDuration(known ?: 0), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        // Plain text, centered between the times: no longer a button
+        if (gainText != null) Text(gainText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.Center))
     }
 }
 

@@ -90,6 +90,9 @@ private val MODE_BUTTON = 48.dp
 private val ROW_GAP = 8.dp
 private val GROUP_GAP = 8.dp
 
+/** Corner radius of the play button while pressed (twice the former small default of 4 dp). */
+private val PLAY_PRESSED_CORNER = 8.dp
+
 /** The largest play gets; every transport button is square at rest (owner's decision). */
 private val MAX_PLAY = 96.dp
 
@@ -145,8 +148,12 @@ fun Transport(state: PlayerState, player: PlayerConnection) = BoxWithConstraints
                     FilledIconToggleButton(
                         checked = state.isPlaying,
                         onCheckedChange = { if (state.ended) player.playFromStart() else player.togglePlayPause() },
-                        // Round paused and playing; the pressed shape stays the default (small corners), so a tap still morphs
-                        shapes = IconButtonDefaults.toggleableShapes(shape = CircleShape, checkedShape = CircleShape),
+                        // Round paused and playing; only while pressed it takes the rounded square, so a tap still morphs
+                        shapes = IconButtonDefaults.toggleableShapes(
+                            shape = CircleShape,
+                            pressedShape = RoundedCornerShape(PLAY_PRESSED_CORNER),
+                            checkedShape = CircleShape,
+                        ),
                         // The same colors and shape playing or paused: the icon tells them apart
                         colors = IconButtonDefaults.filledIconToggleButtonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
