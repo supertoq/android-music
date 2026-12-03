@@ -1,19 +1,19 @@
 # <img src="metadata/en-US/music-icon.png" width="48"/> Music
 
-A private, offline music player for Android with DSD, bit-perfect USB output and a parametric equalizer.
+A private, offline music player for Android with DSD, bit-perfect USB output and a parametric equalizer.  
 This repository is a personal fork of [HKr's Music Player](https://github.com/legal-hkr/music). I have modified it to suit my personal needs. Changes in this repository are my own and are not necessarily part of, or endorsed by, the original code.
 
 Please refer to the original repository for the upstream project, its authors, and applicable license.
 
-**Current version**: v0.1.2 (based on 0.3.5)
+**Current version**: v0.2.2 (based on 0.3.5)
 
 ## Overview
 
-Music plays the audio files in the folders you choose and nothing else. It has no Internet permission, doesn’t ask for access to your storage or media, and keeps nothing about you: the library, playlists and settings stay on the device. It is built for people who keep their own collection – FLAC, hi-res and DSD included – and want a player that respects it.
+Music plays the audio files in the folders you choose and nothing else. It has no Internet permission, doesn’t ask for access to your storage or media, and keeps nothing about you: the library, playlists and settings stay on the device. It is built for people who keep their own collection – FLAC, hi-res and DSD included – and want a great player that respects it.
 
 ## Screenshots
 
-<img src="metadata/en-US/images/Screenshots/preview_1.png" width="220"/> 
+<img src="metadata/en-US/images/Screenshots/preview01.png" width="220"/> <img src="metadata/en-US/images/Screenshots/preview02.png" width="220"/> <img src="metadata/en-US/images/Screenshots/preview03.png" width="220"/> <img src="metadata/en-US/images/Screenshots/preview04.png" width="220"/>
 
 ## Features
 
@@ -44,7 +44,7 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 
 ### Interface
 
-- **Custom look** instead of the original Material 3 Expressive design. Black and white look with orange accents, square covers, and small rounded corners throughout. It is built with Jetpack Compose and Material 3 components.
+- **Custom look** instead of the original Material 3 Expressive design. A plain, flat style with a dark or light theme, an accent colour you can choose, square covers and small rounded corners throughout. The app icon follows the theme. It is built with Jetpack Compose and Material 3 components.
 
 ### Settings
 
@@ -55,15 +55,17 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 - Android 14 (API level 34) or higher
 - Music files in a folder on the device or on an SD card
 
-## Building
+## Building a debug APK
 
 ```bash
 git clone https://github.com/supertoq/android-music
-cd music
+cd android-music
 ./gradlew assembleDebug
 ```
 
-Set the Android SDK path in `local.properties` (`sdk.dir=…`) first. Unit tests run with `./gradlew test`.
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Unit tests run with `./gradlew test`.
+
+> **Note:** A debug build is signed with an automatically generated debug key and is meant for testing, not for distribution. See [Configure build variants](https://developer.android.com/build/build-variants).
 
 ## Contributing
 
