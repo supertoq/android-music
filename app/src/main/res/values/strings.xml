@@ -377,6 +377,15 @@
     <string name="title_settings_appearance">Appearance</string>
     <string name="desc_settings_appearance_row">Change the app\u2019s theme and colors</string>
     <string name="title_appearance_base">Theme</string>
+    <string name="title_appearance_preview">Preview</string>
+    <string name="title_accent_1">Accent 1</string>
+    <string name="desc_accent_1">The format label, the equalizer curve and the progress bars</string>
+    <string name="title_accent_2">Accent 2</string>
+    <string name="desc_accent_2">What changes the sound, and the curve you are editing</string>
+    <string name="label_accent_hex">Hex color</string>
+    <string name="label_accent_automatic">Automatic</string>
+    <string name="button_reset_colors">Reset colors</string>
+    <string name="label_preview_format">FLAC 24 bit / 96 kHz</string>
     <string name="label_base_dark">Dark</string>
     <string name="label_base_light">Light</string>
     <string name="title_settings_language">Language</string>

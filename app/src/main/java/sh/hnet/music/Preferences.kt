@@ -55,6 +55,15 @@ class Preferences(private val context: Context) {
 
     suspend fun setAppearanceAccent2(color: Color) = context.settings.edit { it[appearanceAccent2Key] = color.toArgb() }
 
+    /** The second accent back to "automatic": the base's own default. */
+    suspend fun clearAppearanceAccent2() = context.settings.edit { it.remove(appearanceAccent2Key) }
+
+    /** Both accents back to their defaults; the base stays. */
+    suspend fun resetAppearanceColors() = context.settings.edit {
+        it.remove(appearanceAccent1Key)
+        it.remove(appearanceAccent2Key)
+    }
+
     /** Back to the defaults: black, orange, and the base's own second accent. */
     suspend fun resetAppearance() = context.settings.edit {
         it.remove(appearanceBaseKey)
