@@ -156,8 +156,22 @@ class Preferences(private val context: Context) {
             exportFormat = prefs[exportFormatKey],
             skipShorterThanSeconds = prefs[skipShortKey] ?: 0,
             artistsWithAlbumsOnly = prefs[artistsWithAlbumsKey],
+            albumsAsList = prefs[albumsAsListKey],
+            appearance = BackupSettings.Appearance(
+                theme = prefs[appearanceBaseKey],
+                accentColor = prefs[appearanceAccent1Key]?.let(::hexOf),
+                inMusicColor = prefs[appearanceAccent2Key]?.let(::hexOf),
+                codecLabel = prefs[formatLabelPositionKey],
+            ),
         )
     }
+
+    /** "#RRGGBB" of a stored color. */
+    private fun hexOf(argb: Int): String = "#%06X".format(argb and 0xFFFFFF)
+
+    /** The stored color for "#RRGGBB", or null for anything else. */
+    private fun colorOf(hex: String?): Int? =
+        hex?.takeIf { Regex("#[0-9A-Fa-f]{6}").matches(it) }?.let { (0xFF000000L or it.drop(1).toLong(16)).toInt() }
 
     /**
      * Restore from backup: the backup's settings replace these; what it lacks or doesn't know (a
@@ -165,8 +179,27 @@ class Preferences(private val context: Context) {
      */
     suspend fun restoreSettings(backup: BackupSettings) = context.settings.edit { prefs ->
         val lastView = prefs[lastViewKey]
+        // A backup from before the Albums list option doesn't touch it
+        val albumsAsListBefore = if (backup.albumsAsList == null) prefs[albumsAsListKey] else null
+        // A backup from before Appearance doesn't touch it
+        val appearanceBefore = if (backup.appearance == null) {
+            Triple(prefs[appearanceBaseKey], prefs[appearanceAccent1Key] to prefs[appearanceAccent2Key], prefs[formatLabelPositionKey])
+        } else null
         prefs.clear()
         lastView?.let { prefs[lastViewKey] = it }
+        (backup.albumsAsList ?: albumsAsListBefore)?.let { prefs[albumsAsListKey] = it }
+        if (appearanceBefore != null) {
+            appearanceBefore.first?.let { prefs[appearanceBaseKey] = it }
+            appearanceBefore.second.first?.let { prefs[appearanceAccent1Key] = it }
+            appearanceBefore.second.second?.let { prefs[appearanceAccent2Key] = it }
+            appearanceBefore.third?.let { prefs[formatLabelPositionKey] = it }
+        }
+        backup.appearance?.let { appearance ->
+            appearance.theme?.takeIf { name -> AppBase.entries.any { it.name == name } }?.let { prefs[appearanceBaseKey] = it }
+            colorOf(appearance.accentColor)?.let { prefs[appearanceAccent1Key] = it }
+            colorOf(appearance.inMusicColor)?.let { prefs[appearanceAccent2Key] = it }
+            appearance.codecLabel?.takeIf { name -> FormatLabelPosition.entries.any { it.name == name } }?.let { prefs[formatLabelPositionKey] = it }
+        }
         backup.sorts.albums?.let { prefs[albumSortKey] = it }
         backup.sorts.tracks?.let { prefs[trackSortKey] = it }
         backup.sorts.playlists?.let { prefs[playlistSortKey] = it }

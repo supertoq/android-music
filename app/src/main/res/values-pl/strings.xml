@@ -517,7 +517,7 @@
     <string name="button_next">Dalej</string>
     <string name="label_backup_brings_back">Wybierz plik kopii zapasowej utworzonej w Muzyce. Przywrócone zostaną:</string>
     <string name="label_backup_item_settings">Ustawienia</string>
-    <string name="desc_backup_item_settings">Sortowanie, karty biblioteki, odtwarzanie</string>
+    <string name="desc_backup_item_settings">Sortowanie, karty biblioteki, odtwarzanie, wygląd</string>
     <string name="label_backup_item_playlists">Playlisty</string>
     <string name="desc_backup_item_playlists">Także Ulubione</string>
     <string name="label_backup_no_folders_title">Kopia nie przenosi dostępu do folderów.</string>

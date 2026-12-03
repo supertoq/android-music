@@ -62,7 +62,11 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             val appearance by preferences.appearance.collectAsStateWithLifecycle(initialAppearance)
-            LaunchedEffect(appearance.base) { applySystemBars(appearance.base) }
+            // Also the icon: a restored backup can change the base while the app is open
+            LaunchedEffect(appearance.base) {
+                applySystemBars(appearance.base)
+                AppIcon.apply(this@MainActivity, appearance.base)
+            }
             MusicTheme(appearance) {
                 val app = application as MusicApplication
                 // The first-run wizard while there is nothing at all; decided once, kept on rotation

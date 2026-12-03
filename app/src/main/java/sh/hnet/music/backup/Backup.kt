@@ -48,11 +48,27 @@ data class BackupSettings(
     val skipShorterThanSeconds: Int = 0,
     /** The Artists view's "With albums only"; absent in backups from before it existed. */
     val artistsWithAlbumsOnly: Boolean? = null,
+    /** The Albums view as a list instead of the grid; absent in backups from before the option: a restore then leaves it as it is. */
+    val albumsAsList: Boolean? = null,
     /** Absent in backups from before the equalizer: a restore then leaves it as it is. */
     val equalizer: BackupEqualizer? = null,
     /** The remembered devices (SPEC-output §11); absent in backups from before them: a restore then keeps the devices there are. */
     val output: BackupOutput? = null,
+    /** Settings › Appearance; absent in backups from before it: a restore then leaves the appearance as it is. */
+    val appearance: Appearance? = null,
 ) {
+    /**
+     * [theme] "DARK" or "LIGHT"; the colors "#RRGGBB"; [inMusicColor] absent while it is automatic (yellow on dark, pink on
+     * light); [codecLabel] "COVER" or "ABOVE_TITLE". Anything else (from a later version) is the default on restore.
+     */
+    @Serializable
+    data class Appearance(
+        val theme: String? = null,
+        val accentColor: String? = null,
+        val inMusicColor: String? = null,
+        val codecLabel: String? = null,
+    )
+
     @Serializable
     data class Sorts(val albums: String? = null, val tracks: String? = null, val playlists: String? = null)
 
