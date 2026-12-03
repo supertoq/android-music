@@ -16,24 +16,6 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 
-/**
- * The one accent color of the app (light orange): the file-format chip on the player page and the
- * equalizer's response curve. Change this single value to give the app another accent.
- */
-val AccentColor = Color(0xffffa243)
-
-/**
- * The second, quieter accent on the black base (a soft yellow): what the signal path changes (ReplayGain, volume, an
- * active equalizer on the Output page) and the equalizer curve being edited. Change this value to recolor both.
- */
-val SecondAccentColor = Color(0xFFF2E394)
-
-/** The second accent on the light base, until one is chosen: the pink of the original app. */
-val SecondAccentColorLight = Color(0xFFD6538F)
-
-/** Text and icons on [AccentColor] when it is used as a filled surface. */
-val OnAccentColor = Color(0xFF000000)
-
 /** Fixed colors: black surfaces, white and light gray text and icons; the system colors are not used. */
 private val BlackColorScheme = darkColorScheme(
     primary = Color(0xFFFFFFFF),
