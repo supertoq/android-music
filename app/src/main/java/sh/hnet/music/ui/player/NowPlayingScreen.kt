@@ -341,10 +341,11 @@ private fun StarButton(track: LibraryTrack, modifier: Modifier = Modifier) {
         checked = starred,
         onCheckedChange = { starring.set(track, it) },
         colors = IconButtonDefaults.iconToggleButtonColors(
+            // Always on the black disc over the cover: white on either base (the theme's colors turn dark on the light one)
             containerColor = OVER_COVER_CONTAINER,
-            contentColor = MaterialTheme.colorScheme.onSurface,
+            contentColor = Color.White,
             checkedContainerColor = OVER_COVER_CONTAINER,
-            checkedContentColor = MaterialTheme.colorScheme.primary,
+            checkedContentColor = Color.White,
         ),
         modifier = modifier.size(40.dp).semantics { stateDescription = state },
     ) {
