@@ -55,7 +55,7 @@ import sh.hnet.music.ui.components.SettingsPage
 import sh.hnet.music.ui.components.SingleChoiceDialog
 import sh.hnet.music.ui.components.formatCount
 import sh.hnet.music.ui.components.settingsRowColors
-import sh.hnet.music.ui.theme.AccentColor
+import sh.hnet.music.ui.theme.LocalAccent
 
 /**
  * Settings › Music folders: the picked folders, their scans and access, and adding one; then
@@ -144,7 +144,7 @@ private fun ScanNowRow(shapes: ListItemShapes, scan: ScanStatus?, lastScan: Long
         colors = settingsRowColors(),
         leadingContent = {
             if (scan == null) RowIcon(R.drawable.ic_refresh)
-            else Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(40.dp), color = AccentColor, strokeWidth = 4.dp) }
+            else Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(40.dp), color = LocalAccent.current, strokeWidth = 4.dp) }
         },
         supportingContent = {
             Text(
@@ -234,8 +234,8 @@ private fun ScanProgress(scan: FolderScan) {
             Text(stringResource(R.string.msg_scan_listing))
             LinearProgressIndicator(
                 modifier = Modifier.fillMaxWidth(),
-                color = AccentColor,
-                trackColor = AccentColor.copy(alpha = 0.2f),
+                color = LocalAccent.current,
+                trackColor = LocalAccent.current.copy(alpha = 0.2f),
             )
         } else {
             // Announced politely, at 25 % steps only
@@ -247,8 +247,8 @@ private fun ScanProgress(scan: FolderScan) {
             LinearProgressIndicator(
                 progress = { scan.done.toFloat() / scan.total },
                 modifier = Modifier.fillMaxWidth(),
-                color = AccentColor,
-                trackColor = AccentColor.copy(alpha = 0.2f),
+                color = LocalAccent.current,
+                trackColor = LocalAccent.current.copy(alpha = 0.2f),
             )
         }
     }

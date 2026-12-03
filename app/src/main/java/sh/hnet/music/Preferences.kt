@@ -6,6 +6,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -18,6 +20,8 @@ import sh.hnet.music.library.TrackSort
 import sh.hnet.music.playback.GainSettings
 import sh.hnet.music.playback.ReplayGainMode
 import sh.hnet.music.ui.library.LibraryView
+import sh.hnet.music.ui.theme.AppBase
+import sh.hnet.music.ui.theme.AppearanceSettings
 
 private val Context.settings by preferencesDataStore("settings")
 
@@ -31,6 +35,33 @@ val DSD_PCM_RATES = listOf(88_200, 176_400)
 
 /** Choices the user made in the UI that outlive the process (app-private, not backed up). */
 class Preferences(private val context: Context) {
+    private val appearanceBaseKey = stringPreferencesKey("appearance_base")
+    private val appearanceAccent1Key = intPreferencesKey("appearance_accent1")
+    private val appearanceAccent2Key = intPreferencesKey("appearance_accent2")
+
+    /** Settings › Appearance: the base (black or light) and the two accents; black and orange by default, the second accent yellow on black and pink on light. */
+    val appearance: Flow<AppearanceSettings> = context.settings.data.map { prefs ->
+        val default = AppearanceSettings()
+        AppearanceSettings(
+            base = prefs[appearanceBaseKey]?.let { name -> AppBase.entries.firstOrNull { it.name == name } } ?: default.base,
+            accent1 = prefs[appearanceAccent1Key]?.let { Color(it) } ?: default.accent1,
+            accent2 = prefs[appearanceAccent2Key]?.let { Color(it) },
+        )
+    }
+
+    suspend fun setAppearanceBase(base: AppBase) = context.settings.edit { it[appearanceBaseKey] = base.name }
+
+    suspend fun setAppearanceAccent1(color: Color) = context.settings.edit { it[appearanceAccent1Key] = color.toArgb() }
+
+    suspend fun setAppearanceAccent2(color: Color) = context.settings.edit { it[appearanceAccent2Key] = color.toArgb() }
+
+    /** Back to the defaults: black, orange, and the base's own second accent. */
+    suspend fun resetAppearance() = context.settings.edit {
+        it.remove(appearanceBaseKey)
+        it.remove(appearanceAccent1Key)
+        it.remove(appearanceAccent2Key)
+    }
+
     private val albumSortKey = stringPreferencesKey("album_sort")
 
     val albumSort: Flow<AlbumSort> = context.settings.data.map { prefs ->

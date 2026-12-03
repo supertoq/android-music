@@ -18,12 +18,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import sh.hnet.music.about.WhatsNew
 import sh.hnet.music.ui.MusicApp
 import sh.hnet.music.ui.settings.LibraryViewModel
+import sh.hnet.music.ui.theme.AppBase
 import sh.hnet.music.ui.theme.MusicTheme
 import sh.hnet.music.ui.welcome.FirstRun
 import sh.hnet.music.ui.welcome.WelcomeWizard
@@ -35,11 +39,17 @@ class MainActivity : ComponentActivity() {
     /** A playlist's page asked for by a Playlist widget: the request's number and the playlist. */
     private val openPlaylist = mutableStateOf(0 to -1L)
 
+    /** Light icons on the black base, dark ones on the light base; the bars themselves stay transparent. */
+    private fun applySystemBars(base: AppBase) {
+        val style = if (base == AppBase.LIGHT) SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT) else SystemBarStyle.dark(Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-        )
+        // Read once before the first frame, so a light base doesn't flash black at the start
+        val preferences = (application as MusicApplication).preferences
+        val initialAppearance = runBlocking { preferences.appearance.first() }
+        applySystemBars(initialAppearance.base)
         super.onCreate(savedInstanceState)
         // Picks up files added or changed since the last start; not again on rotation.
         if (savedInstanceState == null) {
@@ -48,7 +58,9 @@ class MainActivity : ComponentActivity() {
             handle(intent)
         }
         setContent {
-            MusicTheme {
+            val appearance by preferences.appearance.collectAsStateWithLifecycle(initialAppearance)
+            LaunchedEffect(appearance.base) { applySystemBars(appearance.base) }
+            MusicTheme(appearance) {
                 val app = application as MusicApplication
                 // The first-run wizard while there is nothing at all; decided once, kept on rotation
                 var firstRun by rememberSaveable { mutableStateOf<Boolean?>(null) }

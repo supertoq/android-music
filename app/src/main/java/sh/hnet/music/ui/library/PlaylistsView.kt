@@ -2,7 +2,7 @@
 
 package sh.hnet.music.ui.library
 
-import sh.hnet.music.ui.theme.AccentColor
+import sh.hnet.music.ui.theme.LocalAccent
 import androidx.compose.foundation.shape.CircleShape
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -280,7 +280,7 @@ private fun CreateMenu(visible: Boolean, busy: Boolean, onNew: () -> Unit, onImp
             ) {
                 val icon by remember { derivedStateOf { if (checkedProgress > 0.5f) R.drawable.ic_close else R.drawable.ic_add } }
                 // The control that started the work shows it (§9.1)
-                if (busy && !expanded) CircularProgressIndicator(Modifier.size(24.dp), color = AccentColor, strokeWidth = 3.dp)
+                if (busy && !expanded) CircularProgressIndicator(Modifier.size(24.dp), color = LocalAccent.current, strokeWidth = 3.dp)
                 else Icon(painterResource(icon), contentDescription = null, modifier = Modifier.animateIcon({ checkedProgress }))
             }
         },

@@ -92,7 +92,7 @@ import sh.hnet.music.ui.components.formatDuration
 import sh.hnet.music.ui.library.AddRequest
 import sh.hnet.music.ui.library.LocalAddToPlaylist
 import sh.hnet.music.ui.library.LocalStarring
-import sh.hnet.music.ui.theme.AccentColor
+import sh.hnet.music.ui.theme.LocalAccentOnCover
 
 /**
  * Now playing (SPEC §9.2), full screen. [dragArea] goes on the cover (and the buttons' free space over it): a downward
@@ -146,7 +146,7 @@ fun NowPlayingScreen(
                             // The backdrop is as wide as the text and only a little more: it grows and shrinks with it
                             Text(
                                 techLabel(details),
-                                color = AccentColor,
+                                color = LocalAccentOnCover.current,
                                 style = MaterialTheme.typography.labelLarge,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,

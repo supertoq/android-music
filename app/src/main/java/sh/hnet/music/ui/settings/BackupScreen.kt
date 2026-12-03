@@ -2,7 +2,7 @@
 
 package sh.hnet.music.ui.settings
 
-import sh.hnet.music.ui.theme.AccentColor
+import sh.hnet.music.ui.theme.LocalAccent
 import android.content.Context
 import android.net.Uri
 import android.text.format.DateUtils
@@ -169,7 +169,7 @@ private fun CreateBackupRow(shapes: ListItemShapes, saving: Boolean, supporting:
         shapes = shapes,
         colors = settingsRowColors(),
         leadingContent = {
-            if (saving) Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(40.dp), color = AccentColor, strokeWidth = 4.dp) }
+            if (saving) Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(40.dp), color = LocalAccent.current, strokeWidth = 4.dp) }
             else RowIcon(R.drawable.ic_save)
         },
         supportingContent = { Text(if (saving) savingText else supporting) },
