@@ -1,6 +1,7 @@
-# <img src="metadata/en-US/music-icon.png" width="48"/> Music
-
-A private, offline music player for Android with DSD, bit-perfect USB output and a parametric equalizer.  
+<p align="center"><img src="metadata/en-US/images/music-icon-hell.svg" width="160"></p>
+<h1 align="center"><b>Music</b></h1>
+<h4 align="center">A simple, high-quality offline music player for Android that respects your privacy</h4>
+   
 This repository is a personal fork of [HKr's Music Player](https://github.com/legal-hkr/music). I have modified it to suit my personal needs. Changes in this repository are my own and are not necessarily part of, or endorsed by, the original code.
 
 Please refer to the original repository for the upstream project, its authors, and applicable license.
@@ -94,4 +95,4 @@ This fork retains the GPL-3.0 license. The original authors retain their copyrig
 ## Acknowledgments
   
 - I gratefully acknowledge and respect the work of the original authors and contributors. Thank you for making this source code available and for your contributions to the open-source community.
-- [Claude](https://claude.ai) by Anthropic – AI assistant that provided valuable support during the development process, helping with code implementation, architecture decisions, and documentation.
+- Claude by Anthropic – AI assistant that provided valuable support during the development process, helping with code implementation, architecture decisions, and documentation.
