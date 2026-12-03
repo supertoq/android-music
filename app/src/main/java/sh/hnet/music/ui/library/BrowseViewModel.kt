@@ -116,7 +116,7 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
 
     /** The Albums view as a list (a checkbox in the sort menu) instead of the grid. */
     val albumsAsList: StateFlow<Boolean> = app.preferences.albumsAsList
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, ftrue)
 
     /** Play counts by document URI, for an artist's Tracks section. */
     val playCounts: StateFlow<Map<String, Int>> get() = repository.playCounts

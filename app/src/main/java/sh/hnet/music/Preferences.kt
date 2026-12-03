@@ -93,8 +93,8 @@ class Preferences(private val context: Context) {
 
     private val albumsAsListKey = booleanPreferencesKey("albums_as_list")
 
-    /** The Albums view as a list instead of the grid; the grid by default. */
-    val albumsAsList: Flow<Boolean> = context.settings.data.map { it[albumsAsListKey] ?: false }
+    /** The Albums view as a list instead of the grid; the list by default. */
+    val albumsAsList: Flow<Boolean> = context.settings.data.map { it[albumsAsListKey] ?: true }
 
     suspend fun setAlbumsAsList(on: Boolean) = context.settings.edit { it[albumsAsListKey] = on }
 
