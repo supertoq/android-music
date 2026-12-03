@@ -18,8 +18,8 @@ android {
         applicationId = "io.github.supertoq.music.android"
         minSdk = 34
         targetSdk = 37
-        versionCode = 9
-        versionName = "v0.1.2 (0.3.5)"
+        versionCode = 10
+        versionName = "v0.2.1 (0.3.5)"
     }
 
     buildTypes {
