@@ -316,6 +316,6 @@ fun SettingsDescription(text: String) {
 
 /** Secondary text under a group. */
 @Composable
-fun SettingsNote(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
-    Text(text, style = MaterialTheme.typography.bodySmall, color = color, modifier = Modifier.padding(horizontal = 16.dp))
+fun SettingsNote(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant, modifier: Modifier = Modifier) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = color, modifier = modifier.padding(horizontal = 16.dp))
 }

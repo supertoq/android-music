@@ -378,6 +378,7 @@
     <string name="desc_settings_appearance_row">Change the app\u2019s theme and colors</string>
     <string name="title_appearance_base">Theme</string>
     <string name="title_appearance_preview">Preview</string>
+    <string name="desc_appearance_icon">The app icon changes with the theme.\n(It may take a moment to show.)</string>
     <string name="title_accent_1">Accent Color</string>
     <string name="desc_accent_1">The format label, the equalizer curve and the progress bars</string>
     <string name="title_accent_2">In Music Color</string>

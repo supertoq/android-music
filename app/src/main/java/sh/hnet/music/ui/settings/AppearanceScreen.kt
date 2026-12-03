@@ -53,6 +53,7 @@ import sh.hnet.music.MusicApplication
 import sh.hnet.music.R
 import sh.hnet.music.ui.components.SettingsGroup
 import sh.hnet.music.ui.components.SettingsGroupHeader
+import sh.hnet.music.ui.components.SettingsNote
 import sh.hnet.music.ui.components.SettingsPage
 import sh.hnet.music.ui.components.SettingsRadioRow
 import sh.hnet.music.ui.theme.AccentColor
@@ -94,6 +95,8 @@ fun AppearanceScreen(onBack: () -> Unit) {
                     }
                 }
             }
+            // The launcher icon is dark or light with the theme
+            SettingsNote(stringResource(R.string.desc_appearance_icon), modifier = Modifier.padding(top = 8.dp))
         }
         Preview()
         ColorSection(stringResource(R.string.title_accent_1), stringResource(R.string.desc_accent_1)) {
