@@ -32,11 +32,34 @@
             tools:ignore="DiscouragedApi,LockedOrientationActivity">
             <!-- Portrait only (owner's decision): the layout has no landscape arrangement. Android 16+
                  ignores it only on large screens (smallest width 600 dp and up), not on phones. -->
+        </activity>
+
+        <!-- The launcher icon, in two versions: dark (on) and light (off). Settings › Appearance switches
+             them with the base (ui/theme/AppIcon.kt); exactly one is enabled. -->
+        <activity-alias
+            android:name=".LauncherDark"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherLight"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_light"
+            android:roundIcon="@mipmap/ic_launcher_light_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- Not exported for now: the system media controls and Bluetooth use the platform
              session, not this service. Exporting it (playback resumption, Android Auto, Wear)

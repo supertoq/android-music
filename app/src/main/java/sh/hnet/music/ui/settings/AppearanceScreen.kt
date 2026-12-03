@@ -57,6 +57,7 @@ import sh.hnet.music.ui.components.SettingsPage
 import sh.hnet.music.ui.components.SettingsRadioRow
 import sh.hnet.music.ui.theme.AccentColor
 import sh.hnet.music.ui.theme.AppBase
+import sh.hnet.music.ui.theme.AppIcon
 import sh.hnet.music.ui.theme.AppearanceSettings
 import sh.hnet.music.ui.theme.LocalAccent
 import sh.hnet.music.ui.theme.LocalAccentOnCover
@@ -71,7 +72,8 @@ private val SWATCHES = listOf(AccentColor) + listOf(
 /** Settings › Appearance: the base (dark or light), the two accents with a preview, and a way back to the defaults. */
 @Composable
 fun AppearanceScreen(onBack: () -> Unit) {
-    val preferences = (LocalContext.current.applicationContext as MusicApplication).preferences
+    val context = LocalContext.current
+    val preferences = (context.applicationContext as MusicApplication).preferences
     val scope = rememberCoroutineScope()
     val appearance by preferences.appearance.collectAsStateWithLifecycle(AppearanceSettings())
     SettingsPage(title = stringResource(R.string.title_settings_appearance), onBack = onBack) {
@@ -80,7 +82,10 @@ fun AppearanceScreen(onBack: () -> Unit) {
                 listOf(AppBase.DARK to R.string.label_base_dark, AppBase.LIGHT to R.string.label_base_light).forEach { (base, label) ->
                     row { shapes ->
                         SettingsRadioRow(shapes, stringResource(label), selected = appearance.base == base, onSelect = {
-                            scope.launch { preferences.setAppearanceBase(base) }
+                            scope.launch {
+                                preferences.setAppearanceBase(base)
+                                AppIcon.apply(context, base)
+                            }
                         })
                     }
                 }

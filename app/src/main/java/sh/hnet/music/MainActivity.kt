@@ -28,6 +28,7 @@ import sh.hnet.music.about.WhatsNew
 import sh.hnet.music.ui.MusicApp
 import sh.hnet.music.ui.settings.LibraryViewModel
 import sh.hnet.music.ui.theme.AppBase
+import sh.hnet.music.ui.theme.AppIcon
 import sh.hnet.music.ui.theme.MusicTheme
 import sh.hnet.music.ui.welcome.FirstRun
 import sh.hnet.music.ui.welcome.WelcomeWizard
@@ -50,6 +51,8 @@ class MainActivity : ComponentActivity() {
         val preferences = (application as MusicApplication).preferences
         val initialAppearance = runBlocking { preferences.appearance.first() }
         applySystemBars(initialAppearance.base)
+        // Also after a reset or a restored backup, which change the base without this page being open
+        AppIcon.apply(this, initialAppearance.base)
         super.onCreate(savedInstanceState)
         // Picks up files added or changed since the last start; not again on rotation.
         if (savedInstanceState == null) {
