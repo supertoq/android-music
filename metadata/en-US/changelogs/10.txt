@@ -3,10 +3,16 @@ v0.2.1 (0.3.5)
 New:
 - Appearance settings: choose a dark or light theme, an accent colour and an “In Music” colour for the activated steps on the Output page; the app icon follows the theme
 - Codec label: show it on the cover or between the cover and the title
+- Albums can be shown as a list: a checkbox in the sort menu switches between grid and list
+- Equalizer: a built-in “Default” profile
 - Backup and restore include the appearance settings and the albums-as-list option
 
 Changes:
+- The tabs are in a different order: Tracks, Artists, Albums, Playlists
+- App icon: an orange note with a square flag, also in About and on the welcome page
+- Now playing: the cover is larger and has no rounded corners
 - Material 3 Expressive styles have been replaced by a plain look
 - Progress indicators are plain bars and rings instead of wavy shapes
 - Sliders have a different look: a thick track that runs into a ring handle
 - The ReplayGain display has a new position, below the seek bar
+- The “What’s new” entry in About has been removed
