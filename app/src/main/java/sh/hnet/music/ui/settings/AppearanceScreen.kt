@@ -65,7 +65,7 @@ import sh.hnet.music.ui.theme.LocalAccentOnCover
 import sh.hnet.music.ui.theme.SecondAccentColor
 import sh.hnet.music.ui.theme.SecondAccentColorLight
 
-/** The colors on offer: readable on black and, darkened by the theme, on the light base. */
+/** The colors on offer for Accent Color, drawn as they are on either base. */
 private val SWATCHES = listOf(AccentColor) + listOf(
     0xFFFFD54F, 0xFFF2E394, 0xFFAED581, 0xFF4DB6AC, 0xFF4DD0E1,
     0xFF64B5F6, 0xFF9575CD, 0xFFF06292, 0xFFD6538F, 0xFFEF5350, 0xFFE0E0E0,

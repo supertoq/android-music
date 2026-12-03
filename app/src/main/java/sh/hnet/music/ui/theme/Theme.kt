@@ -122,30 +122,16 @@ data class AppearanceSettings(
     val accent2: Color? = null,
 )
 
-/** The first accent as the app's own surfaces draw it: on the light base darkened until it can be read there. */
+/** The first accent as the app's own surfaces draw it (bars, curve, loading indicators). */
 val LocalAccent = compositionLocalOf { AccentColor }
 
-/** The first accent as chosen: for text over the cover, which is always dark. */
+/** The first accent for text over the cover, which is always dark; the same color as [LocalAccent]. */
 val LocalAccentOnCover = compositionLocalOf { AccentColor }
-
-private const val LIGHT_BASE_SURFACE = 0xFFF7F7F7
-
-/** Darkens [color] in steps until its contrast against the light surface reaches 3:1 (large text and graphics). */
-private fun readableOnLight(color: Color): Color {
-    val surface = Color(LIGHT_BASE_SURFACE)
-    var c = color
-    repeat(20) {
-        val contrast = (surface.luminance() + 0.05f) / (c.luminance() + 0.05f)
-        if (contrast >= 3f) return c
-        c = Color(c.red * 0.9f, c.green * 0.9f, c.blue * 0.9f, c.alpha)
-    }
-    return c
-}
 
 private fun schemeFor(settings: AppearanceSettings): ColorScheme {
     val light = settings.base == AppBase.LIGHT
     val chosen = settings.accent2 ?: if (light) SecondAccentColorLight else SecondAccentColor
-    val second = if (light) readableOnLight(chosen) else chosen
+    val second = chosen
     // The second accent's round icon backgrounds: a faint tint of it on the base
     val container = if (light) lerp(Color.White, second, 0.18f) else lerp(Color.Black, second, 0.25f)
     return (if (light) LightColorScheme else BlackColorScheme).copy(
@@ -160,8 +146,7 @@ private fun schemeFor(settings: AppearanceSettings): ColorScheme {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MusicTheme(settings: AppearanceSettings = AppearanceSettings(), content: @Composable () -> Unit) {
-    val accent = if (settings.base == AppBase.LIGHT) readableOnLight(settings.accent1) else settings.accent1
-    CompositionLocalProvider(LocalAccent provides accent, LocalAccentOnCover provides settings.accent1) {
+    CompositionLocalProvider(LocalAccent provides settings.accent1, LocalAccentOnCover provides settings.accent1) {
         MaterialExpressiveTheme(
             colorScheme = schemeFor(settings),
             shapes = SmallerShapes,
