@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -56,6 +57,7 @@ import sh.hnet.music.ui.components.SettingsGroupHeader
 import sh.hnet.music.ui.components.SettingsNote
 import sh.hnet.music.ui.components.SettingsPage
 import sh.hnet.music.ui.components.SettingsRadioRow
+import sh.hnet.music.ui.player.FormatLabelPosition
 import sh.hnet.music.ui.theme.AccentColor
 import sh.hnet.music.ui.theme.AppBase
 import sh.hnet.music.ui.theme.AppIcon
@@ -81,6 +83,7 @@ fun AppearanceScreen(onBack: () -> Unit) {
     val preferences = (context.applicationContext as MusicApplication).preferences
     val scope = rememberCoroutineScope()
     val appearance by preferences.appearance.collectAsStateWithLifecycle(AppearanceSettings())
+    val formatPosition by preferences.formatLabelPosition.collectAsStateWithLifecycle(FormatLabelPosition.COVER)
     SettingsPage(title = stringResource(R.string.title_settings_appearance), onBack = onBack) {
         Column(Modifier.selectableGroup()) {
             SettingsGroup(stringResource(R.string.title_appearance_base)) {
@@ -116,6 +119,15 @@ fun AppearanceScreen(onBack: () -> Unit) {
                 onChoose = { scope.launch { preferences.setAppearanceAccent2(it) } },
             )
         }
+        ColorSection(stringResource(R.string.title_format_label), description = null) {
+            Column(Modifier.selectableGroup()) {
+                listOf(FormatLabelPosition.COVER to R.string.label_format_on_cover, FormatLabelPosition.ABOVE_TITLE to R.string.label_format_above_title).forEach { (position, label) ->
+                    CardRadioRow(stringResource(label), selected = formatPosition == position, onSelect = {
+                        scope.launch { preferences.setFormatLabelPosition(position) }
+                    })
+                }
+            }
+        }
         OutlinedButton(
             onClick = { scope.launch { preferences.resetAppearanceColors() } },
             modifier = Modifier.padding(top = 16.dp, bottom = 24.dp),
@@ -126,9 +138,9 @@ fun AppearanceScreen(onBack: () -> Unit) {
     }
 }
 
-/** One color's title, its description and its choices, together on a dark gray card. */
+/** A setting's title, its description (if any) and its choices, together on a dark gray card. */
 @Composable
-private fun ColorSection(title: String, description: String, content: @Composable () -> Unit) {
+private fun ColorSection(title: String, description: String?, content: @Composable () -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = RoundedCornerShape(8.dp),
@@ -136,9 +148,21 @@ private fun ColorSection(title: String, description: String, content: @Composabl
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { heading() })
-            Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (description != null) Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             content()
         }
+    }
+}
+
+/** A choice on a card: a radio button and its label, without a row background of its own. */
+@Composable
+private fun CardRadioRow(label: String, selected: Boolean, onSelect: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = onSelect).padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 16.dp))
     }
 }
 

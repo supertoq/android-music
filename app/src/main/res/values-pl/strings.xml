@@ -426,6 +426,9 @@
     <string name="desc_settings_appearance_row">Zmień motyw i kolory aplikacji</string>
     <string name="title_appearance_base">Motyw</string>
     <string name="title_appearance_preview">Podgląd</string>
+    <string name="title_format_label">Etykieta kodeka</string>
+    <string name="label_format_on_cover">Na okładce</string>
+    <string name="label_format_above_title">Między okładką a tytułem</string>
     <string name="desc_appearance_icon">Ikona aplikacji zmienia się wraz z motywem.\n(Wyświetlenie może chwilę potrwać.)</string>
     <string name="title_accent_1">Kolor akcentu</string>
     <string name="desc_accent_1">Etykieta formatu, krzywa korektora i paski postępu</string>

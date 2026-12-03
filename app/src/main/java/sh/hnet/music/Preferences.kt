@@ -20,6 +20,7 @@ import sh.hnet.music.library.TrackSort
 import sh.hnet.music.playback.GainSettings
 import sh.hnet.music.playback.ReplayGainMode
 import sh.hnet.music.ui.library.LibraryView
+import sh.hnet.music.ui.player.FormatLabelPosition
 import sh.hnet.music.ui.theme.AppBase
 import sh.hnet.music.ui.theme.AppearanceSettings
 
@@ -35,6 +36,15 @@ val DSD_PCM_RATES = listOf(88_200, 176_400)
 
 /** Choices the user made in the UI that outlive the process (app-private, not backed up). */
 class Preferences(private val context: Context) {
+    private val formatLabelPositionKey = stringPreferencesKey("format_label_position")
+
+    /** Where the player page shows the file's format: over the cover (the default) or between cover and title. */
+    val formatLabelPosition: Flow<FormatLabelPosition> = context.settings.data.map { prefs ->
+        prefs[formatLabelPositionKey]?.let { name -> FormatLabelPosition.entries.firstOrNull { it.name == name } } ?: FormatLabelPosition.COVER
+    }
+
+    suspend fun setFormatLabelPosition(position: FormatLabelPosition) = context.settings.edit { it[formatLabelPositionKey] = position.name }
+
     private val appearanceBaseKey = stringPreferencesKey("appearance_base")
     private val appearanceAccent1Key = intPreferencesKey("appearance_accent1")
     private val appearanceAccent2Key = intPreferencesKey("appearance_accent2")

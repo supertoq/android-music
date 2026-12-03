@@ -120,6 +120,8 @@ fun NowPlayingScreen(
     // A Surface, not just a background: it also sets the content color (onSurface), which this
     // overlay outside the Scaffold wouldn't get otherwise (black text and icons in dark theme)
     val volumeBar = remember { VolumeBarState() }
+    val formatPosition by (LocalContext.current.applicationContext as MusicApplication).preferences.formatLabelPosition
+        .collectAsStateWithLifecycle(FormatLabelPosition.COVER)
     Surface(modifier.fillMaxSize().closesVolumeBar(volumeBar), color = MaterialTheme.colorScheme.surface) {
     // Portrait only, as the whole app (the activity is locked to portrait)
     Column(
@@ -142,19 +144,7 @@ fun NowPlayingScreen(
                 // ends where the star's disc does)
                 Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.Bottom) {
                     Box(Modifier.weight(1f)) {
-                        if (details != null) {
-                            // The backdrop is as wide as the text and only a little more: it grows and shrinks with it
-                            Text(
-                                techLabel(details),
-                                color = LocalAccentOnCover.current,
-                                style = MaterialTheme.typography.labelLarge,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier
-                                    .background(OVER_COVER_CONTAINER, RoundedCornerShape(4.dp))
-                                    .padding(horizontal = 6.dp, vertical = 2.dp),
-                            )
-                        }
+                        if (details != null && formatPosition == FormatLabelPosition.COVER) FormatLabel(details)
                     }
                     if (track != null) StarButton(track)
                 }
@@ -163,7 +153,7 @@ fun NowPlayingScreen(
         Spacer(Modifier.height(20.dp))
         // The generous bottom margin keeps a thumb on pause away from the system's navigation buttons
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 48.dp)) {
-            Controls(track, details, gain, state, player, volumeBar, onGoToArtist, onGoToAlbum, onDetails, onQueue, onOutputSettings, onOutput)
+            Controls(track, details, gain, state, player, volumeBar, formatPosition, onGoToArtist, onGoToAlbum, onDetails, onQueue, onOutputSettings, onOutput)
         }
     }
     }
@@ -177,6 +167,7 @@ private fun ColumnScope.Controls(
     state: PlayerState,
     player: PlayerConnection,
     volumeBar: VolumeBarState,
+    formatPosition: FormatLabelPosition,
     onGoToArtist: (String) -> Unit,
     onGoToAlbum: (LibraryTrack) -> Unit,
     onDetails: () -> Unit,
@@ -184,6 +175,17 @@ private fun ColumnScope.Controls(
     onOutputSettings: () -> Unit,
     onOutput: () -> Unit,
 ) {
+    // The format between cover and title: it takes no room of its own (zero height) and is drawn centered on the 20 dp
+    // gap above this column (a hair higher: 2 dp), so the title stays where it is; its edge is the text's margin
+    if (details != null && formatPosition == FormatLabelPosition.ABOVE_TITLE) {
+        FormatLabel(
+            details,
+            Modifier.layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints)
+                layout(placeable.width, 0) { placeable.place(0, -(12.dp.roundToPx() + placeable.height / 2)) }
+            },
+        )
+    }
     // Title block and the track's actions: the actions button sits a little lower, below the title's line, so the
     // title can run to the right edge; artist and album stop before the button. The block keeps its height
     Box(Modifier.fillMaxWidth().heightIn(min = 76.dp)) {
@@ -305,6 +307,25 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDuratio
         // Plain text, centered between the times: no longer a button
         if (gainText != null) Text(gainText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.Center))
     }
+}
+
+/** Black at 68 % behind the format label (the star's disc keeps [OVER_COVER_CONTAINER], 50 %). */
+private val FORMAT_LABEL_CONTAINER = Color.Black.copy(alpha = 0.68f)
+
+/** The file's format as text on a dark backdrop, in the first accent color; no button (the details are in the track's menu). */
+@Composable
+private fun FormatLabel(details: Track, modifier: Modifier = Modifier) {
+    // The backdrop is as wide as the text and only a little more: it grows and shrinks with it
+    Text(
+        techLabel(details),
+        color = LocalAccentOnCover.current,
+        style = MaterialTheme.typography.labelLarge,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier
+            .background(FORMAT_LABEL_CONTAINER, RoundedCornerShape(4.dp))
+            .padding(horizontal = 4.dp, vertical = 1.dp),
+    )
 }
 
 /**
