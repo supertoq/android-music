@@ -13,7 +13,8 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 
 ## Screenshots
 
-<img src="metadata/en-US/images/Screenshots/preview01.png" width="220"/> <img src="metadata/en-US/images/Screenshots/preview02.png" width="220"/> <img src="metadata/en-US/images/Screenshots/preview03.png" width="220"/> <img src="metadata/en-US/images/Screenshots/preview04.png" width="220"/>
+<img src="metadata/en-US/images/Screenshots/preview01.png" width="220"/> <img src="metadata/en-US/images/Screenshots/preview02.png" width="220"/>  
+<img src="metadata/en-US/images/Screenshots/preview03.png" width="220"/> <img src="metadata/en-US/images/Screenshots/preview04.png" width="220"/>
 
 ## Features
 
