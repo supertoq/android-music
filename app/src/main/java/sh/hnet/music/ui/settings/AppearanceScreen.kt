@@ -145,6 +145,14 @@ private fun ColorSection(title: String, description: String, content: @Composabl
 /** Samples of what the accents color: the format label over a cover, a progress bar, a stage that changes the sound. */
 @Composable
 private fun Preview() {
+    // A thin outline around title and card: the card itself is part of the preview
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 16.dp)
+            .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(12.dp))
+            .padding(top = 12.dp, start = 8.dp, end = 8.dp, bottom = 8.dp),
+    ) {
     SettingsGroupHeader(stringResource(R.string.title_appearance_preview))
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -165,6 +173,7 @@ private fun Preview() {
                 Text(stringResource(R.string.title_replaygain), style = MaterialTheme.typography.bodyLarge)
             }
         }
+    }
     }
 }
 
