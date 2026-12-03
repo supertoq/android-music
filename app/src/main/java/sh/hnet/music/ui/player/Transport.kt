@@ -412,7 +412,7 @@ private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, onTouch: () -> 
                 enabled = !volume.fixed,
                 interactionSource = interaction,
                 thumb = { RingThumb(enabled = !volume.fixed, height = 32.dp) },
-                track = { current -> ThickTrack(current, enabled = !volume.fixed) },
+                track = { current -> ThickTrack(current, volume.min.toFloat()..volume.max.toFloat(), enabled = !volume.fixed) },
                 modifier = Modifier
                     .weight(1f)
                     .padding(horizontal = 12.dp)

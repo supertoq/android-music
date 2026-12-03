@@ -534,7 +534,7 @@ private fun ValueSlider(position: Float, range: ClosedFloatingPointRange<Float> 
             state.value = current
         },
         thumb = { RingThumb() },
-        track = { ThickTrack(it) },
+        track = { ThickTrack(it, range) },
     )
 }
 

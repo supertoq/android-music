@@ -220,7 +220,7 @@ private fun PreampRow(shapes: ListItemShapes, saved: Float, onChange: (Float) ->
                 onValueChange = { slider.value = (it * 2).roundToInt() / 2f },
                 onValueChangeFinished = { onChange(slider.value) },
                 thumb = { RingThumb() },
-                track = { ThickTrack(it) },
+                track = { ThickTrack(it, -12f..6f) },
             )
         }
     }
