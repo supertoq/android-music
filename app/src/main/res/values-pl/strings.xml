@@ -422,6 +422,11 @@
     <string name="title_settings_group_sound">Dźwięk</string>
     <string name="title_settings_group_app">Aplikacja</string>
     <string name="title_settings_group_data">Dane</string>
+    <string name="title_settings_appearance">Wygląd</string>
+    <string name="desc_settings_appearance_row">Zmień motyw i kolory aplikacji</string>
+    <string name="title_appearance_base">Motyw</string>
+    <string name="label_base_dark">Ciemny</string>
+    <string name="label_base_light">Jasny</string>
     <string name="title_settings_language">Język</string>
     <string name="language_system_default">Domyślny systemowy</string>
     <string name="title_settings_reset">Resetowanie</string>

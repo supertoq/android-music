@@ -123,6 +123,7 @@ import sh.hnet.music.ui.settings.BackupScreen
 import sh.hnet.music.ui.settings.DeviceScreen
 import sh.hnet.music.ui.settings.EqualizerScreen
 import sh.hnet.music.ui.settings.FolderScreen
+import sh.hnet.music.ui.settings.AppearanceScreen
 import sh.hnet.music.ui.settings.LanguageScreen
 import sh.hnet.music.ui.settings.LibraryMessage
 import sh.hnet.music.ui.settings.LibraryMessages
@@ -486,6 +487,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                             onOpenPlayback = { currentStack.add(Screen.SettingsPlayback) },
                             onOpenEqualizer = { currentStack.add(Screen.SettingsEqualizer) },
                             onOpenOutput = { currentStack.add(Screen.SettingsOutput) },
+                            onOpenAppearance = { currentStack.add(Screen.SettingsAppearance) },
                             onOpenLanguage = { currentStack.add(Screen.SettingsLanguage) },
                             onOpenBackup = { currentStack.add(Screen.SettingsBackup) },
                             onOpenReset = { currentStack.add(Screen.SettingsReset) },
@@ -534,6 +536,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                     }
                     entry<Screen.SettingsLicenses> { LicensesScreen(onBack = back) }
                     entry<Screen.SettingsLanguage> { LanguageScreen(onBack = back) }
+                    entry<Screen.SettingsAppearance> { AppearanceScreen(onBack = back) }
                     entry<Screen.SettingsReset> { ResetScreen(onBack = back, snackbars = snackbars, messageScope = scope) }
                     entry<Screen.SettingsBackup> {
                         BackupScreen(onBack = back, snackbars = snackbars, messageScope = scope, onRestored = { count ->
