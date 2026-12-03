@@ -430,7 +430,7 @@
     <string name="title_accent_1">Kolor akcentu</string>
     <string name="desc_accent_1">Etykieta formatu, krzywa korektora i paski postępu</string>
     <string name="title_accent_2">Kolor w aplikacji</string>
-    <string name="desc_accent_2">To, co zmienia dźwięk, oraz edytowana krzywa</string>
+    <string name="desc_accent_2">Wyróżnia aktywowane etapy w „Wyjście”.</string>
     <string name="label_accent_hex">Kolor szesnastkowy</string>
     <string name="button_reset_colors">Przywróć kolory</string>
     <string name="label_preview_format">FLAC 24 bit / 96 kHz</string>
