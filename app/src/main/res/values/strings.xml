@@ -384,7 +384,7 @@
     <string name="desc_appearance_icon">The app icon changes with the theme.\n(It may take a moment to show.)</string>
     <string name="title_color_customization">Color customization</string>
     <string name="title_accent_1">Accent color</string>
-    <string name="desc_accent_1">The format label, the equalizer curve and the progress bars</string>
+    <string name="desc_accent_1">The codec label, the equalizer curve and the progress bars</string>
     <string name="title_accent_2">In Music color</string>
     <string name="desc_accent_2">Highlights the activated steps in ‘Output’.</string>
     <string name="label_accent_hex">Hex color</string>
