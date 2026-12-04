@@ -19,6 +19,7 @@ fun LibraryTrack.toMediaItem(playlistEntry: Long? = null): MediaItem = MediaItem
             .setAlbumArtist(albumArtists.joinToString(", ").ifEmpty { null })
             .setTrackNumber(trackNumber)
             .setDiscNumber(discNumber)
+            .setArtworkUri(artworkUriOf(documentUri))
             .setExtras(itemExtras(playlistEntry))
             .build(),
     )

@@ -1,0 +1,21 @@
+v0.2.3 (0.3.5)
+
+Nowości:
+- Ustawienia wyglądu: ciemny lub jasny motyw, kolor akcentu i „Kolor w aplikacji” dla aktywnych kroków na stronie „Wyjście”; ikona aplikacji podąża za motywem
+- Etykieta kodeka: wyświetlana między okładką a tytułem (domyślnie) lub na okładce
+- Albumy są domyślnie wyświetlane jako lista; pole wyboru w menu sortowania przełącza na siatkę
+- Korektor: wbudowany profil „Default”
+- Kopia zapasowa i przywracanie obejmują ustawienia wyglądu i opcję albumów jako lista
+- Okładka jest widoczna w powiadomieniu, także dla plików DSD
+- Okładką zastępczą w odtwarzaczu i w powiadomieniu jest płyta winylowa
+
+Zmiany:
+- Zakładki mają inną kolejność: Utwory, Wykonawcy, Albumy, Playlisty
+- Ikona aplikacji: pomarańczowa nuta na ciemnym lub jasnym tle, zgodnie z motywem
+- Teraz odtwarzane: okładka jest większa i nie ma zaokrąglonych rogów
+- W kolejce bieżący utwór jest pokazany jako czarna okładka z animacją poziomu
+- Style Material 3 Expressive zastąpiono prostym wyglądem
+- Wskaźniki postępu to proste paski i pierścienie zamiast falistych kształtów
+- Suwaki wyglądają inaczej: gruba ścieżka przechodząca w uchwyt w kształcie pierścienia
+- Wskaźnik ReplayGain ma inne położenie, pod paskiem postępu
+- Pozycja „Co nowego” pierwotnego autora aplikacji została usunięta z ekranu „O aplikacji”

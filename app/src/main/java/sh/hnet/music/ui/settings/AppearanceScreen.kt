@@ -83,7 +83,7 @@ fun AppearanceScreen(onBack: () -> Unit) {
     val preferences = (context.applicationContext as MusicApplication).preferences
     val scope = rememberCoroutineScope()
     val appearance by preferences.appearance.collectAsStateWithLifecycle(AppearanceSettings())
-    val formatPosition by preferences.formatLabelPosition.collectAsStateWithLifecycle(FormatLabelPosition.COVER)
+    val formatPosition by preferences.formatLabelPosition.collectAsStateWithLifecycle(FormatLabelPosition.ABOVE_TITLE)
     SettingsPage(title = stringResource(R.string.title_settings_appearance), onBack = onBack) {
         Column(Modifier.selectableGroup()) {
             SettingsGroup(stringResource(R.string.title_appearance_base)) {
@@ -102,29 +102,38 @@ fun AppearanceScreen(onBack: () -> Unit) {
             SettingsNote(stringResource(R.string.desc_appearance_icon), modifier = Modifier.padding(top = 8.dp))
         }
         Preview()
-        ColorSection(stringResource(R.string.title_accent_1), stringResource(R.string.desc_accent_1)) {
-            AccentPicker(
-                swatches = SWATCHES,
-                chosen = appearance.accent1,
-                withHexField = true,
-                onChoose = { scope.launch { preferences.setAppearanceAccent1(it) } },
-            )
+        Column(Modifier.padding(top = 16.dp)) {
+            SettingsGroupHeader(stringResource(R.string.title_color_customization))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                ColorSection(stringResource(R.string.title_accent_1), stringResource(R.string.desc_accent_1)) {
+                    AccentPicker(
+                        swatches = SWATCHES,
+                        chosen = appearance.accent1,
+                        withHexField = true,
+                        onChoose = { scope.launch { preferences.setAppearanceAccent1(it) } },
+                    )
+                }
+                ColorSection(stringResource(R.string.title_accent_2), stringResource(R.string.desc_accent_2)) {
+                    // Until one is chosen the base's own color is in force, and its swatch shows it
+                    AccentPicker(
+                        swatches = IN_MUSIC_SWATCHES,
+                        chosen = appearance.accent2 ?: if (appearance.base == AppBase.LIGHT) SecondAccentColorLight else SecondAccentColor,
+                        withHexField = false,
+                        onChoose = { scope.launch { preferences.setAppearanceAccent2(it) } },
+                    )
+                }
+            }
         }
-        ColorSection(stringResource(R.string.title_accent_2), stringResource(R.string.desc_accent_2)) {
-            // Until one is chosen the base's own color is in force, and its swatch shows it
-            AccentPicker(
-                swatches = IN_MUSIC_SWATCHES,
-                chosen = appearance.accent2 ?: if (appearance.base == AppBase.LIGHT) SecondAccentColorLight else SecondAccentColor,
-                withHexField = false,
-                onChoose = { scope.launch { preferences.setAppearanceAccent2(it) } },
-            )
-        }
-        ColorSection(stringResource(R.string.title_format_label), description = null) {
-            Column(Modifier.selectableGroup()) {
-                listOf(FormatLabelPosition.COVER to R.string.label_format_on_cover, FormatLabelPosition.ABOVE_TITLE to R.string.label_format_above_title).forEach { (position, label) ->
-                    CardRadioRow(stringResource(label), selected = formatPosition == position, onSelect = {
-                        scope.launch { preferences.setFormatLabelPosition(position) }
-                    })
+        // The title stands above its card, like a group's
+        Column(Modifier.padding(top = 16.dp)) {
+            SettingsGroupHeader(stringResource(R.string.title_format_label))
+            ColorSection(title = null, description = null) {
+                Column(Modifier.selectableGroup()) {
+                    listOf(FormatLabelPosition.COVER to R.string.label_format_on_cover, FormatLabelPosition.ABOVE_TITLE to R.string.label_format_above_title).forEach { (position, label) ->
+                        CardRadioRow(stringResource(label), selected = formatPosition == position, onSelect = {
+                            scope.launch { preferences.setFormatLabelPosition(position) }
+                        })
+                    }
                 }
             }
         }
@@ -138,16 +147,16 @@ fun AppearanceScreen(onBack: () -> Unit) {
     }
 }
 
-/** A setting's title, its description (if any) and its choices, together on a dark gray card. */
+/** A setting's title (if any), its description (if any) and its choices, together on a dark gray card. */
 @Composable
-private fun ColorSection(title: String, description: String?, content: @Composable () -> Unit) {
+private fun ColorSection(title: String?, description: String?, content: @Composable () -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = RoundedCornerShape(8.dp),
-        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { heading() })
+            if (title != null) Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { heading() })
             if (description != null) Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             content()
         }

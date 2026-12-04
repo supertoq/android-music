@@ -103,6 +103,7 @@ class PlaybackService : MediaSessionService() {
         session = MediaSession.Builder(this, RepeatOnePlayer(player))
             .setSessionActivity(open)
             .setCallback(Callback())
+            .setBitmapLoader(ArtworkLoader(application as MusicApplication))
             .setMediaButtonPreferences(buttons(player))
             .build()
         // Shuffle and repeat buttons in the notification follow the player's modes

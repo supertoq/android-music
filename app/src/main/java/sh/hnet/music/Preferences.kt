@@ -38,9 +38,9 @@ val DSD_PCM_RATES = listOf(88_200, 176_400)
 class Preferences(private val context: Context) {
     private val formatLabelPositionKey = stringPreferencesKey("format_label_position")
 
-    /** Where the player page shows the file's format: over the cover (the default) or between cover and title. */
+    /** Where the player page shows the file's format: between cover and title (the default) or over the cover. */
     val formatLabelPosition: Flow<FormatLabelPosition> = context.settings.data.map { prefs ->
-        prefs[formatLabelPositionKey]?.let { name -> FormatLabelPosition.entries.firstOrNull { it.name == name } } ?: FormatLabelPosition.COVER
+        prefs[formatLabelPositionKey]?.let { name -> FormatLabelPosition.entries.firstOrNull { it.name == name } } ?: FormatLabelPosition.ABOVE_TITLE
     }
 
     suspend fun setFormatLabelPosition(position: FormatLabelPosition) = context.settings.edit { it[formatLabelPositionKey] = position.name }

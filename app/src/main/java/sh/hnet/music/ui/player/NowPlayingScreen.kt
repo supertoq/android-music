@@ -72,6 +72,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -121,7 +122,7 @@ fun NowPlayingScreen(
     // overlay outside the Scaffold wouldn't get otherwise (black text and icons in dark theme)
     val volumeBar = remember { VolumeBarState() }
     val formatPosition by (LocalContext.current.applicationContext as MusicApplication).preferences.formatLabelPosition
-        .collectAsStateWithLifecycle(FormatLabelPosition.COVER)
+        .collectAsStateWithLifecycle(FormatLabelPosition.ABOVE_TITLE)
     Surface(modifier.fillMaxSize().closesVolumeBar(volumeBar), color = MaterialTheme.colorScheme.surface) {
     // Portrait only, as the whole app (the activity is locked to portrait)
     Column(
@@ -309,8 +310,8 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDuratio
     }
 }
 
-/** Black at 68 % behind the format label (the star's disc keeps [OVER_COVER_CONTAINER], 50 %). */
-private val FORMAT_LABEL_CONTAINER = Color.Black.copy(alpha = 0.68f)
+/** Black at 72 % behind the format label (the star's disc keeps [OVER_COVER_CONTAINER], 50 %). */
+private val FORMAT_LABEL_CONTAINER = Color.Black.copy(alpha = 0.72f)
 
 /** The file's format as text on a dark backdrop, in the first accent color; no button (the details are in the track's menu). */
 @Composable
@@ -319,12 +320,15 @@ private fun FormatLabel(details: Track, modifier: Modifier = Modifier) {
     Text(
         techLabel(details),
         color = LocalAccentOnCover.current,
-        style = MaterialTheme.typography.labelLarge,
+        // A line only a little taller than the letters, so the backdrop stands out around the text by a few pixels
+        style = MaterialTheme.typography.labelLarge.let {
+            it.copy(lineHeight = it.fontSize * 0.9f, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both))
+        },
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
             .background(FORMAT_LABEL_CONTAINER, RoundedCornerShape(4.dp))
-            .padding(horizontal = 4.dp, vertical = 1.dp),
+            .padding(start = 1.dp, top = 0.5.dp, end = 1.dp, bottom = 1.dp),
     )
 }
 

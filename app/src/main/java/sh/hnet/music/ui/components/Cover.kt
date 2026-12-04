@@ -2,15 +2,12 @@
 
 package sh.hnet.music.ui.components
 
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -18,22 +15,23 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import sh.hnet.music.MusicApplication
-import sh.hnet.music.R
 import sh.hnet.music.data.LibraryTrack
 import sh.hnet.music.library.Albums
+import sh.hnet.music.playback.VinylCover
+import sh.hnet.music.ui.theme.LocalAccent
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * A track's cover – the file's own picture, else its folder image – square and cropped, or the
@@ -69,7 +67,7 @@ fun Cover(track: LibraryTrack?, shape: Shape, modifier: Modifier = Modifier, pla
         if (picture != null) {
             Image(picture, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         } else {
-            CoverPlaceholder(iconSize(maxWidth))
+            CoverPlaceholder()
         }
     }
 }
@@ -81,20 +79,14 @@ private class ShownCover {
 
 private fun albumOf(track: LibraryTrack): String? = if (track.album.isNullOrBlank()) null else Albums.keyOf(track)
 
-private fun iconSize(width: Dp): Dp = when {
-    width <= 48.dp -> 24.dp
-    width < 136.dp -> 40.dp
-    else -> 48.dp
-}
-
+/** The placeholder: the same record as in the notification, in the accent colour, on a plain surface. */
 @Composable
-private fun CoverPlaceholder(icon: Dp) {
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
-        Box(
-            Modifier.fillMaxSize(0.62f).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(R.drawable.ic_album), contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(icon))
-        }
+private fun CoverPlaceholder() {
+    val accent = LocalAccent.current.toArgb()
+    val vinyl by produceState<ImageBitmap?>(VinylCover.peek(accent)?.asImageBitmap(), accent) {
+        value = withContext(Dispatchers.Default) { VinylCover.get(accent).asImageBitmap() }
+    }
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+        vinyl?.let { Image(it, contentDescription = null, contentScale = ContentScale.Fit, filterQuality = FilterQuality.High, modifier = Modifier.fillMaxSize()) }
     }
 }

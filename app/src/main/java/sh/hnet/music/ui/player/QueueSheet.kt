@@ -3,6 +3,7 @@
 package sh.hnet.music.ui.player
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -57,7 +58,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -69,6 +72,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.text.htmlEncode
 import androidx.media3.common.Player
@@ -414,11 +418,16 @@ private fun QueueRow(
                 .padding(start = if (isCurrent) 8.dp else 16.dp, end = 4.dp),
         ) {
             if (isCurrent) {
+                // A black cover of the same size as the others, with the level animation in it; the hairline
+                // frame is a little lighter than the card around it
                 Box(
-                    Modifier.size(40.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(4.dp)),
+                    Modifier
+                        .size(40.dp)
+                        .background(Color.Black, RectangleShape)
+                        .border(Dp.Hairline, lerp(container, Color.White, 0.14f), RectangleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    PlayingIndicator(isPlaying, MaterialTheme.colorScheme.onPrimaryContainer)
+                    PlayingIndicator(isPlaying, Color.White)
                 }
             } else {
                 Cover(track, RectangleShape, Modifier.size(40.dp))
