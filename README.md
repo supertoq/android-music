@@ -21,7 +21,7 @@ This repository is a personal fork of [HKr's Music player](https://github.com/le
 
 Please refer to the original repository for the upstream project, its authors, and applicable license.
 
-**Current version**: v0.2.2 (based on 0.3.5)
+**Current version**: v0.2.3 (based on 0.3.5)
 
 ## Overview
 
