@@ -28,6 +28,15 @@ private val Context.settings by preferencesDataStore("settings")
 
 private const val LAST_USED = "LAST_USED"
 
+/** The lyrics' text size (a factor of the normal one) and the opacity of their background, as Settings › Lyrics offers them. */
+val LYRICS_TEXT_SCALE_RANGE = 0.8f..1.5f
+const val LYRICS_TEXT_SCALE_DEFAULT = 1f
+val LYRICS_OPACITY_RANGE = 0.1f..1f
+const val LYRICS_OPACITY_DEFAULT = 0.7f
+
+/** How many folders besides the album's own can be searched for .lrc files (prepared, not offered yet). */
+const val MAX_LYRICS_FOLDERS = 2
+
 /** Skip short files: Off, 10, 30 or 60 s. */
 val SKIP_SHORT_CHOICES = listOf(0, 10, 30, 60)
 
@@ -44,6 +53,32 @@ class Preferences(private val context: Context) {
     }
 
     suspend fun setFormatLabelPosition(position: FormatLabelPosition) = context.settings.edit { it[formatLabelPositionKey] = position.name }
+
+    private val lyricsTextScaleKey = floatPreferencesKey("lyrics_text_scale")
+    private val lyricsOpacityKey = floatPreferencesKey("lyrics_opacity")
+    private val lyricsFoldersKey = stringPreferencesKey("lyrics_folders")
+
+    /** Settings › Lyrics: the size of the lyrics' text as a factor of the normal one. */
+    val lyricsTextScale: Flow<Float> = context.settings.data.map { (it[lyricsTextScaleKey] ?: LYRICS_TEXT_SCALE_DEFAULT).coerceIn(LYRICS_TEXT_SCALE_RANGE) }
+
+    suspend fun setLyricsTextScale(scale: Float) = context.settings.edit { it[lyricsTextScaleKey] = scale.coerceIn(LYRICS_TEXT_SCALE_RANGE) }
+
+    /** Settings › Lyrics: how opaque the background of the lyrics over the cover is. */
+    val lyricsOpacity: Flow<Float> = context.settings.data.map { (it[lyricsOpacityKey] ?: LYRICS_OPACITY_DEFAULT).coerceIn(LYRICS_OPACITY_RANGE) }
+
+    suspend fun setLyricsOpacity(opacity: Float) = context.settings.edit { it[lyricsOpacityKey] = opacity.coerceIn(LYRICS_OPACITY_RANGE) }
+
+    /**
+     * Prepared for a later version (Settings › Lyrics shows no way to add one yet): the folders to look for .lrc files in
+     * besides the album's own, up to [MAX_LYRICS_FOLDERS] tree addresses, in the order they are searched.
+     */
+    val lyricsFolders: Flow<List<String>> = context.settings.data.map { prefs ->
+        prefs[lyricsFoldersKey]?.lines()?.filter { it.isNotBlank() }?.take(MAX_LYRICS_FOLDERS) ?: emptyList()
+    }
+
+    suspend fun setLyricsFolders(treeUris: List<String>) = context.settings.edit {
+        if (treeUris.isEmpty()) it.remove(lyricsFoldersKey) else it[lyricsFoldersKey] = treeUris.take(MAX_LYRICS_FOLDERS).joinToString("\n")
+    }
 
     private val appearanceBaseKey = stringPreferencesKey("appearance_base")
     private val appearanceAccent1Key = intPreferencesKey("appearance_accent1")
@@ -185,8 +220,13 @@ class Preferences(private val context: Context) {
         val appearanceBefore = if (backup.appearance == null) {
             Triple(prefs[appearanceBaseKey], prefs[appearanceAccent1Key] to prefs[appearanceAccent2Key], prefs[formatLabelPositionKey])
         } else null
+        // A backup doesn't carry the lyrics settings (yet), so it doesn't touch them
+        val lyricsBefore = Triple(prefs[lyricsTextScaleKey], prefs[lyricsOpacityKey], prefs[lyricsFoldersKey])
         prefs.clear()
         lastView?.let { prefs[lastViewKey] = it }
+        lyricsBefore.first?.let { prefs[lyricsTextScaleKey] = it }
+        lyricsBefore.second?.let { prefs[lyricsOpacityKey] = it }
+        lyricsBefore.third?.let { prefs[lyricsFoldersKey] = it }
         (backup.albumsAsList ?: albumsAsListBefore)?.let { prefs[albumsAsListKey] = it }
         if (appearanceBefore != null) {
             appearanceBefore.first?.let { prefs[appearanceBaseKey] = it }

@@ -60,6 +60,7 @@ import sh.hnet.music.ui.settings.equalizerSummary
 import sh.hnet.music.ui.settings.outputIcon
 import sh.hnet.music.ui.settings.outputName
 import sh.hnet.music.ui.settings.streamText
+import sh.hnet.music.ui.theme.LocalAccent
 
 /**
  * Output details (SPEC-output-and-grid §A4–§A6): the path of the sound from the file to the device
@@ -134,7 +135,8 @@ fun OutputPathScreen(
                 Step(R.drawable.ic_audio_file, stringResource(R.string.title_step_file), NodeLook.END) {
                     SettingsGroup {
                         row { shapes ->
-                            SegmentedListItem(onClick = {}, shapes = shapes, colors = settingsRowColors()) { Text(fileText(details)) }
+                            // The codec in the first accent, as the codec label has it
+                            SegmentedListItem(onClick = {}, shapes = shapes, colors = settingsRowColors()) { Text(fileText(details), color = LocalAccent.current) }
                         }
                     }
                 }
@@ -179,7 +181,8 @@ fun OutputPathScreen(
                                 } else null,
                                 supportingContent = path?.let { { Text(routeText(output, it.route)) } },
                             ) {
-                                Text(outputName(output))
+                                // The device in the "In Music" colour, like the steps that change the sound
+                                Text(outputName(output), color = MaterialTheme.colorScheme.tertiary)
                             }
                         }
                     }

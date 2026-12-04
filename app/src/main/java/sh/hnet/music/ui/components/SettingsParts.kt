@@ -47,6 +47,7 @@ import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -272,6 +273,21 @@ fun SettingsNavigationRow(
                 Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
             }
         },
+        supportingContent = supporting?.let { { Text(it) } },
+    ) {
+        Text(title)
+    }
+}
+
+/** A row that only informs (nothing to open) or isn't available yet ([enabled] false: dimmed, no click). */
+@Composable
+fun SettingsStaticRow(shapes: ListItemShapes, @DrawableRes icon: Int, title: String, supporting: String? = null, enabled: Boolean = true) {
+    SegmentedListItem(
+        onClick = {},
+        enabled = enabled,
+        shapes = shapes,
+        colors = settingsRowColors(),
+        leadingContent = { Box(Modifier.alpha(if (enabled) 1f else 0.38f)) { RowIcon(icon) } },
         supportingContent = supporting?.let { { Text(it) } },
     ) {
         Text(title)
