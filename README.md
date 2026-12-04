@@ -1,8 +1,23 @@
-<p align="center"><img src="metadata/en-US/images/music-icon-hell.svg" width="160"></p>
+<p align="center">
+  <picture>
+    <source
+      media="(prefers-color-scheme: dark)"
+      srcset="metadata/en-US/images/music-icon-hell-rund.svg">
+    <source
+      media="(prefers-color-scheme: light)"
+      srcset="metadata/en-US/images/music-icon-dunkel-rund.svg">
+    <img
+      src="metadata/en-US/images/music-icon-dunkel-rund.svg"
+      width="160"
+      alt="Music icon">
+  </picture>
+</p>
+
 <h1 align="center"><b>Music</b></h1>
 <h4 align="center">A simple, high-quality offline music player for Android that respects your privacy</h4>
    
-This repository is a personal fork of [HKr's Music Player](https://github.com/legal-hkr/music). I have modified it to suit my personal needs. Changes in this repository are my own and are not necessarily part of, or endorsed by, the original code.
+   
+This repository is a personal fork of [HKr's Music player](https://github.com/legal-hkr/music). I have modified and extended it to suit my personal needs. Changes in this repository are my own and are not necessarily part of, or endorsed by, the original code.
 
 Please refer to the original repository for the upstream project, its authors, and applicable license.
 
