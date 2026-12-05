@@ -48,6 +48,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -188,6 +189,8 @@ private fun WelcomePage(choice: WelcomeChoice?, restored: Int?, onChoose: (Welco
         confirmLabel = stringResource(R.string.button_next),
         onConfirm = onNext,
         confirmEnabled = choice != null,
+        // The orange of the note in the app icon (softer than the accent), on this page only
+        confirmColor = Color(0xFFFFB366),
         contentSpacing = 0.dp,
     ) {
         Spacer(Modifier.height(16.dp))

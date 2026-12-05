@@ -62,23 +62,20 @@ import sh.hnet.music.ui.components.TooltipIconButton
 enum class PresetNaming { NEW_FROM_CURRENT, NEW_EMPTY, SAVE_AS_NEW }
 
 /**
- * Under the Preset group while the values differ from the preset's, or belong to none (§9.3): Save
- * (the user's own preset only), Save as new, Discard changes.
+ * Under the Preset group (§9.3): Save (the user's own preset only), Save as new, Discard changes. Always there, greyed out
+ * while they have nothing to do, so the settings below never move up or down.
  */
 @Composable
 fun PresetActions(state: EqualizerState, onSave: () -> Unit, onSaveAsNew: () -> Unit, onDiscard: () -> Unit) {
-    if (!state.modified && state.saved != null) return
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (state.modified && state.ownInUse != null) {
-            FilledTonalButton(onClick = onSave) { Text(stringResource(R.string.button_save)) }
+        if (state.ownInUse != null) {
+            FilledTonalButton(onClick = onSave, enabled = state.modified) { Text(stringResource(R.string.button_save)) }
         }
-        FilledTonalButton(onClick = onSaveAsNew) {
+        FilledTonalButton(onClick = onSaveAsNew, enabled = state.modified || state.saved == null) {
             Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(18.dp))
             Text(stringResource(R.string.button_save_as_new), modifier = Modifier.padding(start = 8.dp))
         }
-        if (state.modified) {
-            TextButton(onClick = onDiscard) { Text(stringResource(R.string.button_discard_changes)) }
-        }
+        TextButton(onClick = onDiscard, enabled = state.modified) { Text(stringResource(R.string.button_discard_changes)) }
     }
 }
 

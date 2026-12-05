@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -50,6 +51,7 @@ import sh.hnet.music.R
  *
  * @param busy The button shows a loading indicator and Back is disabled
  * @param confirmIcon Shown before the button's label
+ * @param confirmColor The button's color (its label turns black); the theme's own when null
  */
 @Composable
 fun FormPage(
@@ -60,6 +62,7 @@ fun FormPage(
     confirmEnabled: Boolean = true,
     busy: Boolean = false,
     @DrawableRes confirmIcon: Int? = null,
+    confirmColor: Color? = null,
     contentSpacing: Dp = 22.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -88,6 +91,7 @@ fun FormPage(
             Button(
                 onClick = onConfirm,
                 enabled = confirmEnabled && !busy,
+                colors = if (confirmColor != null) ButtonDefaults.buttonColors(containerColor = confirmColor, contentColor = Color.Black) else ButtonDefaults.buttonColors(),
                 modifier = Modifier.fillMaxWidth().padding(16.dp).height(56.dp),
             ) {
                 if (busy) {

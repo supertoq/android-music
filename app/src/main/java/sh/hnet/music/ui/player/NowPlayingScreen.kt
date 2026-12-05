@@ -50,6 +50,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -78,11 +79,17 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import sh.hnet.music.LYRICS_OPACITY_DEFAULT
+import sh.hnet.music.LYRICS_TEXT_SCALE_DEFAULT
 import sh.hnet.music.MusicApplication
 import sh.hnet.music.R
 import sh.hnet.music.data.LibraryTrack
 import sh.hnet.music.data.Track
+import sh.hnet.music.lyrics.LyricsFinder
+import sh.hnet.music.lyrics.LyricsState
 import sh.hnet.music.playback.AppliedGain
 import sh.hnet.music.playback.PlayerConnection
 import sh.hnet.music.playback.PlayerState
@@ -93,6 +100,7 @@ import sh.hnet.music.ui.components.formatDuration
 import sh.hnet.music.ui.library.AddRequest
 import sh.hnet.music.ui.library.LocalAddToPlaylist
 import sh.hnet.music.ui.library.LocalStarring
+import sh.hnet.music.ui.theme.AppearanceSettings
 import sh.hnet.music.ui.theme.LocalAccentOnCover
 
 /**
@@ -121,8 +129,24 @@ fun NowPlayingScreen(
     // A Surface, not just a background: it also sets the content color (onSurface), which this
     // overlay outside the Scaffold wouldn't get otherwise (black text and icons in dark theme)
     val volumeBar = remember { VolumeBarState() }
-    val formatPosition by (LocalContext.current.applicationContext as MusicApplication).preferences.formatLabelPosition
-        .collectAsStateWithLifecycle(FormatLabelPosition.ABOVE_TITLE)
+    val context = LocalContext.current
+    val preferences = (context.applicationContext as MusicApplication).preferences
+    val formatPosition by preferences.formatLabelPosition.collectAsStateWithLifecycle(FormatLabelPosition.ABOVE_TITLE)
+    val appearance by preferences.appearance.collectAsStateWithLifecycle(AppearanceSettings())
+    val lyricsOpacity by preferences.lyricsOpacity.collectAsStateWithLifecycle(LYRICS_OPACITY_DEFAULT)
+    val lyricsScale by preferences.lyricsTextScale.collectAsStateWithLifecycle(LYRICS_TEXT_SCALE_DEFAULT)
+    val lyricsEnabled by preferences.lyricsEnabled.collectAsStateWithLifecycle(false)
+    // Switched off in Settings: nothing is shown, nothing is looked for
+    LaunchedEffect(lyricsEnabled) { if (!lyricsEnabled) LyricsSession.visible = false }
+    // Looked for once when a track starts (not while it plays), whether the overlay is shown or not: the menu needs to know
+    val lyrics by produceState<LyricsState>(LyricsState.Loading, track?.documentUri, track?.lastModified, lyricsEnabled) {
+        value = LyricsState.Loading
+        if (!lyricsEnabled) { value = LyricsState.Missing; return@produceState }
+        value = track
+            ?.let { withContext(Dispatchers.IO) { LyricsFinder.find(context, it) } }
+            ?.let { LyricsState.Found(it) }
+            ?: LyricsState.Missing
+    }
     Surface(modifier.fillMaxSize().closesVolumeBar(volumeBar), color = MaterialTheme.colorScheme.surface) {
     // Portrait only, as the whole app (the activity is locked to portrait)
     Column(
@@ -138,6 +162,10 @@ fun NowPlayingScreen(
             // From the very top, full width and square; if the space is shorter than wide, as tall as it allows (cropped), so the controls below always fit
             Box(Modifier.fillMaxWidth().height(minOf(maxWidth, maxHeight))) {
                 Cover(track, RectangleShape, Modifier.fillMaxSize(), player = true)
+                // The lyrics lie over the whole cover, below the handle (which still closes the player) and, for now, over the star
+                if (lyricsEnabled && LyricsSession.visible) {
+                    LyricsOverlay(lyrics, state, player, appearance.base, lyricsOpacity, lyricsScale, onClose = { LyricsSession.visible = false })
+                }
                 // Over the cover: the handle as high as it goes, the file's format at the bottom start (text only, no button;
                 // the details are in the track's menu) and the star at the bottom end
                 CoverHandle(onClose, Modifier.align(Alignment.TopCenter))
@@ -154,7 +182,7 @@ fun NowPlayingScreen(
         Spacer(Modifier.height(20.dp))
         // The generous bottom margin keeps a thumb on pause away from the system's navigation buttons
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 48.dp)) {
-            Controls(track, details, gain, state, player, volumeBar, formatPosition, onGoToArtist, onGoToAlbum, onDetails, onQueue, onOutputSettings, onOutput)
+            Controls(track, details, gain, state, player, volumeBar, formatPosition, lyricsEnabled, lyrics is LyricsState.Found, onGoToArtist, onGoToAlbum, onDetails, onQueue, onOutputSettings, onOutput)
         }
     }
     }
@@ -169,6 +197,8 @@ private fun ColumnScope.Controls(
     player: PlayerConnection,
     volumeBar: VolumeBarState,
     formatPosition: FormatLabelPosition,
+    lyricsEnabled: Boolean,
+    hasLyrics: Boolean,
     onGoToArtist: (String) -> Unit,
     onGoToAlbum: (LibraryTrack) -> Unit,
     onDetails: () -> Unit,
@@ -210,7 +240,7 @@ private fun ColumnScope.Controls(
             }
         }
         // The star lies over the cover now
-        if (track != null) Box(Modifier.align(Alignment.TopEnd).offset(y = 28.dp)) { TrackActions(track, onGoToArtist, onGoToAlbum, onDetails) }
+        if (track != null) Box(Modifier.align(Alignment.TopEnd).offset(y = 28.dp)) { TrackActions(track, lyricsEnabled, hasLyrics, onGoToArtist, onGoToAlbum, onDetails) }
     }
     Spacer(Modifier.height(8.dp))
     val bitPerfect by (LocalContext.current.applicationContext as MusicApplication).bitPerfect.active.collectAsStateWithLifecycle()
@@ -362,7 +392,7 @@ private fun StarButton(track: LibraryTrack, modifier: Modifier = Modifier) {
 
 /** Track actions (SPEC §9.4): Add to playlist, Go to artist / album, then Track details. */
 @Composable
-private fun TrackActions(track: LibraryTrack, onGoToArtist: (String) -> Unit, onGoToAlbum: (LibraryTrack) -> Unit, onDetails: () -> Unit) {
+private fun TrackActions(track: LibraryTrack, lyricsEnabled: Boolean, hasLyrics: Boolean, onGoToArtist: (String) -> Unit, onGoToAlbum: (LibraryTrack) -> Unit, onDetails: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     var choosingArtist by remember(open) { mutableStateOf(false) }
     val addToPlaylist = LocalAddToPlaylist.current
@@ -389,7 +419,7 @@ private fun TrackActions(track: LibraryTrack, onGoToArtist: (String) -> Unit, on
                 })
                 if (!track.album.isNullOrBlank()) add(Triple(R.string.menu_go_to_album, R.drawable.ic_album) { open = false; onGoToAlbum(track) })
             }
-            val groups = if (goTo.isEmpty()) 2 else 3
+            val groups = (if (goTo.isEmpty()) 2 else 3) + (if (lyricsEnabled) 1 else 0) // the lyrics' group is the second to last
             val starring = LocalStarring.current
             DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, groups)) {
                 val count = if (starring != null) 2 else 1
@@ -405,7 +435,18 @@ private fun TrackActions(track: LibraryTrack, onGoToArtist: (String) -> Unit, on
             Spacer(Modifier.height(MenuDefaults.GroupSpacing))
             if (goTo.isNotEmpty()) {
                 DropdownMenuGroup(shapes = MenuDefaults.groupShape(1, groups)) {
-                    goTo.forEachIndexed { index, (label, icon, action) -> Item(stringResource(label), icon, index, goTo.size, action) }
+                    goTo.forEachIndexed { index, (label, icon, action) -> Item(stringResource(label), icon, index, goTo.size, onClick = action) }
+                }
+                Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+            }
+            // Greyed out while there is nothing to show, but never while shown, so it can always be turned off
+            if (lyricsEnabled) {
+                DropdownMenuGroup(shapes = MenuDefaults.groupShape(groups - 2, groups)) {
+                    Item(
+                        stringResource(R.string.menu_lyrics), R.drawable.ic_lyrics, 0, 1,
+                        enabled = hasLyrics || LyricsSession.visible,
+                        checked = LyricsSession.visible,
+                    ) { open = false; LyricsSession.visible = !LyricsSession.visible }
                 }
                 Spacer(Modifier.height(MenuDefaults.GroupSpacing))
             }
@@ -417,10 +458,14 @@ private fun TrackActions(track: LibraryTrack, onGoToArtist: (String) -> Unit, on
 }
 
 @Composable
-private fun Item(text: String, @DrawableRes icon: Int, index: Int, count: Int, onClick: () -> Unit) {
+private fun Item(text: String, @DrawableRes icon: Int, index: Int, count: Int, enabled: Boolean = true, checked: Boolean = false, onClick: () -> Unit) {
     DropdownMenuItem(
         text = { Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(20.dp)) },
+        trailingContent = if (checked) {
+            { Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(20.dp)) }
+        } else null,
+        enabled = enabled,
         shape = MenuDefaults.itemShape(index, count).shape,
         onClick = onClick,
     )

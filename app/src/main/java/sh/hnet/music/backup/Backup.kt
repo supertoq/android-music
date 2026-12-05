@@ -56,7 +56,13 @@ data class BackupSettings(
     val output: BackupOutput? = null,
     /** Settings › Appearance; absent in backups from before it: a restore then leaves the appearance as it is. */
     val appearance: Appearance? = null,
+    /** Settings › Lyrics; absent in backups from before it: a restore then leaves the lyrics settings as they are. */
+    val lyrics: Lyrics? = null,
 ) {
+    /** [enabled] the switch at the top of Settings › Lyrics. */
+    @Serializable
+    data class Lyrics(val enabled: Boolean? = null)
+
     /**
      * [theme] "DARK" or "LIGHT"; the colors "#RRGGBB"; [inMusicColor] absent while it is automatic (yellow on dark, pink on
      * light); [codecLabel] "COVER" or "ABOVE_TITLE". Anything else (from a later version) is the default on restore.

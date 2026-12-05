@@ -425,9 +425,9 @@ private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, onTouch: () -> 
             // output (it may, for a moment) a generic icon
             IconButton(onClick = onOutput, modifier = Modifier.size(40.dp)) {
                 if (output != null) {
-                    Icon(painterResource(outputIcon(output.kind)), contentDescription = stringResource(R.string.content_description_output, outputName(output)))
+                    Icon(painterResource(outputIcon(output.kind)), contentDescription = stringResource(R.string.content_description_output, outputName(output)), tint = MaterialTheme.colorScheme.tertiary)
                 } else {
-                    Icon(painterResource(R.drawable.ic_devices), contentDescription = stringResource(R.string.title_output))
+                    Icon(painterResource(R.drawable.ic_devices), contentDescription = stringResource(R.string.title_output), tint = MaterialTheme.colorScheme.tertiary)
                 }
             }
         }

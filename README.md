@@ -14,14 +14,14 @@
 </p>
 
 <h1 align="center"><b>Music</b></h1>
-<h4 align="center">A simple, high-quality offline music player for Android that respects your privacy</h4>
+<h4 align="center">A high-quality offline music player for Android that respects your privacy</h4>
    
    
-This repository is a personal fork of [HKr's Music player](https://github.com/legal-hkr/music). I have modified and extended it to suit my personal needs. Changes in this repository are my own and are not necessarily part of, or endorsed by, the original code.
+This repository is a personal fork of HKr's [Music](https://github.com/legal-hkr/music) player. I have modified and extended it to suit my personal needs. Changes in this repository are my own and are not necessarily part of, or endorsed by, the original code.
 
 Please refer to the original repository for the upstream project, its authors, and applicable license.
 
-**Current version**: v0.2.3 (based on 0.3.5)
+**Current version**: v0.3.1 (based on HKr's v0.3.5)
 
 ## Overview
 
@@ -42,12 +42,13 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 - **Scanning**: New and changed files are picked up on every start, or on demand; very short files (sounds, voice notes) can be left out
 - **Covers**: The cover embedded in each file, or else an image named `cover`, `folder`, `front` or `album` (JPEG, PNG or WebP) from the track’s folder, or from the album folder when the discs are in subfolders such as `CD1` or `Disc 2`
 - **Play counts**: Tracks you listen to at least halfway are counted, for a Most played sort and an artist’s most played tracks – a number per track, nothing more. Counting can be switched off and the counts reset
+- **Lyrics**: (Off by default) Shown over the cover from local .lrc files in the album's folder or its LRC subfolder, matched by track number, artist and title, title or file name; synced lyrics follow the playback, plain text scrolls; text size and opacity in Settings 
 
 ### Playback
 
 - **Formats**: FLAC, ALAC, AAC, MP3, Ogg Vorbis and Opus, with gapless playback; DSD (DSF and DSDIFF) converted to PCM, or sent unconverted as DoP over bit-perfect output
 - **ReplayGain**: Track, album or automatic, with a pre-amp for files without tags and clipping prevention
-- **Equalizer**: Parametric, up to 20 peak and shelf filters with a pre-amp and a response curve; your own presets, and import and export of Equalizer APO text (the format AutoEq publishes)
+- **Equalizer**: Parametric, up to 20 peak and shelf bands with a pre-amp and a response curve; your own presets, and import and export of Equalizer APO text (the format AutoEq publishes)
 - **Output devices**: Music remembers the outputs it has played on – the speaker, wired and Bluetooth headphones, USB DACs – and each can have its own equalizer preset, applied when playback switches to it. Bluetooth devices are told apart by name, so no extra permission is needed
 - **Bit-perfect output**: With a USB DAC, the audio goes out unchanged at each file’s own sample rate, bypassing the system mixer; switched on for each DAC separately, and the Output page shows what the connected device accepts
 - **Sound path**: The output button in the volume bar opens a page that shows the path of the sound: the file, what Music does to it (DSD conversion or DoP, ReplayGain, the equalizer, the volume) and what the device receives, and, when a USB DAC with bit-perfect output on goes through the system mixer, the reason why. The ReplayGain, DSD and equalizer steps open their settings
@@ -101,8 +102,8 @@ If you’d like to contribute to the original project, please see https://git.hn
 
 ## License
 
-This repository is a modified fork of [Music](https://git.hnet.sh/hkr/music).  
-The original project is licensed under the GNU General Public License v3.0 [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.en.html).
+This repository is a modified fork of https://git.hnet.sh/hkr/music.  
+The original project is licensed under the GNU General Public License v3.0 [(GPL-3.0)](https://www.gnu.org/licenses/gpl-3.0.en.html).
 
 This fork retains the GPL-3.0 license. The original authors retain their copyright in the original code. My changes are identified in the relevant files or commit history.
 
@@ -110,4 +111,7 @@ This fork retains the GPL-3.0 license. The original authors retain their copyrig
 ## Acknowledgments
   
 - I gratefully acknowledge and respect the work of the original authors and contributors. Thank you for making this source code available and for your contributions to the open-source community.
-- Claude by Anthropic – AI assistant that provided valuable support during the development process, helping with code implementation, architecture decisions, and documentation.
+- Claude by Anthropic – AI assistant that provided valuable support during the development process, helping with code implementation, architecture decisions, and documentation.  
+  
+  
+_2026-12-05_

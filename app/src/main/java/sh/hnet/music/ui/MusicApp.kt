@@ -8,16 +8,20 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.SeekableTransitionState
-import androidx.compose.animation.core.rememberTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.verticalDrag
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -47,6 +51,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,9 +60,15 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -70,6 +82,10 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
+import kotlin.math.exp
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import androidx.core.text.htmlEncode
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -164,11 +180,18 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     // A destination's root goes back to Library, Library's root leaves the app (§3.1)
     BackHandler(enabled = tab != Tab.LIBRARY && stack.size == 1) { tab = Tab.LIBRARY }
 
-    // Now playing: an overlay opened from the mini player; its transition can be driven by
-    // predictive back and by a downward drag, so it is seekable
+    // Now playing: a sheet over everything, opened from the mini player. [sheet] is how far down it is, as a share of its
+    // height: 0 open, 1 closed (below the screen, out of the composition). A drag, predictive back and the glides all
+    // move this one value; the sheet's position and its transparency are worked out from it
     val scope = rememberCoroutineScope()
-    val nowPlaying = remember { SeekableTransitionState(false) }
-    val nowPlayingTransition = rememberTransition(nowPlaying, label = "nowPlaying")
+    val sheet = remember { Animatable(1f) }
+    // Where the sheet is headed: open (or opening) or not. Back and the mini player go by this
+    var playerOpen by remember { mutableStateOf(false) }
+    // On screen at all (fully closed it is left out)
+    val playerShown by remember { derivedStateOf { sheet.value < 1f } }
+    // Open and at rest: the mini player under it is left out then, as before
+    val playerCovers by remember { derivedStateOf { playerOpen && sheet.value <= 0f } }
+    var sheetHeight by remember { mutableIntStateOf(0) }
     var detailsOpen by rememberSaveable { mutableStateOf(false) }
     // The equalizer over now playing, from the output page's Equalizer step or a device's page
     var equalizerOpen by rememberSaveable { mutableStateOf(false) }
@@ -187,19 +210,32 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     val queue by playerModel.queue.collectAsStateWithLifecycle()
     val tracksByUri by playerModel.tracks.collectAsStateWithLifecycle()
     val hasQueue = playerState.queueSize > 0
-    fun openNowPlaying() = scope.launch { nowPlaying.animateTo(true) }
-    fun closeNowPlaying() = scope.launch { detailsOpen = false; equalizerOpen = false; settingsOpen = null; queueOpen = false; outputOpen = false; nowPlaying.animateTo(false) }
+    // The glide to open or closed, from wherever the sheet is (a running glide or drag is taken over)
+    fun glide(open: Boolean) = scope.launch {
+        playerOpen = open
+        sheet.animateTo(if (open) 0f else 1f, tween(if (open) OPEN_MS else CLOSE_MS, easing = SETTLE_EASING))
+    }
+    fun openNowPlaying() = glide(true)
+    fun closeNowPlaying(): Job {
+        detailsOpen = false; equalizerOpen = false; settingsOpen = null; queueOpen = false; outputOpen = false
+        return glide(false)
+    }
     // Asked for by the notification or a widget. From a widget the process may only just have started, with
     // the queue still being restored: the request waits a moment for it rather than being dropped
     val hasQueueNow by rememberUpdatedState(hasQueue)
     LaunchedEffect(openNowPlaying) {
-        if (openNowPlaying > 0 && withTimeoutOrNull(OPEN_WAIT_MS) { snapshotFlow { hasQueueNow }.first { it } } != null) nowPlaying.animateTo(true)
+        if (openNowPlaying > 0 && withTimeoutOrNull(OPEN_WAIT_MS) { snapshotFlow { hasQueueNow }.first { it } } != null) glide(true)
     }
-    LaunchedEffect(hasQueue) { if (!hasQueue) nowPlaying.snapTo(false) }
+    LaunchedEffect(hasQueue) {
+        if (!hasQueue) {
+            playerOpen = false
+            sheet.snapTo(1f)
+        }
+    }
     // The pages over now playing go with it: closed by an emptied queue, or not open after the activity was made again
     // (they are saved, now playing isn't), they would otherwise be back the next time it opens
     LaunchedEffect(Unit) {
-        snapshotFlow { nowPlaying.currentState || nowPlaying.targetState }.collect { open ->
+        snapshotFlow { playerOpen || playerShown }.collect { open ->
             if (!open) {
                 detailsOpen = false
                 equalizerOpen = false
@@ -209,20 +245,84 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
             }
         }
     }
-    val dragHeight = with(LocalDensity.current) { 600.dp.toPx() }
-    var dragged by remember { mutableFloatStateOf(0f) }
-    // Swipe down on the top bar or the cover closes now playing, following the finger
-    val dragToClose = Modifier.pointerInput(Unit) {
-        detectVerticalDragGestures(
-            onDragStart = { dragged = 0f },
-            onDragEnd = { scope.launch { if (dragged / dragHeight > 0.25f) nowPlaying.animateTo(false) else nowPlaying.animateTo(true) } },
-            onDragCancel = { scope.launch { nowPlaying.animateTo(true) } },
-        ) { change, amount ->
-            change.consume()
-            dragged = (dragged + amount).coerceAtLeast(0f)
-            scope.launch { nowPlaying.seekTo((dragged / dragHeight).coerceIn(0f, 1f), targetState = false) }
+    val flingSpeed = with(LocalDensity.current) { 700.dp.toPx() }
+    // How far the sheet must be down when the finger lets go for it to close (without a flick)
+    val closeDistance = with(LocalDensity.current) { CLOSE_DISTANCE.toPx() }
+    val dragVelocity = remember { VelocityTracker() }
+    // The node the gesture sits on: it moves down with the sheet
+    val dragNode = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    // Swipe down on the cover closes now playing. The sheet follows the finger a little more slowly than it moves
+    // (DRAG_RESISTANCE) and runs softly after it (FOLLOW_SECONDS), and after letting go it glides to the end or back; a quick
+    // flick down closes it, one up keeps it open. A hand laid on it while it still glides takes it over from where it is
+    val dragToClose = Modifier
+        .onGloballyPositioned { dragNode[0] = it }
+        .pointerInput(Unit) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                // The finger is followed in the window's coordinates, not the node's own: the node moves down with the
+                // sheet, so its own coordinates would swallow part of the finger's way
+                fun windowY(position: Offset): Float = dragNode[0]?.takeIf { it.isAttached }?.localToRoot(position)?.y ?: position.y
+                val height = sheetHeight.toFloat()
+                if (height <= 0f) return@awaitEachGesture
+                // A swipe up on a sheet that is fully open has nothing to do: it is left alone
+                val atRest = !sheet.isRunning && sheet.value <= 0f
+                var upwardAtRest = false
+                val slop = awaitVerticalTouchSlopOrCancellation(down.id) { change, over ->
+                    if (atRest && over < 0f) upwardAtRest = true else change.consume()
+                } ?: return@awaitEachGesture
+                if (upwardAtRest) return@awaitEachGesture
+                // From where the sheet is now (it may be gliding): it never jumps
+                val start = sheet.value
+                val maxDrag = height / DRAG_RESISTANCE
+                val baseDrag = start * maxDrag
+                val originY = windowY(slop.position)
+                dragVelocity.resetTracking()
+                dragVelocity.addPosition(slop.uptimeMillis, Offset(0f, originY))
+                // Where the finger would have the sheet; the sheet itself runs after it, so a shaking hand doesn't shake it
+                var progress = start
+                var settled = false
+                val follower = scope.launch {
+                    // A glide still running stops where it is
+                    sheet.stop()
+                    var shown = sheet.value
+                    var last = withFrameNanos { it }
+                    while (true) {
+                        val now = withFrameNanos { it }
+                        val seconds = (now - last) / 1_000_000_000f
+                        last = now
+                        // A fixed share of the remaining way per time (not per frame), so it is the same on 60 and 120 Hz
+                        val next = if (abs(progress - shown) < 0.0005f) progress else shown + (progress - shown) * (1f - exp(-seconds / FOLLOW_SECONDS))
+                        if (next != shown) {
+                            shown = next
+                            sheet.snapTo(shown)
+                        }
+                    }
+                }
+                fun settle(close: Boolean) {
+                    settled = true
+                    scope.launch {
+                        // From where the sheet is, not from where the finger was
+                        follower.cancelAndJoin()
+                        playerOpen = !close
+                        sheet.animateTo(if (close) 1f else 0f, tween(if (close) CLOSE_MS else BACK_MS, easing = SETTLE_EASING))
+                    }
+                }
+                try {
+                    // Within 0 and the full way: a finger that goes on past it and turns back is followed at once
+                    val finished = verticalDrag(slop.id) { change ->
+                        change.consume()
+                        val y = windowY(change.position)
+                        dragVelocity.addPosition(change.uptimeMillis, Offset(0f, y))
+                        progress = ((baseDrag + (y - originY)).coerceIn(0f, maxDrag) * DRAG_RESISTANCE / height).coerceIn(0f, 1f)
+                    }
+                    val speed = dragVelocity.calculateVelocity().y
+                    settle(finished && (speed > flingSpeed || (speed > -flingSpeed && progress * height > closeDistance)))
+                } finally {
+                    // The gesture was torn down (recomposed away, canceled by the system): never stay half way
+                    if (!settled) settle(progress * height > closeDistance)
+                }
+            }
         }
-    }
     val goToArtist: (String) -> Unit = { name ->
         closeNowPlaying()
         tab = Tab.LIBRARY
@@ -336,20 +436,16 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
         bottomBar = {
             Column {
                 // Absent while the current track can't be shown (its folder lost access, SPEC §13)
-                if (miniShown && currentTrack != null) {
-                    nowPlayingTransition.AnimatedVisibility(
-                        visible = { open -> !open },
-                        enter = fadeIn(),
-                        exit = fadeOut(),
-                        modifier = Modifier.onSizeChanged { if (it.height > 0) miniHeight = with(density) { it.height.toDp() } },
-                    ) {
+                // Under now playing: it shows as the sheet goes down and through it as it fades; left out while the sheet
+                // is fully open and at rest
+                if (miniShown && currentTrack != null && !playerCovers) {
+                    Box(Modifier.onSizeChanged { if (it.height > 0) miniHeight = with(density) { it.height.toDp() } }) {
                         MiniPlayer(
                             track = currentTrack,
                             state = playerState,
                             onPlayPause = playerModel.player::togglePlayPause,
                             onNext = playerModel.player::next,
                             onOpen = { openNowPlaying() },
-                            modifier = Modifier.sharedBounds(rememberSharedContentState("player"), this),
                         )
                     }
                 }
@@ -563,7 +659,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
         }
     }
     // Now playing over everything, without navigation bar and mini player (SPEC §3.3)
-    nowPlayingTransition.AnimatedVisibility(visible = { open -> open }, enter = fadeIn(), exit = fadeOut()) {
+    if (playerShown) {
         // Registered here, after the destinations, so they win over the pages' own Back while open
         BackHandler(enabled = detailsOpen) { detailsOpen = false }
         BackHandler(enabled = equalizerOpen) { equalizerOpen = false }
@@ -574,18 +670,27 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
             settingsOpen = if (settingsOpen?.startsWith(DEVICE_PAGE) == true && !deviceFromPlayer) "output" else null
         }
         BackHandler(enabled = settingsOpen != null) { leaveSettings() }
-        PredictiveBackHandler(enabled = nowPlaying.targetState && !detailsOpen && !equalizerOpen && settingsOpen == null && !outputOpen) { events ->
+        PredictiveBackHandler(enabled = playerOpen && !detailsOpen && !equalizerOpen && settingsOpen == null && !outputOpen) { events ->
             try {
-                events.collect { nowPlaying.seekTo(it.progress, targetState = false) }
+                events.collect { sheet.snapTo(it.progress) }
             } catch (canceled: CancellationException) {
                 // The gesture was canceled: back to fully open
-                scope.launch { nowPlaying.animateTo(true) }
+                glide(true)
                 throw canceled
             }
             // Closing disables this handler, which cancels its coroutine: run outside it
-            scope.launch { nowPlaying.animateTo(false) }
+            glide(false)
         }
-        Box(Modifier.fillMaxSize().sharedBounds(rememberSharedContentState("player"), this)) {
+        // Moved down and faded as a layer only (no new layout), by the sheet's position
+        Box(
+            Modifier
+                .fillMaxSize()
+                .onSizeChanged { sheetHeight = it.height }
+                .graphicsLayer {
+                    translationY = sheet.value * size.height
+                    alpha = sheetAlpha(sheet.value)
+                },
+        ) {
             NowPlayingScreen(
                 track = currentTrack,
                 details = currentDetails,
@@ -701,6 +806,25 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     }
 }
 
+/** The glides of now playing: opening, closing, and back to open after a drag that didn't close it. */
+private const val OPEN_MS = 400
+private const val CLOSE_MS = 450
+private const val BACK_MS = 350
+
+/** How far now playing must be down when the finger lets go for it to close, without a flick. */
+private val CLOSE_DISTANCE = 120.dp
+
+/**
+ * The transparency of now playing by how far down it is (0 open, 1 closed), not by time: fully opaque until
+ * [OPAQUE_UNTIL] of the way, then a soft fade to nothing at the end. The same on the way up when it opens.
+ */
+private const val OPAQUE_UNTIL = 0.35f
+
+private fun sheetAlpha(down: Float): Float {
+    val x = ((down - OPAQUE_UNTIL) / (1f - OPAQUE_UNTIL)).coerceIn(0f, 1f)
+    return 1f - x * x * (3f - 2f * x)
+}
+
 /** How long a request to open now playing waits for the queue to be there. */
 private const val OPEN_WAIT_MS = 5_000L
 
@@ -720,3 +844,12 @@ private fun PlaybackProblem.Kind.message(): Int = when (this) {
     PlaybackProblem.Kind.FAILED -> R.string.error_play_failed
     PlaybackProblem.Kind.NOTHING_PLAYS -> R.string.error_play_nothing
 }
+
+/** How much of a finger's way down the closing of now playing follows: below 1, the screen moves a little slower than the finger. */
+private const val DRAG_RESISTANCE = 0.85f
+
+/** The glide after letting go: quick start, long soft end. */
+private val SETTLE_EASING = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+
+/** How quickly the screen catches up with the finger while closing: the time in which it covers about two thirds of the way left. */
+private const val FOLLOW_SECONDS = 0.04f

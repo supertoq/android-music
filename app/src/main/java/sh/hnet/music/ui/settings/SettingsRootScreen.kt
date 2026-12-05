@@ -57,6 +57,9 @@ fun SettingsRootScreen(
                 val opensOn = startView?.let { stringResource(R.string.label_opens_on_view, stringResource(it.label)) } ?: stringResource(R.string.label_opens_on_last)
                 SettingsNavigationRow(shapes, R.drawable.ic_view_carousel, stringResource(R.string.title_library_views), opensOn, onClick = onOpenViews)
             }
+            row { shapes ->
+                SettingsNavigationRow(shapes, R.drawable.ic_lyrics, stringResource(R.string.title_settings_lyrics), stringResource(R.string.desc_settings_lyrics_row), onClick = onOpenLyrics)
+            }
         }
         SettingsGroup(stringResource(R.string.title_settings_group_sound)) {
             row { shapes ->
@@ -82,9 +85,6 @@ fun SettingsRootScreen(
         SettingsGroup(stringResource(R.string.title_settings_group_app)) {
             row { shapes ->
                 SettingsNavigationRow(shapes, R.drawable.ic_palette, stringResource(R.string.title_settings_appearance), stringResource(R.string.desc_settings_appearance_row), onClick = onOpenAppearance)
-            }
-            row { shapes ->
-                SettingsNavigationRow(shapes, R.drawable.ic_lyrics, stringResource(R.string.title_settings_lyrics), stringResource(R.string.desc_settings_lyrics_row), onClick = onOpenLyrics)
             }
             row { shapes ->
                 SettingsNavigationRow(shapes, R.drawable.ic_translate, stringResource(R.string.title_settings_language), stringResource(language.name), onClick = onOpenLanguage)

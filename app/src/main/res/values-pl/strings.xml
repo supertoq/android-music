@@ -173,6 +173,8 @@
         <item quantity="many">%d kanałów</item>
         <item quantity="other">%d kanału</item>
     </plurals>
+    <string name="menu_lyrics">Tekst piosenki</string>
+    <string name="lyrics_not_found">Nie znaleziono pliku z tekstem</string>
     <string name="menu_track_details">Szczegóły utworu</string>
     <string name="title_track_details">Szczegóły utworu</string>
     <string name="title_details_file">Plik</string>
@@ -433,6 +435,7 @@
     <string name="label_lyrics_add_folder">Dodaj folder</string>
     <string name="desc_lyrics_add_folder">Jeszcze niedostępne</string>
     <string name="desc_lyrics_files">Umieść plik .lrc w folderze albumu lub w folderze o nazwie LRC wewnątrz niego. Nazwij go „Wykonawca - Tytuł.lrc”. W folderze LRC działa też numer utworu: 01.lrc, albo 02-03.lrc dla płyty 2, utworu 3.</string>
+    <string name="label_lyrics_enabled">Pokaż teksty piosenek</string>
     <string name="title_lyrics_display">Wyświetlanie</string>
     <string name="label_lyrics_text_size">Rozmiar tekstu</string>
     <string name="label_lyrics_opacity">Krycie tła</string>
@@ -444,7 +447,7 @@
     <string name="title_format_label">Etykieta kodeka</string>
     <string name="label_format_on_cover">Na okładce</string>
     <string name="label_format_above_title">Między okładką a tytułem</string>
-    <string name="desc_appearance_icon">Ikona aplikacji zmienia się wraz z motywem.\n(Wyświetlenie może chwilę potrwać.)</string>
+    <string name="desc_appearance_icon">Ikona aplikacji zmienia się wraz z motywem.\n(Okno aplikacji zostanie przy tym zamknięte.)</string>
     <string name="title_color_customization">Dostosowanie kolorów</string>
     <string name="title_accent_1">Kolor akcentu</string>
     <string name="desc_accent_1">Etykieta kodeka, krzywa korektora i paski postępu</string>

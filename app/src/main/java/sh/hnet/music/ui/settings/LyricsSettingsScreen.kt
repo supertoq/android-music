@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +37,7 @@ import sh.hnet.music.ui.components.SettingsNote
 import sh.hnet.music.ui.components.SettingsPage
 import sh.hnet.music.ui.components.SettingsStaticRow
 import sh.hnet.music.ui.components.ThickTrack
+import sh.hnet.music.ui.components.settingsRowColors
 
 /**
  * Settings › Lyrics: where the .lrc files are looked for, and how the lyrics look over the cover (size of the
@@ -46,10 +49,25 @@ fun LyricsSettingsScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val scaleRead by preferences.lyricsTextScale.collectAsStateWithLifecycle(null)
     val opacityRead by preferences.lyricsOpacity.collectAsStateWithLifecycle(null)
+    val enabledRead by preferences.lyricsEnabled.collectAsStateWithLifecycle(null)
     SettingsPage(title = stringResource(R.string.title_settings_lyrics), onBack = onBack) {
         // Read before the sliders are drawn, so they show as they will stay
         val scale = scaleRead ?: return@SettingsPage
         val opacity = opacityRead ?: return@SettingsPage
+        val enabled = enabledRead ?: return@SettingsPage
+        SettingsGroup {
+            row { shapes ->
+                SegmentedListItem(
+                    checked = enabled,
+                    onCheckedChange = { on -> scope.launch { preferences.setLyricsEnabled(on) } },
+                    shapes = shapes,
+                    colors = settingsRowColors(),
+                    trailingContent = { Switch(checked = enabled, onCheckedChange = null) },
+                ) {
+                    Text(stringResource(R.string.label_lyrics_enabled))
+                }
+            }
+        }
         SettingsDescription(stringResource(R.string.desc_lyrics_page))
         Column {
             SettingsGroup(stringResource(R.string.title_lyrics_locations)) {

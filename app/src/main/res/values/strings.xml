@@ -153,6 +153,8 @@
         <item quantity="one">%d channel</item>
         <item quantity="other">%d channels</item>
     </plurals>
+    <string name="menu_lyrics">Lyrics</string>
+    <string name="lyrics_not_found">No lyrics file found</string>
     <string name="menu_track_details">Track details</string>
     <string name="title_track_details">Track details</string>
     <string name="title_details_file">File</string>
@@ -385,6 +387,7 @@
     <string name="label_lyrics_add_folder">Add folder</string>
     <string name="desc_lyrics_add_folder">Not available yet</string>
     <string name="desc_lyrics_files">Put the .lrc file in the album folder or in a folder named LRC inside it. Name it \u201cArtist - Title.lrc\u201d. In the LRC folder the track number works too: 01.lrc, or 02-03.lrc for disc 2, track 3.</string>
+    <string name="label_lyrics_enabled">Show lyrics</string>
     <string name="title_lyrics_display">Display</string>
     <string name="label_lyrics_text_size">Text size</string>
     <string name="label_lyrics_opacity">Background opacity</string>
@@ -396,7 +399,7 @@
     <string name="title_format_label">Codec label</string>
     <string name="label_format_on_cover">On the cover</string>
     <string name="label_format_above_title">Between cover and title</string>
-    <string name="desc_appearance_icon">The app icon changes with the theme.\n(It may take a moment to show.)</string>
+    <string name="desc_appearance_icon">The app icon changes with the theme.\n(The app window closes when you switch.)</string>
     <string name="title_color_customization">Color customization</string>
     <string name="title_accent_1">Accent color</string>
     <string name="desc_accent_1">The codec label, the equalizer curve and the progress bars</string>

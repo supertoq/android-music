@@ -29,9 +29,9 @@ private val Context.settings by preferencesDataStore("settings")
 private const val LAST_USED = "LAST_USED"
 
 /** The lyrics' text size (a factor of the normal one) and the opacity of their background, as Settings › Lyrics offers them. */
-val LYRICS_TEXT_SCALE_RANGE = 0.8f..1.5f
+val LYRICS_TEXT_SCALE_RANGE = 0.8f..1.2f
 const val LYRICS_TEXT_SCALE_DEFAULT = 1f
-val LYRICS_OPACITY_RANGE = 0.1f..1f
+val LYRICS_OPACITY_RANGE = 0.5f..1f
 const val LYRICS_OPACITY_DEFAULT = 0.7f
 
 /** How many folders besides the album's own can be searched for .lrc files (prepared, not offered yet). */
@@ -53,6 +53,13 @@ class Preferences(private val context: Context) {
     }
 
     suspend fun setFormatLabelPosition(position: FormatLabelPosition) = context.settings.edit { it[formatLabelPositionKey] = position.name }
+
+    private val lyricsEnabledKey = booleanPreferencesKey("lyrics_enabled")
+
+    /** Settings › Lyrics, the switch at the top: off hides the lyrics in the track's menu and stops the search for files. */
+    val lyricsEnabled: Flow<Boolean> = context.settings.data.map { it[lyricsEnabledKey] ?: false }
+
+    suspend fun setLyricsEnabled(enabled: Boolean) = context.settings.edit { it[lyricsEnabledKey] = enabled }
 
     private val lyricsTextScaleKey = floatPreferencesKey("lyrics_text_scale")
     private val lyricsOpacityKey = floatPreferencesKey("lyrics_opacity")
@@ -198,6 +205,7 @@ class Preferences(private val context: Context) {
                 inMusicColor = prefs[appearanceAccent2Key]?.let(::hexOf),
                 codecLabel = prefs[formatLabelPositionKey],
             ),
+            lyrics = BackupSettings.Lyrics(enabled = prefs[lyricsEnabledKey]),
         )
     }
 
@@ -220,13 +228,14 @@ class Preferences(private val context: Context) {
         val appearanceBefore = if (backup.appearance == null) {
             Triple(prefs[appearanceBaseKey], prefs[appearanceAccent1Key] to prefs[appearanceAccent2Key], prefs[formatLabelPositionKey])
         } else null
-        // A backup doesn't carry the lyrics settings (yet), so it doesn't touch them
-        val lyricsBefore = Triple(prefs[lyricsTextScaleKey], prefs[lyricsOpacityKey], prefs[lyricsFoldersKey])
+        // A backup carries only the lyrics switch (and not before it was added): the rest of the lyrics settings is left as it is
+        val lyricsBefore = listOf(prefs[lyricsTextScaleKey], prefs[lyricsOpacityKey], prefs[lyricsFoldersKey], prefs[lyricsEnabledKey])
         prefs.clear()
         lastView?.let { prefs[lastViewKey] = it }
-        lyricsBefore.first?.let { prefs[lyricsTextScaleKey] = it }
-        lyricsBefore.second?.let { prefs[lyricsOpacityKey] = it }
-        lyricsBefore.third?.let { prefs[lyricsFoldersKey] = it }
+        (lyricsBefore[0] as Float?)?.let { prefs[lyricsTextScaleKey] = it }
+        (lyricsBefore[1] as Float?)?.let { prefs[lyricsOpacityKey] = it }
+        (lyricsBefore[2] as String?)?.let { prefs[lyricsFoldersKey] = it }
+        (backup.lyrics?.enabled ?: lyricsBefore[3] as Boolean?)?.let { prefs[lyricsEnabledKey] = it }
         (backup.albumsAsList ?: albumsAsListBefore)?.let { prefs[albumsAsListKey] = it }
         if (appearanceBefore != null) {
             appearanceBefore.first?.let { prefs[appearanceBaseKey] = it }
