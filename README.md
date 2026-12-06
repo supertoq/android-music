@@ -21,7 +21,7 @@ This repository is a personal fork of HKr's [Music](https://github.com/legal-hkr
 
 Please refer to the original repository for the upstream project, its authors, and applicable license.
 
-**Current version**: v0.3.1 (based on HKr's v0.3.5)
+**Current version**: v0.3.2 (based on HKr's v0.3.5)
 
 ## Overview
 
@@ -114,4 +114,4 @@ This fork retains the GPL-3.0 license. The original authors retain their copyrig
 - Claude by Anthropic – AI assistant that provided valuable support during the development process, helping with code implementation, architecture decisions, and documentation.  
   
   
-_2026-12-05_
+_2026-12-06_
