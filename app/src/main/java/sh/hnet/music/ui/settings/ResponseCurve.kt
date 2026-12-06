@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -65,6 +66,9 @@ fun ResponseCurve(settings: EqSettings, applied: Boolean, edited: EqFilter?, tag
     val zeroColor = MaterialTheme.colorScheme.outline
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val editedColor = MaterialTheme.colorScheme.tertiary
+    // The edited band's own (dashed) response: the neutral grey the "In Music" color was before it had a color of its
+    // own, so it doesn't clash with the accent-colored total curve; the marker keeps the "In Music" color
+    val editedLineColor = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) EDITED_LINE_DARK else EDITED_LINE_LIGHT
     val containerColor = MaterialTheme.colorScheme.surfaceContainer
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val tagStyle = MaterialTheme.typography.labelMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -108,7 +112,7 @@ fun ResponseCurve(settings: EqSettings, applied: Boolean, edited: EqFilter?, tag
             }
 
             clipRect(left = left, top = 0f, right = size.width, bottom = bottom) {
-                own?.let { curve(it, frequencies, ::x, ::y, editedColor, 2.dp.toPx(), dashed = true) }
+                own?.let { curve(it, frequencies, ::x, ::y, editedLineColor, 2.dp.toPx(), dashed = true) }
                 curve(total, frequencies, ::x, ::y, curveColor, 2.5.dp.toPx(), dashed = false)
                 edited?.let { filter ->
                     val center = Offset(x(filter.frequencyHz.toDouble()), y(filter.gainDb))
@@ -119,6 +123,10 @@ fun ResponseCurve(settings: EqSettings, applied: Boolean, edited: EqFilter?, tag
         }
     }
 }
+
+/** The grey of the edited band's dashed line, on a dark and on a light base. */
+private val EDITED_LINE_DARK = Color(0xFFD0D0D0)
+private val EDITED_LINE_LIGHT = Color(0xFF4A4A4A)
 
 private fun DrawScope.curve(
     values: FloatArray,
