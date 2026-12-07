@@ -21,7 +21,7 @@ This repository is a personal fork of HKr's [Music](https://github.com/legal-hkr
 
 Please refer to the original repository for the upstream project, its authors, and applicable license.
 
-**Current version**: v0.3.2 (based on HKr's v0.3.5)
+**Current version**: v0.3.8 (based on HKr's v0.3.5)
 
 ## Overview
 
