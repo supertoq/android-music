@@ -118,7 +118,17 @@ interface TrackDao {
         deletePlayCountsOfFolder(folderUri)
         deleteTracksOfFolder(folderUri)
         deleteSkippedOfFolder(folderUri)
+        deleteArtistImagesOfFolder(folderUri)
     }
+
+    @Query("SELECT * FROM artist_image WHERE id = :id")
+    suspend fun artistImage(id: String): ArtistImage?
+
+    @Upsert
+    suspend fun upsertArtistImage(image: ArtistImage)
+
+    @Query("DELETE FROM artist_image WHERE folderUri = :folderUri")
+    suspend fun deleteArtistImagesOfFolder(folderUri: String)
 
     @Query(
         "SELECT documentUri, folderUri, relativePath, title, artists, album, albumArtists, trackNumber, " +

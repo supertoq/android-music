@@ -312,13 +312,16 @@ private fun ArtistsView(viewModel: BrowseViewModel, state: LazyListState, onOpen
             ) { row ->
                 when (row) {
                     is SectionRow.Header -> SectionHeader(row.label, Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp))
-                    is SectionRow.Item -> ArtistRow(row.item) { onOpenArtist(row.item.name) }
+                    is SectionRow.Item -> ArtistRow(row.item, avatarSize = ARTISTS_AVATAR) { onOpenArtist(row.item.name) }
                 }
             }
         }
         FastScroller(state, scrollerLabels(sorted.rows), firstItem = 1, modifier = Modifier.align(Alignment.TopEnd), snapToSections = true)
     }
 }
+
+/** The circles in the Artists view, a little larger than in search results (48), as the rows have room for them. */
+private const val ARTISTS_AVATAR = 56
 
 fun AlbumSort.label(): Int = when (this) {
     AlbumSort.ALBUM_ARTIST -> R.string.label_sort_album_artist

@@ -2,6 +2,7 @@
 
 package sh.hnet.music.ui.library
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,10 +23,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -34,9 +41,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import sh.hnet.music.MusicApplication
 import sh.hnet.music.R
 import sh.hnet.music.data.LibraryTrack
 import sh.hnet.music.library.Artist
+import sh.hnet.music.library.ArtistImages
 import sh.hnet.music.library.SectionRow
 import sh.hnet.music.library.Sections
 import sh.hnet.music.library.Sorted
@@ -162,10 +171,10 @@ fun TrackList(
 
 /** An artist row (SPEC §6.1): the newest own album's cover in a circle, name, what they have. */
 @Composable
-fun ArtistRow(artist: Artist, onClick: () -> Unit) {
+fun ArtistRow(artist: Artist, avatarSize: Int = 48, onClick: () -> Unit) {
     ListItem(
         onClick = onClick,
-        leadingContent = { ArtistAvatar(artist, 48) },
+        leadingContent = { ArtistAvatar(artist, avatarSize) },
         supportingContent = { Text(artistSummary(artist), maxLines = 1, overflow = TextOverflow.Ellipsis) },
     ) {
         Text(artist.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -174,8 +183,25 @@ fun ArtistRow(artist: Artist, onClick: () -> Unit) {
 
 @Composable
 fun ArtistAvatar(artist: Artist, size: Int) {
+    // The artist's own picture from their folder (ArtistImages), else the newest own album's cover as before
+    val context = LocalContext.current
+    val app = context.applicationContext as MusicApplication
+    val covers = app.covers
+    // A finished scan (Scan now) looks again at once
+    val lastScan by app.scanner.lastScan.collectAsStateWithLifecycle()
+    val thumbnail = covers.sizeFor(with(LocalDensity.current) { size.dp.roundToPx() })
+    val picture by produceState<ImageBitmap?>(
+        initialValue = ArtistImages.known(artist)?.let { covers.cachedImage(it.cover, thumbnail) }?.asImageBitmap(),
+        artist.key, artist.name, thumbnail, lastScan,
+    ) {
+        val found = ArtistImages.find(context, app.database.trackDao(), artist, lastScan)
+        value = found?.let { covers.loadImage(it.cover, it.folderUri, thumbnail) }?.asImageBitmap()
+    }
+    val own = picture
     val avatar = artist.avatar
-    if (avatar != null) {
+    if (own != null) {
+        Image(own, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(size.dp).clip(CircleShape))
+    } else if (avatar != null) {
         Cover(avatar, CircleShape, Modifier.size(size.dp))
     } else {
         Box(

@@ -86,6 +86,14 @@ class CoverCache(context: Context) {
         ownPicture(track, size) ?: track.folderCover?.let { cover -> loadAs(key(cover, size), track.folderUri) { decode(readImage(cover), size) } }
     }
 
+    /** A picture not tied to a track (an artist's, ArtistImages): in memory, or null. */
+    fun cachedImage(cover: FolderCover, size: Int): Bitmap? = memory.get(key(cover, size))
+
+    /** A picture not tied to a track, decoded and kept like a folder cover of [folderUri]. */
+    suspend fun loadImage(cover: FolderCover, folderUri: String, size: Int): Bitmap? = withContext(decoding) {
+        loadAs(key(cover, size), folderUri) { decode(readImage(cover), size) }
+    }
+
     private fun ownPicture(track: LibraryTrack, size: Int): Bitmap? {
         if (!track.hasEmbeddedCover) return null
         val key = key(track, size)
