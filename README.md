@@ -29,7 +29,7 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 
 ## Screenshots
 
-<img src="metadata/en-US/images/Screenshots/preview01.png" width="220"/> <img src="metadata/en-US/images/Screenshots/preview02.png" width="220"/>  
+<img src="metadata/en-US/images/Screenshots/preview01.png" width="220"/> <img src="metadata/en-US/images/Screenshots/preview02.png" width="220"/> <img src="metadata/en-US/images/Screenshots/preview03.png" width="220"/>  
 <img src="metadata/en-US/images/Screenshots/preview03.png" width="220"/> <img src="metadata/en-US/images/Screenshots/preview04.png" width="220"/>
 
 ## Features
@@ -41,8 +41,8 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 - **Search**: Albums, artists, tracks and playlists at once, ignoring diacritics
 - **Scanning**: New and changed files are picked up on every start, or on demand; very short files (sounds, voice notes) can be left out
 - **Covers**: The cover embedded in each file, or else an image named `cover`, `folder`, `front` or `album` (JPEG, PNG or WebP) from the track’s folder, or from the album folder when the discs are in subfolders such as `CD1` or `Disc 2`
-- **Play counts**: Tracks you listen to at least halfway are counted, for a Most played sort and an artist’s most played tracks – a number per track, nothing more. Counting can be switched off and the counts reset
 - **Lyrics**: (Off by default) Shown over the cover from local .lrc files in the album's folder or its LRC subfolder, matched by track number, artist and title, title or file name; synced lyrics follow the playback, plain text scrolls; text size and opacity in Settings 
+- **Play counts**: Tracks you listen to at least halfway are counted, for a Most played sort and an artist’s most played tracks – a number per track, nothing more. Counting can be switched off and the counts reset
 
 ### Playback
 
@@ -53,7 +53,7 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 - **Bit-perfect output**: With a USB DAC, the audio goes out unchanged at each file’s own sample rate, bypassing the system mixer; switched on for each DAC separately, and the Output page shows what the connected device accepts
 - **Sound path**: The output button in the volume bar opens a page that shows the path of the sound: the file, what Music does to it (DSD conversion or DoP, ReplayGain, the equalizer, the volume) and what the device receives, and, when a USB DAC with bit-perfect output on goes through the system mixer, the reason why. The ReplayGain, DSD and equalizer steps open their settings
 - **Queue**: Reorder, remove with Undo, save as a playlist; the queue shows shuffle and repeat as they play and is kept across restarts
-- **Now playing**: Cover, technical details of the file, the ReplayGain applied or bit-perfect output, seek bar, volume with the output in use (which opens the sound path), and the track’s tags
+- **Now playing**: Cover, lyrics, codec display, the ReplayGain applied or bit-perfect output, seek bar, volume with the output in use (which opens the sound path), and the track’s tags
 
 ### Playlists
 
@@ -114,4 +114,6 @@ This fork retains the GPL-3.0 license. The original authors retain their copyrig
 - Claude by Anthropic – AI assistant that provided valuable support during the development process, helping with code implementation, architecture decisions, and documentation.  
   
   
-_2026-12-06_
+##  
+
+_2026-12-07_
