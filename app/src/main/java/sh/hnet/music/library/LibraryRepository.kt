@@ -81,6 +81,12 @@ class LibraryRepository(private val dao: TrackDao, scanner: LibraryScanner, skip
         .flowOn(Dispatchers.Default)
         .stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
+    /** When each track was last listened to, by document URI (only listens counted since this was kept). */
+    val lastPlayed: StateFlow<Map<String, Long>> = dao.observePlayCounts()
+        .map { counts -> counts.filter { it.lastPlayedAt > 0 }.associate { it.documentUri to it.lastPlayedAt } }
+        .flowOn(Dispatchers.Default)
+        .stateIn(scope, SharingStarted.Eagerly, emptyMap())
+
     /** Every play count back to zero (Settings › Reset); returns what they were, for [restorePlayCounts]. */
     suspend fun resetPlayCounts(): List<PlayCount> = dao.resetPlayCounts()
 

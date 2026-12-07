@@ -2,16 +2,15 @@
 
 package sh.hnet.music.ui.library
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -35,12 +33,12 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
@@ -51,12 +49,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.util.Locale
 import sh.hnet.music.R
+import sh.hnet.music.data.LibraryTrack
 import sh.hnet.music.library.Album
 import sh.hnet.music.library.Artist
-import sh.hnet.music.library.TrackSort
-import sh.hnet.music.library.Tracks
 import sh.hnet.music.ui.components.Cover
 import sh.hnet.music.ui.components.LocalBottomOverlay
 import sh.hnet.music.ui.components.TooltipIconButton
@@ -64,9 +60,11 @@ import sh.hnet.music.ui.components.TrackNavigation
 import sh.hnet.music.ui.components.TrackRow
 import sh.hnet.music.ui.components.formatCount
 
-private const val TRACKS_SHOWN = 5
 
-/** An artist (SPEC §6.2): own albums, Appears on with their tracks, then their tracks. */
+/**
+ * An artist (SPEC §6.2, rearranged by the owner): name and picture, Play / Shuffle, buttons to their Most played,
+ * Recently played and Appears on (greyed out without any), then their own albums as a list.
+ */
 @Composable
 fun ArtistScreen(
     viewModel: BrowseViewModel,
@@ -74,10 +72,9 @@ fun ArtistScreen(
     navigation: TrackNavigation,
     onBack: () -> Unit,
     onOpenAlbum: (String) -> Unit,
-    onShowAllTracks: () -> Unit,
+    onOpenList: (ArtistList) -> Unit,
 ) {
     val artist by remember(name) { viewModel.artist(name) }.collectAsStateWithLifecycle(null)
-    val current by viewModel.playState.collectAsStateWithLifecycle(null to false)
     val list = rememberLazyListState()
     val titleShown by remember { derivedStateOf { list.firstVisibleItemIndex > 0 } }
     val shown = artist
@@ -92,9 +89,6 @@ fun ArtistScreen(
             navigationIcon = { TooltipIconButton(R.drawable.ic_arrow_back, stringResource(R.string.content_description_back), onBack) },
         )
         if (shown == null) return@Column
-        // Most played first, then by title (owner's decision); unplayed artists read as before
-        val counts by viewModel.playCounts.collectAsStateWithLifecycle()
-        val byPlays = remember(shown, counts) { Tracks.sort(shown.tracks, TrackSort.MOST_PLAYED, Locale.getDefault(), counts).items }
         LazyColumn(state = list, contentPadding = PaddingValues(bottom = 24.dp + LocalBottomOverlay.current), modifier = Modifier.fillMaxSize()) {
             item(key = "header") { Header(shown) }
             item(key = "actions") {
@@ -107,51 +101,21 @@ fun ArtistScreen(
                     onAddToPlaylist = { addToPlaylist(AddRequest.Group(shown.name, order)) },
                 )
             }
+            item(key = "lists") {
+                Column(Modifier.padding(top = 8.dp)) {
+                    ListButton(R.drawable.ic_trending_up, stringResource(R.string.title_artist_most_played)) { onOpenList(ArtistList.MOST_PLAYED) }
+                    ListButton(R.drawable.ic_history, stringResource(R.string.title_artist_recently_played)) { onOpenList(ArtistList.RECENTLY_PLAYED) }
+                    ListButton(R.drawable.ic_album, stringResource(R.string.title_artist_appears_on), enabled = shown.appearsOn.isNotEmpty()) {
+                        onOpenList(ArtistList.APPEARS_ON)
+                    }
+                }
+            }
             if (shown.ownAlbums.isNotEmpty()) {
                 item(key = "albumsTitle") { SectionTitle(stringResource(R.string.title_artist_albums)) }
-                item(key = "albums") {
-                    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(shown.ownAlbums, key = { it.key }) { album -> SmallAlbumTile(album) { onOpenAlbum(album.key) } }
-                    }
-                }
-            }
-            if (shown.appearsOn.isNotEmpty()) {
-                item(key = "appearsTitle") { SectionTitle(stringResource(R.string.title_artist_appears_on)) }
-                shown.appearsOn.forEach { album ->
-                    item(key = "appears:${album.key}") { AlbumRow(album) { onOpenAlbum(album.key) } }
-                    val onAlbum = shown.tracksOn(album)
-                    onAlbum.forEachIndexed { index, track ->
-                        item(key = "appears:${album.key}:${track.documentUri}") {
-                            TrackRow(
-                                track = track,
-                                supporting = track.artists.joinToString(", "),
-                                state = BrowseViewModel.stateOf(track, current),
-                                navigation = navigation,
-                                onClick = { viewModel.playFrom(onAlbum, index) },
-                                startPadding = 80,
-                            )
-                        }
-                    }
-                }
-            }
-            if (shown.tracks.isNotEmpty()) {
-                item(key = "tracksTitle") { SectionTitle(stringResource(R.string.title_artist_tracks)) }
-                byPlays.take(TRACKS_SHOWN).forEachIndexed { index, track ->
-                    item(key = "tracks:${track.documentUri}") {
-                        TrackRow(
-                            track = track,
-                            supporting = trackLine(track),
-                            state = BrowseViewModel.stateOf(track, current),
-                            navigation = navigation,
-                            onClick = { viewModel.playFrom(byPlays, index) },
-                        )
-                    }
-                }
-                if (byPlays.size > TRACKS_SHOWN) {
-                    item(key = "showAll") {
-                        TextButton(onClick = onShowAllTracks, modifier = Modifier.padding(horizontal = 4.dp)) {
-                            Text(pluralStringResource(R.plurals.button_show_all_tracks, byPlays.size, formatCount(byPlays.size)))
-                        }
+                items(shown.ownAlbums, key = { "album:${it.key}" }) { album ->
+                    // As the Albums view's list; the year in the second line, the artist being this page's
+                    AlbumListRow(album, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp), subtitle = album.year?.toString().orEmpty()) {
+                        onOpenAlbum(album.key)
                     }
                 }
             }
@@ -159,9 +123,35 @@ fun ArtistScreen(
     }
 }
 
+/** A full-width row leading to one of an artist's lists; greyed out when [enabled] is false (nothing to show). */
+@Composable
+private fun ListButton(@DrawableRes icon: Int, text: String, enabled: Boolean = true, onClick: () -> Unit) {
+    ListItem(
+        onClick = onClick,
+        enabled = enabled,
+        leadingContent = { Icon(painterResource(icon), contentDescription = null) },
+        trailingContent = { Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) },
+    ) {
+        Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
 @Composable
 private fun Header(artist: Artist) {
-    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    // The artist's picture (or the newest own album's cover) on the right of the name, larger than in the Artists list
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        HeaderText(artist, Modifier.weight(1f))
+        Spacer(Modifier.width(16.dp))
+        ArtistAvatar(artist, HEADER_AVATAR)
+    }
+}
+
+/** On the artist's page: larger than the Artists list's circles (56). */
+private const val HEADER_AVATAR = 80
+
+@Composable
+private fun HeaderText(artist: Artist, modifier: Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             artist.name,
             style = MaterialTheme.typography.headlineMedium,
@@ -184,18 +174,6 @@ private fun SectionTitle(text: String) {
         style = MaterialTheme.typography.titleMedium,
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp).semantics { heading() },
     )
-}
-
-@Composable
-private fun SmallAlbumTile(album: Album, onClick: () -> Unit) {
-    Column(Modifier.width(136.dp).clickable(onClick = onClick)) {
-        Cover(album.coverTrack, RectangleShape, Modifier.fillMaxWidth().aspectRatio(1f))
-        Spacer(Modifier.height(8.dp))
-        Text(album.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        album.year?.let {
-            Text(it.toString(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
 }
 
 /** An album as a row: cover, title, "album artist (year)" (Appears on, search results). */
@@ -261,5 +239,103 @@ fun ArtistTracksScreen(viewModel: BrowseViewModel, name: String, navigation: Tra
             navigationIcon = { TooltipIconButton(R.drawable.ic_arrow_back, stringResource(R.string.content_description_back), onBack) },
         )
         tracks?.let { TrackList(viewModel, it, state, navigation) }
+    }
+}
+
+/** The lists an artist's page leads to. */
+enum class ArtistList { MOST_PLAYED, RECENTLY_PLAYED, APPEARS_ON }
+
+/**
+ * One of an artist's lists: their tracks by how often they were listened to, or by when last (only tracks listened to,
+ * as play counting records them), or the albums of others they appear on, each with their tracks there.
+ */
+@Composable
+fun ArtistListScreen(
+    viewModel: BrowseViewModel,
+    name: String,
+    kind: ArtistList,
+    navigation: TrackNavigation,
+    onBack: () -> Unit,
+    onOpenAlbum: (String) -> Unit,
+) {
+    val artist by remember(name) { viewModel.artist(name) }.collectAsStateWithLifecycle(null)
+    val current by viewModel.playState.collectAsStateWithLifecycle(null to false)
+    val counts by viewModel.playCounts.collectAsStateWithLifecycle()
+    val lastPlayed by viewModel.lastPlayed.collectAsStateWithLifecycle()
+    val title = stringResource(
+        when (kind) {
+            ArtistList.MOST_PLAYED -> R.string.title_artist_most_played
+            ArtistList.RECENTLY_PLAYED -> R.string.title_artist_recently_played
+            ArtistList.APPEARS_ON -> R.string.title_artist_appears_on
+        },
+    )
+    Column(Modifier.fillMaxSize()) {
+        TopAppBar(
+            title = {
+                Column {
+                    Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        artist?.name ?: name,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            },
+            navigationIcon = { TooltipIconButton(R.drawable.ic_arrow_back, stringResource(R.string.content_description_back), onBack) },
+        )
+        val shown = artist ?: return@Column
+        val tracks = remember(shown, kind, counts, lastPlayed) {
+            when (kind) {
+                ArtistList.MOST_PLAYED -> shown.tracks.filter { (counts[it.documentUri] ?: 0) > 0 }
+                    .sortedWith(compareByDescending<LibraryTrack> { counts[it.documentUri] ?: 0 }.thenByDescending { lastPlayed[it.documentUri] ?: 0L })
+                ArtistList.RECENTLY_PLAYED -> shown.tracks.filter { (lastPlayed[it.documentUri] ?: 0L) > 0L }
+                    .sortedByDescending { lastPlayed[it.documentUri] ?: 0L }
+                ArtistList.APPEARS_ON -> emptyList()
+            }
+        }
+        val empty = if (kind == ArtistList.APPEARS_ON) shown.appearsOn.isEmpty() else tracks.isEmpty()
+        if (empty) {
+            Text(
+                stringResource(if (kind == ArtistList.APPEARS_ON) R.string.msg_artist_appears_on_none else R.string.msg_artist_not_played),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+            )
+            return@Column
+        }
+        LazyColumn(contentPadding = PaddingValues(bottom = 24.dp + LocalBottomOverlay.current), modifier = Modifier.fillMaxSize()) {
+            if (kind == ArtistList.APPEARS_ON) {
+                shown.appearsOn.forEach { album ->
+                    item(key = "appears:${album.key}") { AlbumRow(album) { onOpenAlbum(album.key) } }
+                    val onAlbum = shown.tracksOn(album)
+                    onAlbum.forEachIndexed { index, track ->
+                        item(key = "appears:${album.key}:${track.documentUri}") {
+                            TrackRow(
+                                track = track,
+                                supporting = track.artists.joinToString(", "),
+                                state = BrowseViewModel.stateOf(track, current),
+                                navigation = navigation,
+                                onClick = { viewModel.playFrom(onAlbum, index) },
+                                startPadding = 80,
+                            )
+                        }
+                    }
+                }
+            } else {
+                tracks.forEachIndexed { index, track ->
+                    item(key = "track:${track.documentUri}") {
+                        TrackRow(
+                            track = track,
+                            supporting = trackLine(track),
+                            state = BrowseViewModel.stateOf(track, current),
+                            navigation = navigation,
+                            onClick = { viewModel.playFrom(tracks, index) },
+                        )
+                    }
+                }
+            }
+        }
     }
 }

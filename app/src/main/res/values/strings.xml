@@ -115,6 +115,10 @@
         <item quantity="other">Appears on %s albums</item>
     </plurals>
     <string name="title_artist_albums">Albums</string>
+    <string name="title_artist_most_played">Most played</string>
+    <string name="title_artist_recently_played">Recently played</string>
+    <string name="msg_artist_not_played">Nothing of this artist has been listened to yet. Listens are counted when “Count plays” is on (Settings › Playback).</string>
+    <string name="msg_artist_appears_on_none">This artist appears on no other artist\'s album.</string>
     <string name="title_artist_appears_on">Appears on</string>
     <string name="title_artist_tracks">Tracks</string>
     <plurals name="button_show_all_tracks">

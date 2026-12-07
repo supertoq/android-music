@@ -131,6 +131,10 @@
         <item quantity="other">Występuje na %s albumu</item>
     </plurals>
     <string name="title_artist_albums">Albumy</string>
+    <string name="title_artist_most_played">Najczęściej słuchane</string>
+    <string name="title_artist_recently_played">Ostatnio słuchane</string>
+    <string name="msg_artist_not_played">Żaden utwór tego wykonawcy nie był jeszcze słuchany. Odsłuchania są liczone, gdy włączone jest „Zliczanie odtworzeń” (Ustawienia › Odtwarzanie).</string>
+    <string name="msg_artist_appears_on_none">Ten wykonawca nie występuje na albumach innych wykonawców.</string>
     <string name="title_artist_appears_on">Na innych albumach</string>
     <string name="title_artist_tracks">Utwory</string>
     <plurals name="button_show_all_tracks">

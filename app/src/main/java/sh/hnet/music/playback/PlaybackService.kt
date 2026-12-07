@@ -222,7 +222,7 @@ class PlaybackService : MediaSessionService() {
         // Play counts: a listen of at least half a track (checked every second while playing), unless
         // counting is switched off at the moment it would count
         val trackDao = (application as MusicApplication).database.trackDao()
-        val counter = PlayCounter(player) { uri -> if (countPlays) scope.launch(Dispatchers.IO) { trackDao.countPlay(uri) } }
+        val counter = PlayCounter(player) { uri -> if (countPlays) scope.launch(Dispatchers.IO) { trackDao.countPlay(uri, System.currentTimeMillis()) } }
         player.addListener(counter)
         scope.launch { restore(player) }
         // Whatever started the service, placed Now playing widgets show the player from here on

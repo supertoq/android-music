@@ -120,6 +120,7 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
 
     /** Play counts by document URI, for an artist's Tracks section. */
     val playCounts: StateFlow<Map<String, Int>> get() = repository.playCounts
+    val lastPlayed: StateFlow<Map<String, Long>> get() = repository.lastPlayed
 
     val trackSort: StateFlow<TrackSort> = app.preferences.trackSort
         .stateIn(viewModelScope, SharingStarted.Eagerly, TrackSort.TITLE)

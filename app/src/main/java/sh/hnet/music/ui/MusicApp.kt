@@ -116,6 +116,8 @@ import sh.hnet.music.ui.components.formatCount
 import sh.hnet.music.ui.library.AddRequest
 import sh.hnet.music.ui.library.AlbumScreen
 import sh.hnet.music.ui.library.ArtistScreen
+import sh.hnet.music.ui.library.ArtistList
+import sh.hnet.music.ui.library.ArtistListScreen
 import sh.hnet.music.ui.library.ArtistTracksScreen
 import sh.hnet.music.ui.library.BrowseViewModel
 import sh.hnet.music.ui.library.LibraryScreen
@@ -554,11 +556,21 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                             navigation = trackNavigation,
                             onBack = back,
                             onOpenAlbum = { currentStack.add(Screen.Album(it)) },
-                            onShowAllTracks = { currentStack.add(Screen.ArtistTracks(key.name)) },
+                            onOpenList = { kind -> currentStack.add(Screen.ArtistList(key.name, kind.name)) },
                         )
                     }
                     entry<Screen.Playlist> { key ->
                         PlaylistScreen(browse, key.id, trackNavigation, snackbars, scope, onBack = back)
+                    }
+                    entry<Screen.ArtistList> { key ->
+                        ArtistListScreen(
+                            browse,
+                            key.name,
+                            ArtistList.entries.firstOrNull { it.name == key.kind } ?: ArtistList.MOST_PLAYED,
+                            trackNavigation,
+                            onBack = back,
+                            onOpenAlbum = { currentStack.add(Screen.Album(it)) },
+                        )
                     }
                     entry<Screen.ArtistTracks> { key ->
                         ArtistTracksScreen(browse, key.name, trackNavigation, onBack = back)

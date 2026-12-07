@@ -78,9 +78,12 @@ interface TrackDao {
     @Query("DELETE FROM play_count WHERE documentUri IN (SELECT documentUri FROM track WHERE folderUri = :folderUri)")
     suspend fun deletePlayCountsOfFolder(folderUri: String)
 
-    /** One more listen of [documentUri] (at least half of it in one play). */
-    @Query("INSERT INTO play_count (documentUri, count) VALUES (:documentUri, 1) ON CONFLICT (documentUri) DO UPDATE SET count = count + 1")
-    suspend fun countPlay(documentUri: String)
+    /** One more listen of [documentUri] (at least half of it in one play), [at] this time. */
+    @Query(
+        "INSERT INTO play_count (documentUri, count, lastPlayedAt) VALUES (:documentUri, 1, :at) " +
+            "ON CONFLICT (documentUri) DO UPDATE SET count = count + 1, lastPlayedAt = :at",
+    )
+    suspend fun countPlay(documentUri: String, at: Long)
 
     @Query("SELECT * FROM play_count")
     fun observePlayCounts(): Flow<List<PlayCount>>

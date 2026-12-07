@@ -353,8 +353,10 @@ private fun AlbumTile(album: Album, modifier: Modifier, onClick: () -> Unit) {
  * and the artist starting in the second line, so the first stays free for a third line above them.
  */
 @Composable
-private fun AlbumListRow(album: Album, modifier: Modifier, onClick: () -> Unit) {
+internal fun AlbumListRow(album: Album, modifier: Modifier, subtitle: String? = null, onClick: () -> Unit) {
     val artist = albumArtistText(album)
+    // The second line: the album artist, or what the caller shows instead (the year, on an artist's page)
+    val second = subtitle ?: artist
     val description = stringResource(R.string.content_description_album, album.title, artist)
     val typography = MaterialTheme.typography
     // The lines' heights follow the font size, so the cover does too
@@ -370,8 +372,8 @@ private fun AlbumListRow(album: Album, modifier: Modifier, onClick: () -> Unit) 
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f).padding(top = small)) {
             Text(album.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (artist.isNotEmpty()) {
-                Text(artist, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (second.isNotEmpty()) {
+                Text(second, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
