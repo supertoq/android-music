@@ -152,7 +152,15 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    val tracks: StateFlow<Sorted<LibraryTrack>?> = combine(repository.tracks, trackSort, repository.playCounts, listLocale, today) { tracks, sort, counts, locale, _ ->
+    /**
+     * The play counts as a sort needs them: only Most played reads them, so a counted listen doesn't sort a list ordered
+     * by title (or an artist's) again.
+     */
+    private val countsForSort: Flow<Map<String, Int>> = combine(trackSort, repository.playCounts) { sort, counts ->
+        if (sort == TrackSort.MOST_PLAYED) counts else emptyMap()
+    }.distinctUntilChanged()
+
+    val tracks: StateFlow<Sorted<LibraryTrack>?> = combine(repository.tracks, trackSort, countsForSort, listLocale, today) { tracks, sort, counts, locale, _ ->
         tracks?.let { Tracks.sort(it, sort, locale, counts) }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
@@ -165,7 +173,7 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
     fun artist(name: String): Flow<Artist?> = repository.artistsByKey.map { it[Artists.key(name)] }
 
     /** An artist's tracks in the Tracks view's order (the "Show all" page). */
-    fun artistTracks(name: String): Flow<Sorted<LibraryTrack>?> = combine(artist(name), trackSort, repository.playCounts, listLocale) { artist, sort, counts, locale ->
+    fun artistTracks(name: String): Flow<Sorted<LibraryTrack>?> = combine(artist(name), trackSort, countsForSort, listLocale) { artist, sort, counts, locale ->
         artist?.let { Tracks.sort(it.tracks, sort, locale, counts) }
     }.flowOn(Dispatchers.Default)
 

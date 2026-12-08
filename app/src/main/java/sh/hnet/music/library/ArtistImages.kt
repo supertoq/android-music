@@ -23,8 +23,8 @@ import sh.hnet.music.data.TrackDao
  *
  * Looked for only for artists that are shown, one listing of their folder each. What was found (or that there is
  * nothing) is kept in the library's database (artist_image), so a restart shows it at once; an entry is looked at again
- * after each library scan (Scan now, or the scan at start) and at least once a day, when the artist is shown, so a
- * picture added or replaced later comes up.
+ * after Settings › Music folders › Scan now and at least once a day, when the artist is shown, so a picture added or
+ * replaced later comes up.
  */
 object ArtistImages {
     private val EXTENSIONS = listOf("png", "jpg", "jpeg", "webp")

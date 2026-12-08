@@ -435,10 +435,10 @@
     <string name="desc_lyrics_page">Teksty są czytane z plików .lrc przechowywanych razem z muzyką. Nic nie jest pobierane z internetu.</string>
     <string name="title_lyrics_locations">Miejsca wyszukiwania</string>
     <string name="label_lyrics_album_folder">Folder albumu i jego folder LRC</string>
-    <string name="desc_lyrics_album_folder">Zawsze przeszukiwane</string>
+    <string name="desc_lyrics_album_folder">Przeszukiwane podczas odtwarzania utworu</string>
     <string name="label_lyrics_add_folder">Dodaj folder</string>
     <string name="desc_lyrics_add_folder">Jeszcze niedostępne</string>
-    <string name="desc_lyrics_files">Umieść plik .lrc w folderze albumu lub w folderze o nazwie LRC wewnątrz niego. Nazwij go „Wykonawca - Tytuł.lrc”. W folderze LRC działa też numer utworu: 01.lrc, albo 02-03.lrc dla płyty 2, utworu 3.</string>
+    <string name="desc_lyrics_files">Umieść plik .lrc w folderze albumu lub w folderze o nazwie LRC wewnątrz niego.\nNazwij plik „Wykonawca-Tytuł.lrc”. W folderze LRC działa też numer utworu: 01.lrc, albo 02-03.lrc dla płyty 2, utworu 3.</string>
     <string name="label_lyrics_enabled">Pokaż teksty piosenek</string>
     <string name="title_lyrics_display">Wyświetlanie</string>
     <string name="label_lyrics_text_size">Rozmiar tekstu</string>
@@ -451,12 +451,12 @@
     <string name="title_format_label">Etykieta kodeka</string>
     <string name="label_format_on_cover">Na okładce</string>
     <string name="label_format_above_title">Między okładką a tytułem</string>
-    <string name="desc_appearance_icon">Ikona aplikacji zmienia się wraz z motywem.\n(Okno aplikacji zostanie przy tym zamknięte.)</string>
+    <string name="desc_appearance_icon">Ikona aplikacji zmienia się wraz z motywem.\n(Ekran aplikacji zostanie przy tym zamknięty.)</string>
     <string name="title_color_customization">Dostosowanie kolorów</string>
     <string name="title_accent_1">Kolor akcentu</string>
     <string name="desc_accent_1">Etykieta kodeka, krzywa korektora i paski postępu</string>
     <string name="title_accent_2">Kolor w aplikacji</string>
-    <string name="desc_accent_2">Wyróżnia aktywowane etapy w „Wyjście”.</string>
+    <string name="desc_accent_2">Wyróżnia aktywowane etapy w „Wyjście”</string>
     <string name="label_accent_hex">Kolor szesnastkowy</string>
     <string name="button_reset_colors">Przywróć kolory</string>
     <string name="label_preview_format">FLAC 24 bit / 96 kHz</string>
@@ -469,7 +469,7 @@
     <string name="desc_settings_reset">Wszystkie ustawienia wrócą do domyślnych, a język będzie zgodny z systemem. Foldery, biblioteka, playlisty i presety korektora pozostaną bez zmian.</string>
     <string name="button_restore_defaults">Przywróć ustawienia domyślne</string>
     <string name="title_confirm_restore_defaults">Przywrócić ustawienia domyślne?</string>
-    <string name="msg_confirm_restore_defaults">Sortowanie, karty biblioteki, ustawienia odtwarzania, korektor (wyłączony, preset Płaski na każdym urządzeniu), wyjście bit-perfect (wyłączone na każdym urządzeniu), format eksportu i pomijanie krótkich plików wrócą do domyślnych, a język będzie zgodny z systemem. Foldery, biblioteka, playlisty i presety korektora pozostaną bez zmian.</string>
+    <string name="msg_confirm_restore_defaults">Sortowanie, karty biblioteki, ustawienia odtwarzania, Wygląd, Teksty piosenek, korektor (wyłączony, preset Płaski na każdym urządzeniu), wyjście bit-perfect (wyłączone na każdym urządzeniu), format eksportu i pomijanie krótkich plików wrócą do domyślnych, a język będzie zgodny z systemem. Foldery, biblioteka, playlisty i presety korektora pozostaną bez zmian.</string>
     <string name="button_restore">Przywróć</string>
     <string name="msg_defaults_restored">Przywrócono ustawienia domyślne</string>
     <string name="title_about_license">Licencja</string>
@@ -540,7 +540,7 @@
     <string name="button_next">Dalej</string>
     <string name="label_backup_brings_back">Wybierz plik kopii zapasowej utworzonej w Muzyce. Przywrócone zostaną:</string>
     <string name="label_backup_item_settings">Ustawienia</string>
-    <string name="desc_backup_item_settings">Sortowanie, karty biblioteki, odtwarzanie, wygląd</string>
+    <string name="desc_backup_item_settings">Sortowanie, karty biblioteki, odtwarzanie, wygląd, teksty piosenek</string>
     <string name="label_backup_item_playlists">Playlisty</string>
     <string name="desc_backup_item_playlists">Także Ulubione</string>
     <string name="label_backup_no_folders_title">Kopia nie przenosi dostępu do folderów.</string>
@@ -746,8 +746,8 @@
     <string name="label_volume_system">Głośność systemowa</string>
     <string name="label_volume_device">Regulowana na urządzeniu</string>
     <string name="label_kind_wired">Przewodowo</string>
-    <string name="desc_path_mixer">%1$s, mikser systemowy: 32 bit float, %2$s kHz</string>
-    <string name="desc_path_mixer_plain">Mikser systemowy: 32 bit float, %1$s kHz</string>
+    <string name="desc_path_mixer">%1$s, Android: 32 bit float, %2$s kHz</string>
+    <string name="desc_path_mixer_plain">Android: 32 bit float, %1$s kHz</string>
     <string name="desc_path_dop">USB, DoP: %1$s w %2$s kHz, %3$s</string>
     <string name="msg_why_not_bit_perfect">To urządzenie nie obsługuje formatu %1$s, %2$s kHz w trybie bit-perfect, więc plik jest odtwarzany przez mikser systemowy.</string>
     <string name="msg_why_not_dop">DoP wymaga częstotliwości %1$s kHz w trybie bit-perfect, której to urządzenie nie obsługuje, więc DSD jest konwertowane na PCM.</string>
@@ -762,6 +762,10 @@
     <string name="desc_dsd_boost">Wzmocnienie o 6 dB przy konwersji DSD na PCM</string>
     <string name="msg_dsd_native">Przy aktywnym wyjściu bit-perfect dźwięk DSD trafia do przetwornika bez konwersji (DoP), jeśli urządzenie obsługuje wymaganą częstotliwość próbkowania. Te ustawienia są wtedy pomijane.</string>
     <string name="title_play_counts">Licznik odtworzeń</string>
+    <string name="title_pause_play">Pauza i odtwarzanie</string>
+    <string name="label_soft_pause">Łagodna pauza i odtwarzanie</string>
+    <string name="desc_soft_pause">Odtwarzanie narasta przez 100 ms, pauza wycisza przez 150 ms</string>
+    <string name="msg_soft_pause">Przy aktywnym wyjściu bit-perfect odtwarzanie i pauza działają bez narastania i wyciszania, aby sygnał trafiał do przetwornika bez zmian.</string>
     <string name="label_count_plays">Zliczanie odtworzeń</string>
     <string name="desc_count_plays">Odtworzenie jest zaliczane po odsłuchaniu co najmniej połowy utworu</string>
     <string name="msg_play_counts">Z licznika korzystają sortowanie „Najczęściej odtwarzane” i lista najczęściej odtwarzanych utworów wykonawcy. Po wyłączeniu zliczania dotychczasowe wartości pozostają bez zmian; można je wyzerować w sekcji Ustawienia › Resetowanie.</string>
@@ -801,4 +805,20 @@
     <string name="error_play_output"><![CDATA[Nie udało się odtworzyć utworu <b>%1$s</b>: wyjście dźwięku nie odpowiada.]]></string>
     <string name="error_play_failed"><![CDATA[Nie udało się odtworzyć utworu <b>%1$s</b>.]]></string>
     <string name="error_play_nothing">Nie udało się odtworzyć żadnego utworu z kolejki.</string>
+    <string name="title_play_counts_transfer">Liczniki odtworzeń</string>
+    <string name="label_save_play_counts">Zapisz liczniki odtworzeń</string>
+    <string name="desc_save_play_counts">Liczba odtworzeń i czas ostatniego odtworzenia każdego utworu, w osobnym pliku</string>
+    <string name="label_take_over_play_counts">Importuj liczniki odtworzeń</string>
+    <string name="desc_take_over_play_counts">Zachowuje wyższy licznik i późniejszy czas każdego utworu; nic nie jest sumowane</string>
+    <string name="msg_play_counts_note">Utwory są dopasowywane po położeniu w folderze muzyki, a jeśli zostały przeniesione – po tagach.</string>
+    <plurals name="msg_play_counts_saved">
+        <item quantity="one">Liczniki odtworzeń %1$d utworu zapisano w „%2$s“</item>
+        <item quantity="few">Liczniki odtworzeń %1$d utworów zapisano w „%2$s“</item>
+        <item quantity="many">Liczniki odtworzeń %1$d utworów zapisano w „%2$s“</item>
+        <item quantity="other">Liczniki odtworzeń %1$d utworów zapisano w „%2$s“</item>
+    </plurals>
+    <string name="msg_play_counts_taken_over">Zaimportowano liczniki odtworzeń: znaleziono %1$d z %2$d utworów</string>
+    <string name="error_play_counts_file">Nie udało się odczytać pliku „%1$s“</string>
+    <string name="error_play_counts_not_ours">„%1$s“ nie jest plikiem liczników odtworzeń aplikacji Music</string>
+    <string name="error_play_counts_newer">„%1$s“ zapisano w nowszej wersji aplikacji Music</string>
 </resources>

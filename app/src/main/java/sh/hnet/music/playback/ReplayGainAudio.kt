@@ -132,6 +132,9 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
     private var exact = false
     private var sampleRate = 0
 
+    /** The buffer last measured for the level meter (only while the Output page is on screen). */
+    private var tappedTimeUs = C.TIME_UNSET
+
     /**
      * Which track each stream is, by its offset: noted by a renderer as its decoder starts reading the stream, taken
      * when the stream's first sample reaches the output (the decoder reads ahead, so the two moments differ by
@@ -201,20 +204,33 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
         // copy. A buffer the real sink has begun stays its own until it has taken all of it: the sink
         // refuses another buffer in its place, so the equalizer switched on meanwhile starts with the next
         if (passing || (encoding == C.ENCODING_PCM_FLOAT && applied == 1f && (exact || eq.idle) && source == null)) {
+            // Measured once, as it comes (a buffer the sink hasn't finished comes back from where it stopped)
+            if (LevelMeter.enabled && !passing && presentationTimeUs != tappedTimeUs) {
+                tappedTimeUs = presentationTimeUs
+                if (BitPerfect.isDopFloat(buffer, channels)) LevelMeter.clear() else LevelMeter.add(buffer, presentationTimeUs, channels, sampleRate)
+            }
             val done = super.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
             passing = !done
+            meter()
             return done
         }
         val inBytes = bytesPerSample(encoding)
         // The same buffer comes back until it's consumed; a new one (or the same object reused by
         // the codec for the next output) is converted once
         if (buffer !== source || presentationTimeUs != sourceTimeUs || !converted.hasRemaining()) {
+            // DoP carries DSD, not levels: the meter stays empty (checked before converting, on the input)
+            val dop = LevelMeter.enabled && encoding == C.ENCODING_PCM_24BIT && sampleRate >= DOP_MIN_RATE && channels > 0 &&
+                BitPerfect.isDop24(buffer, channels)
             convert(buffer, inBytes, applied)
             source = buffer
             sourceTimeUs = presentationTimeUs
             sourceStart = buffer.position()
+            if (LevelMeter.enabled) {
+                if (dop) LevelMeter.clear() else LevelMeter.add(converted, presentationTimeUs, channels, sampleRate)
+            }
         }
         val done = super.handleBuffer(converted, presentationTimeUs, encodedAccessUnitCount)
+        meter()
         // Mirror what the real sink took, in the input's sample size
         buffer.position(sourceStart + converted.position() / 4 * inBytes)
         if (done) clearPending()
@@ -253,6 +269,24 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
         }
     }
 
+    /** Where playing has got to, for the meter's clock (it works out the moment heard at each frame from it). */
+    private fun meter() {
+        if (!LevelMeter.enabled) return
+        val position = super.getCurrentPositionUs(false)
+        if (position != AudioSink.CURRENT_POSITION_NOT_SET) LevelMeter.clock(position)
+    }
+
+    override fun play() {
+        super.play()
+        // The clock from before the pause would run ahead: it waits for the sink's position
+        LevelMeter.stopClock()
+    }
+
+    override fun pause() {
+        super.pause()
+        LevelMeter.stopClock()
+    }
+
     private fun clearPending() {
         passing = false
         source = null
@@ -262,12 +296,16 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
 
     override fun flush() {
         clearPending()
+        LevelMeter.clear()
+        tappedTimeUs = C.TIME_UNSET
         eq.reset()
         super.flush()
     }
 
     override fun reset() {
         clearPending()
+        LevelMeter.clear()
+        tappedTimeUs = C.TIME_UNSET
         super.reset()
     }
 

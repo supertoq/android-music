@@ -59,9 +59,12 @@ data class BackupSettings(
     /** Settings › Lyrics; absent in backups from before it: a restore then leaves the lyrics settings as they are. */
     val lyrics: Lyrics? = null,
 ) {
-    /** [enabled] the switch at the top of Settings › Lyrics. */
+    /**
+     * [enabled] the switch at the top of Settings › Lyrics, [textScale] the text size (a factor), [opacity] the
+     * background's opacity; each absent in backups from before it, and then left as it is.
+     */
     @Serializable
-    data class Lyrics(val enabled: Boolean? = null)
+    data class Lyrics(val enabled: Boolean? = null, val textScale: Float? = null, val opacity: Float? = null)
 
     /**
      * [theme] "DARK" or "LIGHT"; the colors "#RRGGBB"; [inMusicColor] absent while it is automatic (yellow on dark, pink on
@@ -95,6 +98,8 @@ data class BackupSettings(
         val dsdBoost: Boolean? = null,
         /** Whether listens are counted; absent in backups from before the switch. */
         val countPlays: Boolean? = null,
+        /** Whether Pause and Play fade softly; absent in backups from before the switch. */
+        val softPause: Boolean? = null,
     )
 }
 

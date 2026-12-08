@@ -28,6 +28,13 @@ internal object FolderWalker {
         "wav", "aif", "aiff", "aifc", "wv", "ape", "dsf", "dff", "mka", "mp2", "mpc", "tta",
     )
 
+    /**
+     * Playlists, which providers report as audio (audio/x-mpegurl, audio/x-scpls …) but which hold no sound: not taken
+     * as tracks, so they don't show up as "Not supported" files (the app's own exported .m3u8 among them).
+     */
+    private val PLAYLIST_EXTENSIONS = setOf("m3u", "m3u8", "pls", "xspf", "wpl", "asx", "wax")
+    private val PLAYLIST_MIME_PARTS = listOf("mpegurl", "scpls", "x-ms-wpl", "xspf", "x-ms-asx", "x-ms-wax")
+
     /** A directory the provider wouldn't list; the folder's result is incomplete. */
     class IncompleteListing : Exception()
 
@@ -82,7 +89,10 @@ internal object FolderWalker {
         return Listing(files, images)
     }
 
-    private fun isAudio(name: String, mime: String): Boolean =
-        mime.startsWith("audio/") || name.substringAfterLast('.', "").lowercase() in AUDIO_EXTENSIONS
+    private fun isAudio(name: String, mime: String): Boolean {
+        val extension = name.substringAfterLast('.', "").lowercase()
+        if (extension in PLAYLIST_EXTENSIONS || PLAYLIST_MIME_PARTS.any { it in mime.lowercase() }) return false
+        return mime.startsWith("audio/") || extension in AUDIO_EXTENSIONS
+    }
 
 }

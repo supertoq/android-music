@@ -194,6 +194,7 @@ class Preferences(private val context: Context) {
                 dsdPcmRate = prefs[dsdPcmRateKey],
                 dsdBoost = prefs[dsdBoostKey],
                 countPlays = prefs[countPlaysKey],
+                softPause = prefs[softPauseKey],
             ),
             exportFormat = prefs[exportFormatKey],
             skipShorterThanSeconds = prefs[skipShortKey] ?: 0,
@@ -205,7 +206,7 @@ class Preferences(private val context: Context) {
                 inMusicColor = prefs[appearanceAccent2Key]?.let(::hexOf),
                 codecLabel = prefs[formatLabelPositionKey],
             ),
-            lyrics = BackupSettings.Lyrics(enabled = prefs[lyricsEnabledKey]),
+            lyrics = BackupSettings.Lyrics(enabled = prefs[lyricsEnabledKey], textScale = prefs[lyricsTextScaleKey], opacity = prefs[lyricsOpacityKey]),
         )
     }
 
@@ -228,12 +229,13 @@ class Preferences(private val context: Context) {
         val appearanceBefore = if (backup.appearance == null) {
             Triple(prefs[appearanceBaseKey], prefs[appearanceAccent1Key] to prefs[appearanceAccent2Key], prefs[formatLabelPositionKey])
         } else null
-        // A backup carries only the lyrics switch (and not before it was added): the rest of the lyrics settings is left as it is
+        // A backup carries the lyrics switch, text size and opacity (each only once it was added): what it lacks is left as it is,
+        // and so are the extra lyrics folders, which belong to this phone's storage
         val lyricsBefore = listOf(prefs[lyricsTextScaleKey], prefs[lyricsOpacityKey], prefs[lyricsFoldersKey], prefs[lyricsEnabledKey])
         prefs.clear()
         lastView?.let { prefs[lastViewKey] = it }
-        (lyricsBefore[0] as Float?)?.let { prefs[lyricsTextScaleKey] = it }
-        (lyricsBefore[1] as Float?)?.let { prefs[lyricsOpacityKey] = it }
+        (backup.lyrics?.textScale?.coerceIn(LYRICS_TEXT_SCALE_RANGE) ?: lyricsBefore[0] as Float?)?.let { prefs[lyricsTextScaleKey] = it }
+        (backup.lyrics?.opacity?.coerceIn(LYRICS_OPACITY_RANGE) ?: lyricsBefore[1] as Float?)?.let { prefs[lyricsOpacityKey] = it }
         (lyricsBefore[2] as String?)?.let { prefs[lyricsFoldersKey] = it }
         (backup.lyrics?.enabled ?: lyricsBefore[3] as Boolean?)?.let { prefs[lyricsEnabledKey] = it }
         (backup.albumsAsList ?: albumsAsListBefore)?.let { prefs[albumsAsListKey] = it }
@@ -259,6 +261,7 @@ class Preferences(private val context: Context) {
         backup.playback.preventClipping?.let { prefs[preventClippingKey] = it }
         backup.playback.dsdBoost?.let { prefs[dsdBoostKey] = it }
         backup.playback.countPlays?.let { prefs[countPlaysKey] = it }
+        backup.playback.softPause?.let { prefs[softPauseKey] = it }
         backup.playback.dsdPcmRate?.takeIf { it in DSD_PCM_RATES }?.let { prefs[dsdPcmRateKey] = it }
         backup.exportFormat?.let { prefs[exportFormatKey] = it }
         backup.artistsWithAlbumsOnly?.let { prefs[artistsWithAlbumsKey] = it }
@@ -357,4 +360,11 @@ class Preferences(private val context: Context) {
     val countPlays: Flow<Boolean> = context.settings.data.map { prefs -> prefs[countPlaysKey] ?: true }
 
     suspend fun setCountPlays(on: Boolean) = context.settings.edit { it[countPlaysKey] = on }
+
+    private val softPauseKey = booleanPreferencesKey("soft_pause")
+
+    /** Settings › Playback: Pause and Play fade softly (on by default); off, they act at once as the system does. */
+    val softPause: Flow<Boolean> = context.settings.data.map { prefs -> prefs[softPauseKey] ?: true }
+
+    suspend fun setSoftPause(on: Boolean) = context.settings.edit { it[softPauseKey] = on }
 }

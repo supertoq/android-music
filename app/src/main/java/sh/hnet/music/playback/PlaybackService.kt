@@ -25,7 +25,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -55,6 +57,7 @@ class PlaybackService : MediaSessionService() {
     @Volatile private var dsdPcmRate = DSD_PCM_RATES.first()
     @Volatile private var dsdBoost = true
     @Volatile private var countPlays = true
+    @Volatile private var softPause = true
     /** Queue positions that failed with nothing playing in between: skipping stops when the next one is among them. */
     private val failed = HashSet<Int>()
 
@@ -99,8 +102,10 @@ class PlaybackService : MediaSessionService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         exoPlayer = player
-        // Repeat one: Next and Previous start the track again, wherever they come from
-        session = MediaSession.Builder(this, RepeatOnePlayer(player))
+        // Repeat one: Next and Previous start the track again, wherever they come from; Pause and Play fade softly
+        // (not a stream going out bit-perfect, which nothing may change)
+        val sessionPlayer = SoftPausePlayer(RepeatOnePlayer(player), player) { !softPause || bitPerfect.stream.value?.bitPerfect == true }
+        session = MediaSession.Builder(this, sessionPlayer)
             .setSessionActivity(open)
             .setCallback(Callback())
             .setBitmapLoader(ArtworkLoader(application as MusicApplication))
@@ -186,9 +191,12 @@ class PlaybackService : MediaSessionService() {
                 }
             }
         }
+        // Whether music plays: the clock below sleeps while it doesn't
+        val playing = MutableStateFlow(player.isPlaying)
         // Devices are remembered once music plays on them (SPEC-output §2.1)
         player.addListener(object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
+                playing.value = isPlaying
                 if (isPlaying) outputs.played()
             }
         })
@@ -219,6 +227,9 @@ class PlaybackService : MediaSessionService() {
         scope.launch {
             (application as MusicApplication).preferences.countPlays.collect { countPlays = it }
         }
+        scope.launch {
+            (application as MusicApplication).preferences.softPause.collect { softPause = it }
+        }
         // Play counts: a listen of at least half a track (checked every second while playing), unless
         // counting is switched off at the moment it would count
         val trackDao = (application as MusicApplication).database.trackDao()
@@ -232,6 +243,8 @@ class PlaybackService : MediaSessionService() {
         scope.launch {
             var tick = 0L
             while (true) {
+                // Paused or stopped: waits for playing to start instead of waking every second for nothing
+                if (!player.isPlaying) playing.first { it }
                 delay(TICK_MS)
                 if (!player.isPlaying) continue
                 // A track that really plays ends a run of failures (not the moment a skipped one starts: a file

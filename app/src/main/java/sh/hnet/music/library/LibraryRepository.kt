@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import sh.hnet.music.data.LibraryTrack
 import sh.hnet.music.data.PlayCount
@@ -76,13 +77,18 @@ class LibraryRepository(private val dao: TrackDao, scanner: LibraryScanner, skip
         .stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
     /** Play counts by document URI (tracks never listened to aren't there). */
-    val playCounts: StateFlow<Map<String, Int>> = dao.observePlayCounts()
+    /** The play_count table, read once for both maps below (one observer, not two). */
+    private val playRows = dao.observePlayCounts()
+        .flowOn(Dispatchers.Default)
+        .shareIn(scope, SharingStarted.Eagerly, replay = 1)
+
+    val playCounts: StateFlow<Map<String, Int>> = playRows
         .map { counts -> counts.associate { it.documentUri to it.count } }
         .flowOn(Dispatchers.Default)
         .stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
     /** When each track was last listened to, by document URI (only listens counted since this was kept). */
-    val lastPlayed: StateFlow<Map<String, Long>> = dao.observePlayCounts()
+    val lastPlayed: StateFlow<Map<String, Long>> = playRows
         .map { counts -> counts.filter { it.lastPlayedAt > 0 }.associate { it.documentUri to it.lastPlayedAt } }
         .flowOn(Dispatchers.Default)
         .stateIn(scope, SharingStarted.Eagerly, emptyMap())

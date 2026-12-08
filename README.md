@@ -16,12 +16,14 @@
 <h1 align="center"><b>Music</b></h1>
 <h4 align="center">A high-quality offline music player for Android that respects your privacy</h4>
    
-   
-This repository is a personal fork of HKr's [Music](https://github.com/legal-hkr/music) player. I have modified and extended it to suit my personal needs. Changes in this repository are my own and are not necessarily part of, or endorsed by, the original code.
 
-Please refer to the original repository for the upstream project, its authors, and applicable license.
+This repository aims to make HKr’s excellent [Music](https://github.com/legal-hkr/music) player even better – or at least extends it with features I needed. The artist view has been redesigned, with artist pictures and separate views for most played and recently played tracks. It also adds visual customizations, .lrc lyrics shown over the cover in the player, and a few other small improvements.
 
-**Current version**: v0.3.8 (based on HKr's v0.3.5)
+Changes in this repository are my own; they are not part of the original project and are not endorsed by its author.
+
+Please refer to the original repository for the upstream project, its author and its license.
+
+**Current version**: v0.4.1 (based on HKr’s v0.3.5)
 
 ## Overview
 
@@ -41,8 +43,10 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 - **Search**: Albums, artists, tracks and playlists at once, ignoring diacritics
 - **Scanning**: New and changed files are picked up on every start, or on demand; very short files (sounds, voice notes) can be left out
 - **Covers**: The cover embedded in each file, or else an image named `cover`, `folder`, `front` or `album` (JPEG, PNG or WebP) from the track’s folder, or from the album folder when the discs are in subfolders such as `CD1` or `Disc 2`
-- **Lyrics**: (Off by default) Shown over the cover from local .lrc files in the album's folder or its LRC subfolder, matched by track number, artist and title, title or file name; synced lyrics follow the playback, plain text scrolls; text size and opacity in Settings 
-- **Play counts**: Tracks you listen to at least halfway are counted, for a Most played sort and an artist’s most played tracks – a number per track, nothing more. Counting can be switched off and the counts reset
+- **Artist pictures**: An image named after the artist or `artist` (JPEG, PNG or WebP) in the artist’s folder above the album folders, shown in the Artists view and on the artist page
+- **Artist pages**: The artist’s picture, their most played and recently played tracks, their albums with the year, and the albums of others they appear on
+- **Lyrics**: (Off by default) Shown over the cover from local .lrc files in the album's folder or its LRC subfolder, matched by track number, artist and title, title or file name; synced lyrics follow the playback, plain text scrolls; text size and background opacity in Settings 
+- **Play counts**: Tracks you listen to at least halfway are counted, with the time of the last listen, for a Most played sort and an artist’s most played and recently played tracks – nothing more. Counting can be switched off and the counts reset; they can also be saved to a file of their own and imported again, keeping the higher count of each track
 
 ### Playback
 
@@ -54,6 +58,7 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 - **Sound path**: The output button in the volume bar opens a page that shows the path of the sound: the file, what Music does to it (DSD conversion or DoP, ReplayGain, the equalizer, the volume) and what the device receives, and, when a USB DAC with bit-perfect output on goes through the system mixer, the reason why. The ReplayGain, DSD and equalizer steps open their settings
 - **Queue**: Reorder, remove with Undo, save as a playlist; the queue shows shuffle and repeat as they play and is kept across restarts
 - **Now playing**: Cover, lyrics, codec display, the ReplayGain applied or bit-perfect output, seek bar, volume with the output in use (which opens the sound path), and the track’s tags
+- **Soft pause and play**: Play fades in over 100 ms and Pause fades out over 150 ms, smoother than Android’s own very short transition; on by default, can be switched off, and left out with bit-perfect output
 
 ### Playlists
 
@@ -66,7 +71,7 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 
 ### Settings
 
-- **Backup and restore** of settings, playlists, equalizer presets and remembered devices to a file you choose, also offered on the first start
+- **Backup and restore** of settings, playlists, equalizer presets and remembered devices to a file you choose, also offered on the first start; play counts are saved and imported separately
 
 ## Requirements
 
@@ -74,6 +79,8 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 - Music files in a folder on the device or on an SD card
 
 ## Building a debug APK
+
+Set the Android SDK path in `local.properties` (`sdk.dir=…`) first, unless Android Studio or `ANDROID_HOME` already provides it.
 
 ```bash
 git clone https://github.com/supertoq/android-music
@@ -84,6 +91,14 @@ cd android-music
 The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Unit tests run with `./gradlew test`.
 
 > **Note:** A debug build is signed with an automatically generated debug key and is meant for testing, not for distribution. See [Configure build variants](https://developer.android.com/build/build-variants).
+
+## Releases
+
+The release APK carries the following signing certificate fingerprint (SHA-256):
+
+```
+25:1A:8D:98:E5:EB:EE:10:45:31:4C:06:6C:0C:43:CD:41:EE:2A:C0:C3:43:09:62:4B:76:98:36:F9:CB:70:DA
+```
 
 ## Contributing
 
@@ -116,4 +131,4 @@ This fork retains the GPL-3.0 license. The original authors retain their copyrig
   
 ##  
 
-_2026-12-07_
+_2026-12-08_

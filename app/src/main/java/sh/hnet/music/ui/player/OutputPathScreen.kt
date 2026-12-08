@@ -25,16 +25,29 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -42,13 +55,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import kotlin.math.log10
+import kotlinx.coroutines.delay
 import sh.hnet.music.MusicApplication
 import sh.hnet.music.R
 import sh.hnet.music.data.Track
 import sh.hnet.music.playback.AppliedGain
 import sh.hnet.music.playback.AudioOutput
 import sh.hnet.music.playback.CurrentOutput
+import sh.hnet.music.playback.LevelMeter
 import sh.hnet.music.playback.OutputKind
 import sh.hnet.music.playback.SoundPath
 import sh.hnet.music.playback.gainTags
@@ -167,6 +187,13 @@ fun OutputPathScreen(
                 }
             }
             if (output != null) {
+                // The level going to the device, at the right end of the device's card (only measured while this page is seen)
+                val level = rememberOutputLevel()
+                val meterColors = MeterColors(
+                    empty = MaterialTheme.colorScheme.outlineVariant,
+                    fill = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color.White else MaterialTheme.colorScheme.onSurface,
+                    over = LocalAccent.current,
+                )
                 Step(outputIcon(output.kind), stringResource(R.string.title_step_to_device), NodeLook.END, last = true) {
                     SettingsGroup {
                         // Only a USB device's page has more to show here – the bit-perfect switch and formats (owner's decision 27.11.2026)
@@ -176,9 +203,14 @@ fun OutputPathScreen(
                                 onClick = { if (usb) onOpenDevice(output.key) },
                                 shapes = shapes,
                                 colors = settingsRowColors(),
-                                trailingContent = if (usb) {
-                                    { Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) }
-                                } else null,
+                                trailingContent = {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        if (usb) Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
+                                        // Right at the card's end, after the chevron a USB device has
+                                        Spacer(Modifier.width(if (usb) 12.dp else 4.dp))
+                                        Box(Modifier.size(width = 4.dp, height = METER_HEIGHT).drawBehind { drawLevelMeter(level.floatValue, meterColors) })
+                                    }
+                                },
                                 supportingContent = path?.let { { Text(routeText(output, it.route)) } },
                             ) {
                                 // The device in the "In Music" colour, like the steps that change the sound
@@ -336,4 +368,85 @@ private fun whyText(why: SoundPath.Why): String = when (why) {
     is SoundPath.Why.Format -> stringResource(R.string.msg_why_not_bit_perfect, pluralStringResource(R.plurals.label_bit_count, why.bits, why.bits), sampleRateText(why.rate))
     SoundPath.Why.Depth -> stringResource(R.string.msg_why_depth)
     SoundPath.Why.Channels -> stringResource(R.string.msg_why_channels)
+}
+
+/** The meter's scale in dBFS: from the floor up to a little over 0 dBFS, where the device's conversion clips. */
+private const val METER_FLOOR_DB = -50f
+private const val METER_TOP_DB = 6f
+
+/** A level in dBFS as a share of the bar's height, one straight scale from the floor to the top. */
+private fun meterFraction(db: Float): Float = ((db - METER_FLOOR_DB) / (METER_TOP_DB - METER_FLOOR_DB)).coerceIn(0f, 1f)
+
+/** Where 0 dBFS lies in the bar. */
+private val METER_ZERO_AT = meterFraction(0f)
+
+private const val METER_RELEASE_DB_PER_S = 60f
+
+private class MeterColors(val empty: Color, val fill: Color, val over: Color)
+
+/**
+ * The level the meter shows, 0 (floor or nothing) to 1 (+6 dBFS): measured while this page is on screen (started), not
+ * otherwise. Rises with a peak at once, falls back slowly; checks only now and then while there is nothing to show.
+ */
+@Composable
+private fun rememberOutputLevel(): MutableFloatState {
+    val level = remember { mutableFloatStateOf(0f) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, _ -> LevelMeter.enabled = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) }
+        lifecycle.addObserver(observer)
+        onDispose {
+            lifecycle.removeObserver(observer)
+            LevelMeter.enabled = false
+        }
+    }
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            var shownDb = METER_FLOOR_DB
+            var last = System.nanoTime()
+            while (true) {
+                val peak = LevelMeter.current()
+                if (peak <= 0f && shownDb <= METER_FLOOR_DB) {
+                    // Silent: no frames to draw, a look now and then
+                    level.floatValue = 0f
+                    delay(100)
+                    last = System.nanoTime()
+                    continue
+                }
+                withFrameNanos { }
+                val now = System.nanoTime()
+                val seconds = (now - last) / 1_000_000_000f
+                last = now
+                val db = if (peak > 0f) 20f * log10(peak) else METER_FLOOR_DB
+                shownDb = maxOf(METER_FLOOR_DB, if (db >= shownDb) db else maxOf(db, shownDb - METER_RELEASE_DB_PER_S * seconds))
+                level.floatValue = meterFraction(shownDb)
+            }
+        }
+    }
+    return level
+}
+
+/** The meter's height in the device's card: shorter than the card, so it reads as a part of it. */
+private val METER_HEIGHT = 40.dp
+
+/**
+ * A bar with round ends filling this box (4 dp wide): empty in the timeline's grey, filled from below up to [level],
+ * plain up to 0 dBFS and in the accent above it.
+ */
+private fun DrawScope.drawLevelMeter(level: Float, colors: MeterColors) {
+    val width = size.width
+    val radius = CornerRadius(width / 2)
+    val top = 0f
+    val bottom = size.height
+    val left = 0f
+    drawRoundRect(colors.empty, Offset(left, top), Size(width, bottom - top), radius)
+    val height = (bottom - top) * level
+    if (height < width) return
+    val fillTop = bottom - height
+    val zero = bottom - (bottom - top) * METER_ZERO_AT
+    val fill = Path().apply { addRoundRect(RoundRect(Rect(left, fillTop, left + width, bottom), radius)) }
+    clipPath(fill) {
+        drawRect(colors.fill, Offset(left, maxOf(fillTop, zero)), Size(width, bottom - maxOf(fillTop, zero)))
+        if (fillTop < zero) drawRect(colors.over, Offset(left, fillTop), Size(width, zero - fillTop))
+    }
 }

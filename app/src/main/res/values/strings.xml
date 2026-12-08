@@ -387,10 +387,10 @@
     <string name="desc_lyrics_page">Lyrics are read from .lrc files stored with your music. Nothing is loaded from the internet.</string>
     <string name="title_lyrics_locations">Search locations</string>
     <string name="label_lyrics_album_folder">Album folder and its LRC folder</string>
-    <string name="desc_lyrics_album_folder">Always searched</string>
+    <string name="desc_lyrics_album_folder">Searched when a track plays</string>
     <string name="label_lyrics_add_folder">Add folder</string>
     <string name="desc_lyrics_add_folder">Not available yet</string>
-    <string name="desc_lyrics_files">Put the .lrc file in the album folder or in a folder named LRC inside it. Name it \u201cArtist - Title.lrc\u201d. In the LRC folder the track number works too: 01.lrc, or 02-03.lrc for disc 2, track 3.</string>
+    <string name="desc_lyrics_files">Put the .lrc file in the album folder or in a folder named LRC inside it.\nName the file \u201cArtist-Title.lrc\u201d. In the LRC folder the track number works too: 01.lrc, or 02-03.lrc for disc 2, track 3.</string>
     <string name="label_lyrics_enabled">Show lyrics</string>
     <string name="title_lyrics_display">Display</string>
     <string name="label_lyrics_text_size">Text size</string>
@@ -403,12 +403,12 @@
     <string name="title_format_label">Codec label</string>
     <string name="label_format_on_cover">On the cover</string>
     <string name="label_format_above_title">Between cover and title</string>
-    <string name="desc_appearance_icon">The app icon changes with the theme.\n(The app window closes when you switch.)</string>
+    <string name="desc_appearance_icon">The app icon changes with the theme.\n(The app\'s screen will close when you switch.)</string>
     <string name="title_color_customization">Color customization</string>
     <string name="title_accent_1">Accent color</string>
     <string name="desc_accent_1">The codec label, the equalizer curve and the progress bars</string>
     <string name="title_accent_2">In Music color</string>
-    <string name="desc_accent_2">Highlights the activated steps in ‘Output’.</string>
+    <string name="desc_accent_2">Highlights the activated steps in ‘Output’</string>
     <string name="label_accent_hex">Hex color</string>
     <string name="button_reset_colors">Reset colors</string>
     <string name="label_preview_format">FLAC 24 bit / 96 kHz</string>
@@ -423,7 +423,7 @@
     <string name="desc_settings_reset">Every setting returns to its default and the app follows the system language. Your folders, the library, playlists and equalizer presets stay.</string>
     <string name="button_restore_defaults">Restore defaults</string>
     <string name="title_confirm_restore_defaults">Restore defaults?</string>
-    <string name="msg_confirm_restore_defaults">Sorting, the Library views, the playback settings, the equalizer (switched off, Flat on every device), bit-perfect output (off on every device), the export format and Skip short files will return to their defaults, and the app will follow the system language. Folders, the library, playlists and equalizer presets will stay as they are.</string>
+    <string name="msg_confirm_restore_defaults">Sorting, the Library views, the playback settings, Appearance, Lyrics, the equalizer (switched off, Flat on every device), bit-perfect output (off on every device), the export format and Skip short files will return to their defaults, and the app will follow the system language. Folders, the library, playlists and equalizer presets will stay as they are.</string>
     <string name="button_restore">Restore</string>
     <string name="msg_defaults_restored">Default settings restored</string>
     <string name="title_about_license">License</string>
@@ -498,7 +498,7 @@
     <string name="button_next">Next</string>
     <string name="label_backup_brings_back">Choose a backup made in Music. It brings back:</string>
     <string name="label_backup_item_settings">Settings</string>
-    <string name="desc_backup_item_settings">Sorting, Library views, playback, appearance</string>
+    <string name="desc_backup_item_settings">Sorting, Library views, playback, appearance, lyrics</string>
     <string name="label_backup_item_playlists">Playlists</string>
     <string name="desc_backup_item_playlists">Starred included</string>
     <string name="label_backup_no_folders_title">Folder access isn’t in the backup.</string>
@@ -696,8 +696,8 @@
     <string name="label_volume_system">System volume</string>
     <string name="label_volume_device">Set on the device</string>
     <string name="label_kind_wired">Wired</string>
-    <string name="desc_path_mixer">%1$s, system mixer: 32 bit float, %2$s kHz</string>
-    <string name="desc_path_mixer_plain">System mixer: 32 bit float, %1$s kHz</string>
+    <string name="desc_path_mixer">%1$s, Android: 32 bit float, %2$s kHz</string>
+    <string name="desc_path_mixer_plain">Android: 32 bit float, %1$s kHz</string>
     <string name="desc_path_dop">USB, DoP: %1$s in %2$s kHz, %3$s</string>
     <string name="msg_why_not_bit_perfect">This device doesn’t support %1$s, %2$s kHz in bit-perfect mode, so the file plays through the system mixer.</string>
     <string name="msg_why_not_dop">DoP needs %1$s kHz in bit-perfect mode, which this device doesn’t support, so DSD is converted to PCM.</string>
@@ -712,6 +712,10 @@
     <string name="desc_dsd_boost">Adds 6 dB when DSD is converted to PCM</string>
     <string name="msg_dsd_native">With bit-perfect output active, DSD goes to the DAC unconverted (DoP) when the device supports the required sample rate. These settings are then bypassed.</string>
     <string name="title_play_counts">Play counts</string>
+    <string name="title_pause_play">Pause and play</string>
+    <string name="label_soft_pause">Soft pause and play</string>
+    <string name="desc_soft_pause">Play fades in over 100 ms, Pause fades out over 150 ms</string>
+    <string name="msg_soft_pause">With bit-perfect output active, play and pause take effect without fading, so the signal reaches the DAC unchanged.</string>
     <string name="label_count_plays">Count plays</string>
     <string name="desc_count_plays">A play is counted when at least half of the track has played</string>
     <string name="msg_play_counts">The Most played sort order and each artist’s most played tracks rely on these counts. Turning counting off keeps the existing counts; they can be reset in Settings › Reset.</string>
@@ -751,4 +755,18 @@
     <string name="error_play_output"><![CDATA[Couldn’t play <b>%1$s</b>: the audio output isn’t responding.]]></string>
     <string name="error_play_failed"><![CDATA[Couldn’t play <b>%1$s</b>.]]></string>
     <string name="error_play_nothing">Couldn’t play any track in the queue.</string>
+    <string name="title_play_counts_transfer">Play counts</string>
+    <string name="label_save_play_counts">Save play counts</string>
+    <string name="desc_save_play_counts">Number of plays and last play time of each track, in a separate file</string>
+    <string name="label_take_over_play_counts">Import play counts</string>
+    <string name="desc_take_over_play_counts">Keeps the higher count and the later time of each track; nothing is added up</string>
+    <string name="msg_play_counts_note">Tracks are matched by their location in the music folder, or by their tags if they were moved.</string>
+    <plurals name="msg_play_counts_saved">
+        <item quantity="one">Play counts of %1$d track saved to “%2$s”</item>
+        <item quantity="other">Play counts of %1$d tracks saved to “%2$s”</item>
+    </plurals>
+    <string name="msg_play_counts_taken_over">Play counts imported: %1$d of %2$d tracks found</string>
+    <string name="error_play_counts_file">Music couldn’t read “%1$s”</string>
+    <string name="error_play_counts_not_ours">“%1$s” isn’t a Music play counts file</string>
+    <string name="error_play_counts_newer">“%1$s” was saved by a newer version of Music</string>
 </resources>

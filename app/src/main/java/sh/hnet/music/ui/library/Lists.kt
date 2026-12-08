@@ -187,8 +187,8 @@ fun ArtistAvatar(artist: Artist, size: Int) {
     val context = LocalContext.current
     val app = context.applicationContext as MusicApplication
     val covers = app.covers
-    // A finished scan (Scan now) looks again at once
-    val lastScan by app.scanner.lastScan.collectAsStateWithLifecycle()
+    // A finished Scan now looks again at once (the scan at each start doesn't, the stored answer stands)
+    val lastScan by app.scanner.lastManualScan.collectAsStateWithLifecycle()
     val thumbnail = covers.sizeFor(with(LocalDensity.current) { size.dp.roundToPx() })
     val picture by produceState<ImageBitmap?>(
         initialValue = ArtistImages.known(artist)?.let { covers.cachedImage(it.cover, thumbnail) }?.asImageBitmap(),

@@ -37,6 +37,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import sh.hnet.music.R
 import sh.hnet.music.lyrics.LyricsState
@@ -104,10 +107,14 @@ private fun SyncedLines(found: LyricsState.Found, state: PlayerState, player: Pl
     val lines = found.lyrics.lines
     // Polled a few times a second while the overlay is shown; only the line that is current is read in composition
     var position by remember(state.currentId) { mutableLongStateOf(player.positionMs()) }
-    LaunchedEffect(state.currentId) {
-        while (true) {
-            position = player.positionMs()
-            delay(250)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(state.currentId, state.isPlaying, lifecycle) {
+        // Only while the app is on screen; paused, seldom (a seek moves the line, too)
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                position = player.positionMs()
+                delay(if (state.isPlaying) 250 else 1000)
+            }
         }
     }
     val ended = state.ended

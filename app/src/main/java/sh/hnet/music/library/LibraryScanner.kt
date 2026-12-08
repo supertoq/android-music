@@ -77,20 +77,34 @@ class LibraryScanner(
     /** When the last scan of all folders ended (Settings › Music folders › Scan now); null before the first. */
     val lastScan: StateFlow<Long?> = _lastScan.asStateFlow()
 
+    private val _lastManualScan = MutableStateFlow<Long?>(null)
+
+    /**
+     * When the last scan asked for in Settings (Scan now) ended in this run; null before one. Artist pictures are looked
+     * for again after it, not after the scan at each start.
+     */
+    val lastManualScan: StateFlow<Long?> = _lastManualScan.asStateFlow()
+
     private val mutex = Mutex()
     private var rescanRequested = false
+    private var manualRequested = false
     private var job: Job? = null
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val parsing = Dispatchers.IO.limitedParallelism(PARALLEL_READS)
 
-    /** Starts a scan of all folders; a request during a scan runs one more scan after it. */
-    fun requestScan() {
+    /** Starts a scan of all folders; a request during a scan runs one more scan after it. [manual]: Scan now. */
+    fun requestScan(manual: Boolean = false) {
         synchronized(this) {
             rescanRequested = true
+            if (manual) manualRequested = true
             if (job?.isActive == true) return
             job = scope.launch {
-                while (takeRequest()) mutex.withLock { scanAll() }
+                while (takeRequest()) {
+                    val asked = synchronized(this@LibraryScanner) { manualRequested.also { manualRequested = false } }
+                    mutex.withLock { scanAll() }
+                    if (asked) _lastManualScan.value = System.currentTimeMillis()
+                }
             }
         }
     }

@@ -82,6 +82,7 @@ fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd:
     val dsdRate by preferences.dsdPcmRate.collectAsStateWithLifecycle(DSD_PCM_RATES.first())
     val dsdBoost by preferences.dsdBoost.collectAsStateWithLifecycle(true)
     val countPlays by preferences.countPlays.collectAsStateWithLifecycle(true)
+    val softPause by preferences.softPause.collectAsStateWithLifecycle(true)
     var choosingDsdRate by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val groupLabel = stringResource(R.string.title_replaygain)
@@ -160,6 +161,21 @@ fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd:
             }
         }
         SettingsNote(stringResource(R.string.msg_dsd_native))
+        SettingsGroup(stringResource(R.string.title_pause_play)) {
+            row { shapes ->
+                SegmentedListItem(
+                    checked = softPause,
+                    onCheckedChange = { on -> scope.launch { preferences.setSoftPause(on) } },
+                    shapes = shapes,
+                    colors = settingsRowColors(),
+                    trailingContent = { Switch(checked = softPause, onCheckedChange = null) },
+                    supportingContent = { Text(stringResource(R.string.desc_soft_pause)) },
+                ) {
+                    Text(stringResource(R.string.label_soft_pause))
+                }
+            }
+        }
+        SettingsNote(stringResource(R.string.msg_soft_pause))
         SettingsGroup(stringResource(R.string.title_play_counts)) {
             row { shapes ->
                 SegmentedListItem(

@@ -78,6 +78,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -276,11 +279,15 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDuratio
     val pressed by interaction.collectIsPressedAsState()
     val touching = dragged || pressed
     val sliderState = remember { SliderState() }
-    LaunchedEffect(state.currentId, state.isPlaying) {
-        while (true) {
-            position = player.positionMs()
-            if (!state.isPlaying) break
-            delay(250)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(state.currentId, state.isPlaying, lifecycle) {
+        // Only while the app is on screen: in the background (screen off, another app) nothing reads the position
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                position = player.positionMs()
+                if (!state.isPlaying) break
+                delay(250)
+            }
         }
     }
     // Right after a change of track the player doesn't know the new length yet (0): the length from

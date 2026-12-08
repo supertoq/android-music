@@ -48,6 +48,7 @@ import sh.hnet.music.MusicApplication
 import sh.hnet.music.R
 import sh.hnet.music.backup.BackupCheck
 import sh.hnet.music.backup.BackupManager
+import sh.hnet.music.backup.PlayCountTransfer
 import sh.hnet.music.ui.components.ConfirmDestructiveDialog
 import sh.hnet.music.ui.components.RowIcon
 import sh.hnet.music.ui.components.SettingsDescription
@@ -65,6 +66,9 @@ val BACKUP_MIME_TYPES = arrayOf("application/json", "application/octet-stream", 
 
 /** "music_backup_20261109_142005.json", as ComfyChair names its backups. */
 fun backupFileName(): String = "music_backup_${SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())}.json"
+
+/** The play counts' own file (Play counts › Save). */
+fun playCountsFileName(): String = "music_play_counts_${SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())}.json"
 
 /** "9 Nov 2026, 14:20" in the app's language. */
 fun backupDate(context: Context, millis: Long): String = DateUtils.formatDateTime(
@@ -115,6 +119,30 @@ fun BackupScreen(onBack: () -> Unit, snackbars: SnackbarHostState, messageScope:
             }
         }
     }
+    // The play counts on their own: saved to a file, and taken over from one (higher count and later time win)
+    val counts = remember { PlayCountTransfer(app) }
+    val resources = LocalResources.current
+    fun reportCounts(result: PlayCountTransfer.Result) {
+        val message = when (result) {
+            is PlayCountTransfer.Result.Saved -> resources.getQuantityString(R.plurals.msg_play_counts_saved, result.tracks, result.tracks, result.fileName)
+            is PlayCountTransfer.Result.TakenOver -> resources.getString(R.string.msg_play_counts_taken_over, result.matched, result.total)
+            is PlayCountTransfer.Result.Failed -> resources.getString(R.string.error_play_counts_file, result.fileName)
+            is PlayCountTransfer.Result.NotOurs -> resources.getString(R.string.error_play_counts_not_ours, result.fileName)
+            is PlayCountTransfer.Result.Newer -> resources.getString(R.string.error_play_counts_newer, result.fileName)
+        }
+        messageScope.launch {
+            snackbars.currentSnackbarData?.dismiss()
+            snackbars.showSnackbar(message, duration = SnackbarDuration.Long)
+        }
+    }
+    val saveCounts = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
+        uri ?: return@rememberLauncherForActivityResult
+        messageScope.launch { reportCounts(counts.export(uri)) }
+    }
+    val takeCounts = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        uri ?: return@rememberLauncherForActivityResult
+        messageScope.launch { reportCounts(counts.takeOver(uri)) }
+    }
     val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         uri ?: return@rememberLauncherForActivityResult
         messageScope.launch {
@@ -145,6 +173,31 @@ fun BackupScreen(onBack: () -> Unit, snackbars: SnackbarHostState, messageScope:
             }
         }
         SettingsNote(stringResource(R.string.msg_backup_no_folders))
+        SettingsGroup(title = stringResource(R.string.title_play_counts_transfer)) {
+            row { shapes ->
+                SegmentedListItem(
+                    onClick = { saveCounts.launch(playCountsFileName()) },
+                    shapes = shapes,
+                    colors = settingsRowColors(),
+                    leadingContent = { RowIcon(R.drawable.ic_file_export) },
+                    supportingContent = { Text(stringResource(R.string.desc_save_play_counts)) },
+                ) {
+                    Text(stringResource(R.string.label_save_play_counts))
+                }
+            }
+            row { shapes ->
+                SegmentedListItem(
+                    onClick = { takeCounts.launch(BACKUP_MIME_TYPES) },
+                    shapes = shapes,
+                    colors = settingsRowColors(),
+                    leadingContent = { RowIcon(R.drawable.ic_file_open) },
+                    supportingContent = { Text(stringResource(R.string.desc_take_over_play_counts)) },
+                ) {
+                    Text(stringResource(R.string.label_take_over_play_counts))
+                }
+            }
+        }
+        SettingsNote(stringResource(R.string.msg_play_counts_note))
     }
 
     pending?.let { picked ->

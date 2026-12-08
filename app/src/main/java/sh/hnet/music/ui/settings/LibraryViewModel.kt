@@ -142,7 +142,7 @@ class LibraryViewModel(private val app: MusicApplication) : ViewModel() {
         skipShortSeconds.flatMapLatest { seconds -> trackDao.observeShort(treeUri, seconds * 1000L) }
 
     /** Scan now: every folder, incrementally, as on app start. */
-    fun scanNow() = scanner.requestScan()
+    fun scanNow() = scanner.requestScan(manual = true)
 
     fun setSkipShortSeconds(seconds: Int) {
         viewModelScope.launch { app.preferences.setSkipShortSeconds(seconds) }
