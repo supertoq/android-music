@@ -1,1 +1,24 @@
+v0.4.2 (0.3.5)
+
+What's changed since v0.3.2
+
+New:
+
+- Level meter in the "To the device" card on the Output page (−50…+6 dBFS); the signal is measured in ReplayGainSink only while the Output page is visible and the sound stays untouched (New file: playback/LevelMeter.kt)
+- Soft pause and play (fade out 150 ms, fade in 100 ms) as a ForwardingPlayer, switch in Settings > Playback (default on, included in the backup); it is bypassed with bit-perfect output (New file: playback/SoftPausePlayer.kt)
+- Backup and restore: save and import play counts as JSON (music_play_counts_yyyyMMdd_HHmmss.json); the import keeps the higher count and the later time and matches tracks via TrackMatcher (path, else tags) (New file: backup/PlayCountTransfer.kt)
+- Backup and restore: lyrics text size and background opacity
+
+Fixed:
+
+- Playlist files (m3u, m3u8, pls, xspf, wpl, asx, wax) are skipped by the folder scan and no longer listed as "Not supported"
+
+Updated:
+
+- Artist page: the artist images is now 96 dp (before: 80 dp), as high as a two-line name with the counts below it, so the header looks consistent across all artist pages
+- Artist page: The ‘Appears on’ row now shows again only when the artist appears on other artists’ albums
+- Battery: Artist pictures are now looked for again only after “Scan now,” not after the scan on every startup (LibraryScanner.lastManualScan)
+- Battery: The lyrics now ask for the position only while the app is visible, every 250 ms while playing and once a second while paused
+- Battery: The playback clock sleeps while paused (before: a wake-up every second); the seek bar asks for the position only while the app is visible (before: also in the background); a counted listen re-sorts only lists sorted by Most played (before: every track list)
+- Minor updates to the hint texts (soft pause, play counts, lyrics, backup, Restore defaults, Appearance, accent colour)
 
