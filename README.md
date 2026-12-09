@@ -23,12 +23,12 @@ Changes in this repository are my own; they are not part of the original project
 
 Please refer to the original repository for the upstream project, its author and its license.
 
-**Current version**: v0.4.1 (based on HKr’s v0.3.5)
+**Current version**: v0.4.2 (based on HKr’s v0.3.5)
 
 ## Overview
 
-Music plays the audio files in the folders you choose and nothing else. It has no Internet permission, doesn’t ask for access to your storage or media, and keeps nothing about you: the library, playlists and settings stay on the device. It is built for people who keep their own collection – FLAC, hi-res and DSD included – and want a great player that respects it.  
-Under the hood, Music uses Media3 ExoPlayer for decoding, gapless playback, the queue and the media session. HKr’s own audio path adds ReplayGain, a parametric equalizer and bit-perfect USB output, plus ALAC and DSD support that Media3 lacks.
+**Music** plays the audio files in the folders you choose and nothing else. It has no Internet permission, doesn’t ask for access to your storage or media, and keeps nothing about you: the library, playlists and settings stay on the device. It is built for people who keep their own collection – FLAC, hi-res and DSD included – and want a great player that respects it.  
+Under the hood, Music uses Media3 ExoPlayer for decoding, gapless playback, the queue and the media session. _HKr’s_ own audio path adds ReplayGain, a parametric equalizer and bit-perfect USB output, plus ALAC and DSD support that Media3 lacks.
 
 ## Screenshots
 
@@ -132,4 +132,4 @@ This fork retains the GPL-3.0 license. The original authors retain their copyrig
   
 ##  
 
-_2026-12-08_
+_2026-12-09_
