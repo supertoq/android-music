@@ -27,7 +27,8 @@ Please refer to the original repository for the upstream project, its author and
 
 ## Overview
 
-Music plays the audio files in the folders you choose and nothing else. It has no Internet permission, doesn’t ask for access to your storage or media, and keeps nothing about you: the library, playlists and settings stay on the device. It is built for people who keep their own collection – FLAC, hi-res and DSD included – and want a great player that respects it.
+Music plays the audio files in the folders you choose and nothing else. It has no Internet permission, doesn’t ask for access to your storage or media, and keeps nothing about you: the library, playlists and settings stay on the device. It is built for people who keep their own collection – FLAC, hi-res and DSD included – and want a great player that respects it.  
+Under the hood, Music uses Media3 ExoPlayer for decoding, gapless playback, the queue and the media session. HKr’s own audio path adds ReplayGain, a parametric equalizer and bit-perfect USB output, plus ALAC and DSD support that Media3 lacks.
 
 ## Screenshots
 
@@ -67,7 +68,7 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 
 ### Interface
 
-- **Custom look** instead of the original Material 3 Expressive design. A plain, flat style with a dark or light theme, an accent colour you can choose, square covers and small rounded corners throughout. The app icon follows the theme. It is built with Jetpack Compose and Material 3 components.
+- **Custom look** instead of the original Material 3 Expressive design. A plain, flat style with a dark or light theme, an accent colour you can choose, square covers and small rounded corners throughout. The app icon follows the theme.
 
 ### Settings
 
@@ -108,7 +109,7 @@ If you’d like to contribute to the original project, please see https://git.hn
 
 - **Language**: Kotlin
 - **Min SDK**: Android 14 (API 34), **target SDK**: API 37
-- **UI**: Jetpack Compose with Material 3 Expressive
+- **UI**: Jetpack Compose with Material 3
 - **Playback**: Media3 ExoPlayer with a media session service
 - **Data**: Room, DataStore; files through the Storage Access Framework
 - **Tags**: Its own parser for FLAC, Ogg, MP3, MP4 and DSD tags

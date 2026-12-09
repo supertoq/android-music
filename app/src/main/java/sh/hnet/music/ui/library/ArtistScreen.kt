@@ -105,8 +105,9 @@ fun ArtistScreen(
                 Column(Modifier.padding(top = 8.dp)) {
                     ListButton(R.drawable.ic_trending_up, stringResource(R.string.title_artist_most_played)) { onOpenList(ArtistList.MOST_PLAYED) }
                     ListButton(R.drawable.ic_history, stringResource(R.string.title_artist_recently_played)) { onOpenList(ArtistList.RECENTLY_PLAYED) }
-                    ListButton(R.drawable.ic_album, stringResource(R.string.title_artist_appears_on), enabled = shown.appearsOn.isNotEmpty()) {
-                        onOpenList(ArtistList.APPEARS_ON)
+                    // Only when the artist appears on someone else's albums
+                    if (shown.appearsOn.isNotEmpty()) {
+                        ListButton(R.drawable.ic_album, stringResource(R.string.title_artist_appears_on)) { onOpenList(ArtistList.APPEARS_ON) }
                     }
                 }
             }
@@ -123,12 +124,11 @@ fun ArtistScreen(
     }
 }
 
-/** A full-width row leading to one of an artist's lists; greyed out when [enabled] is false (nothing to show). */
+/** A full-width row leading to one of an artist's lists. */
 @Composable
-private fun ListButton(@DrawableRes icon: Int, text: String, enabled: Boolean = true, onClick: () -> Unit) {
+private fun ListButton(@DrawableRes icon: Int, text: String, onClick: () -> Unit) {
     ListItem(
         onClick = onClick,
-        enabled = enabled,
         leadingContent = { Icon(painterResource(icon), contentDescription = null) },
         trailingContent = { Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) },
     ) {
@@ -146,8 +146,8 @@ private fun Header(artist: Artist) {
     }
 }
 
-/** On the artist's page: larger than the Artists list's circles (56). */
-private const val HEADER_AVATAR = 80
+/** On the artist's page: larger than the Artists list's circles (56), as high as a two-line name with the counts below it. */
+private const val HEADER_AVATAR = 96
 
 @Composable
 private fun HeaderText(artist: Artist, modifier: Modifier) {
