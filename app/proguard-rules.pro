@@ -2,7 +2,7 @@
 
 # Enum values are stored by name (DataStore settings, backups, the saved queue): keep the names as
 # written, whatever R8 makes of the classes around them.
--keepclassmembers enum sh.hnet.music.** {
+-keepclassmembers enum io.github.supertoq.music.android.** {
     <fields>;
     public static **[] values();
     public static ** valueOf(java.lang.String);

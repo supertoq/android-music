@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "sh.hnet.music"
+    namespace = "io.github.supertoq.music.android"
     compileSdk {
         // 37.2: Compose 1.13 (BOM 2026.11.01) needs at least 37.1
         version = release(37) { minorApiLevel = 2 }
@@ -21,7 +21,7 @@ android {
         minSdk = 34
         targetSdk = 37
         versionCode = 12
-        versionName = "v0.4.3 (0.3.5)"
+        versionName = "v0.4.5 (0.3.5)"
     }
 
     buildTypes {

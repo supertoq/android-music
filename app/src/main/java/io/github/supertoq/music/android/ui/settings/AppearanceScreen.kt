@@ -1,0 +1,264 @@
+@file:OptIn(ExperimentalLayoutApi::class)
+
+package io.github.supertoq.music.android.ui.settings
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
+import io.github.supertoq.music.android.MusicApplication
+import io.github.supertoq.music.android.R
+import io.github.supertoq.music.android.ui.components.SettingsGroup
+import io.github.supertoq.music.android.ui.components.SettingsGroupHeader
+import io.github.supertoq.music.android.ui.components.SettingsNote
+import io.github.supertoq.music.android.ui.components.SettingsPage
+import io.github.supertoq.music.android.ui.components.SettingsRadioRow
+import io.github.supertoq.music.android.ui.player.FormatLabelPosition
+import io.github.supertoq.music.android.ui.theme.AccentColor
+import io.github.supertoq.music.android.ui.theme.AppBase
+import io.github.supertoq.music.android.ui.theme.AppIcon
+import io.github.supertoq.music.android.ui.theme.AppearanceSettings
+import io.github.supertoq.music.android.ui.theme.LocalAccent
+import io.github.supertoq.music.android.ui.theme.LocalAccentOnCover
+import io.github.supertoq.music.android.ui.theme.SecondAccentColor
+import io.github.supertoq.music.android.ui.theme.SecondAccentColorLight
+
+/** The colors on offer for Accent Color, drawn as they are on either base. */
+private val SWATCHES = listOf(AccentColor) + listOf(
+    0xFFFFD54F, 0xFFF2E394, 0xFFAED581, 0xFF4DB6AC, 0xFF4DD0E1,
+    0xFF64B5F6, 0xFF9575CD, 0xFFF06292, 0xFFD6538F, 0xFFEF5350, 0xFFE0E0E0,
+).map { Color(it) }
+
+/** The few colors on offer for "In Music Color": yellow, white, turquoise, blue and pink. */
+private val IN_MUSIC_SWATCHES = listOf(SecondAccentColor) + listOf(0xFFFFFFFF, 0xFF4DD0E1, 0xFF64B5F6).map { Color(it) } + SecondAccentColorLight
+
+/** Settings › Appearance: the base (dark or light), the two accents with a preview, and a way back to the defaults. */
+@Composable
+fun AppearanceScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val preferences = (context.applicationContext as MusicApplication).preferences
+    val scope = rememberCoroutineScope()
+    val appearance by preferences.appearance.collectAsStateWithLifecycle(AppearanceSettings())
+    val formatPosition by preferences.formatLabelPosition.collectAsStateWithLifecycle(FormatLabelPosition.ABOVE_TITLE)
+    SettingsPage(title = stringResource(R.string.title_settings_appearance), onBack = onBack) {
+        Column(Modifier.selectableGroup()) {
+            SettingsGroup(stringResource(R.string.title_appearance_base)) {
+                listOf(AppBase.DARK to R.string.label_base_dark, AppBase.LIGHT to R.string.label_base_light).forEach { (base, label) ->
+                    row { shapes ->
+                        SettingsRadioRow(shapes, stringResource(label), selected = appearance.base == base, onSelect = {
+                            scope.launch {
+                                preferences.setAppearanceBase(base)
+                                AppIcon.apply(context, base)
+                            }
+                        })
+                    }
+                }
+            }
+            // The launcher icon is dark or light with the theme
+            SettingsNote(stringResource(R.string.desc_appearance_icon), modifier = Modifier.padding(top = 8.dp))
+        }
+        Preview()
+        Column(Modifier.padding(top = 16.dp)) {
+            SettingsGroupHeader(stringResource(R.string.title_color_customization))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                ColorSection(stringResource(R.string.title_accent_1), stringResource(R.string.desc_accent_1)) {
+                    AccentPicker(
+                        swatches = SWATCHES,
+                        chosen = appearance.accent1,
+                        withHexField = true,
+                        onChoose = { scope.launch { preferences.setAppearanceAccent1(it) } },
+                    )
+                }
+                ColorSection(stringResource(R.string.title_accent_2), stringResource(R.string.desc_accent_2)) {
+                    // Until one is chosen the base's own color is in force, and its swatch shows it
+                    AccentPicker(
+                        swatches = IN_MUSIC_SWATCHES,
+                        chosen = appearance.accent2 ?: if (appearance.base == AppBase.LIGHT) SecondAccentColorLight else SecondAccentColor,
+                        withHexField = false,
+                        onChoose = { scope.launch { preferences.setAppearanceAccent2(it) } },
+                    )
+                }
+            }
+        }
+        // The title stands above its card, like a group's
+        Column(Modifier.padding(top = 16.dp)) {
+            SettingsGroupHeader(stringResource(R.string.title_format_label))
+            ColorSection(title = null, description = null) {
+                Column(Modifier.selectableGroup()) {
+                    listOf(FormatLabelPosition.COVER to R.string.label_format_on_cover, FormatLabelPosition.ABOVE_TITLE to R.string.label_format_above_title).forEach { (position, label) ->
+                        CardRadioRow(stringResource(label), selected = formatPosition == position, onSelect = {
+                            scope.launch { preferences.setFormatLabelPosition(position) }
+                        })
+                    }
+                }
+            }
+        }
+        OutlinedButton(
+            onClick = { scope.launch { preferences.resetAppearanceColors() } },
+            modifier = Modifier.padding(top = 16.dp, bottom = 24.dp),
+        ) {
+            Icon(painterResource(R.drawable.ic_history), contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(stringResource(R.string.button_reset_colors), modifier = Modifier.padding(start = 8.dp))
+        }
+    }
+}
+
+/** A setting's title (if any), its description (if any) and its choices, together on a dark gray card. */
+@Composable
+private fun ColorSection(title: String?, description: String?, content: @Composable () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(8.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (title != null) Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { heading() })
+            if (description != null) Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            content()
+        }
+    }
+}
+
+/** A choice on a card: a radio button and its label, without a row background of its own. */
+@Composable
+private fun CardRadioRow(label: String, selected: Boolean, onSelect: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = onSelect).padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 16.dp))
+    }
+}
+
+/** Samples of what the accents color: the format label over a cover, a progress bar, a stage that changes the sound. */
+@Composable
+private fun Preview() {
+    // A thin outline around title and card: the card itself is part of the preview
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 16.dp)
+            .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(12.dp))
+            .padding(top = 12.dp, start = 8.dp, end = 8.dp, bottom = 8.dp),
+    ) {
+    SettingsGroupHeader(stringResource(R.string.title_appearance_preview))
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            // Over a cover the label always sits on black at 50 %
+            Box(Modifier.clip(RoundedCornerShape(4.dp)).background(Color.Black.copy(alpha = 0.85f)).padding(horizontal = 6.dp, vertical = 2.dp)) {
+                Text(stringResource(R.string.label_preview_format), color = LocalAccentOnCover.current, style = MaterialTheme.typography.labelLarge)
+            }
+            LinearProgressIndicator(
+                progress = { 0.6f },
+                modifier = Modifier.fillMaxWidth(),
+                color = LocalAccent.current,
+                trackColor = LocalAccent.current.copy(alpha = 0.2f),
+            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.tertiaryContainer), contentAlignment = Alignment.Center) {
+                    Icon(painterResource(R.drawable.ic_graphic_eq), contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer)
+                }
+                Text(stringResource(R.string.title_replaygain), style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
+    }
+}
+
+/** A row of color swatches, and below it a field for a hex value when [withHexField] is set. */
+@Composable
+private fun AccentPicker(swatches: List<Color>, chosen: Color, withHexField: Boolean, onChoose: (Color) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            swatches.forEach { color ->
+                Swatch(color, selected = chosen.toArgb() == color.toArgb(), description = hex(color), onClick = { onChoose(color) })
+            }
+        }
+        if (withHexField) HexField(chosen, onChoose)
+    }
+}
+
+@Composable
+private fun Swatch(color: Color, selected: Boolean, description: String, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(color)
+            .border(if (selected) BorderStroke(3.dp, MaterialTheme.colorScheme.onSurface) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), CircleShape)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) {
+            Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = if (color.luminance() > 0.5f) Color.Black else Color.White)
+        }
+    }
+}
+
+/** A value typed here is saved as soon as it is a full six-digit hex number. */
+@Composable
+private fun HexField(chosen: Color, onChoose: (Color) -> Unit) {
+    var text by remember(chosen) { mutableStateOf(hex(chosen).removePrefix("#")) }
+    OutlinedTextField(
+        value = text,
+        onValueChange = { input ->
+            val cleaned = input.filter { it.isDigit() || it.lowercaseChar() in 'a'..'f' }.take(6).uppercase()
+            text = cleaned
+            if (cleaned.length == 6) onChoose(Color(0xFF000000L or cleaned.toLong(16)))
+        },
+        label = { Text(stringResource(R.string.label_accent_hex)) },
+        prefix = { Text("#") },
+        singleLine = true,
+        isError = text.isNotEmpty() && text.length < 6,
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+private fun hex(color: Color): String = "#%06X".format(color.toArgb() and 0xFFFFFF)

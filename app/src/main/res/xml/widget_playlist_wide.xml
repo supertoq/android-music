@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Playlist, wide (SPEC-widgets §5): four cells wide, 4×2 by default and 4×1; the width is fixed (see widget_playlist). -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:configure="sh.hnet.music.widget.PlaylistWidgetConfigActivity"
+    android:configure="io.github.supertoq.music.android.widget.PlaylistWidgetConfigActivity"
     android:description="@string/desc_widget_playlist"
     android:initialLayout="@layout/widget_playlist_floating_wide"
     android:maxResizeHeight="150dp"

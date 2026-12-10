@@ -1,0 +1,97 @@
+package io.github.supertoq.music.android.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SliderState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/**
+ * The handle of the volume, equalizer and pre-amp sliders: a ring in the content color, filled with the base's own
+ * color (white on the light base, black on the dark one). The box around it keeps the tall touch area ([height]); the
+ * track runs under the ring (ThickTrack draws the ring over itself once more, so it is on top whatever the slider's order).
+ */
+@Composable
+fun RingThumb(enabled: Boolean = true, height: Dp = 44.dp) {
+    val color = ringColor(enabled)
+    Box(Modifier.size(width = RING_SIZE, height = height), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(RING_SIZE).background(ringFill(), CircleShape).border(RING_STROKE, color, CircleShape))
+    }
+}
+
+/**
+ * The thick line of these sliders: the track at 16 dp, as the equalizer draws it. No tick marks for the steps of a
+ * stepped slider (the volume's): with that many they would run together into a line of their own along the track.
+ *
+ * [range] is the slider's value range (the state doesn't hand it out). Drawn here instead of by SliderDefaults.Track:
+ * both parts run on to the handle's center and the ring is drawn over them, filled, so there is no gap on either side.
+ */
+@Composable
+fun ThickTrack(state: SliderState, range: ClosedFloatingPointRange<Float>, enabled: Boolean = true) {
+    val scheme = MaterialTheme.colorScheme
+    val active = if (enabled) scheme.primary else scheme.onSurface.copy(alpha = 0.38f)
+    // On the light base the default (the secondary container) is as light as the surface it sits on, the volume's pop-up
+    val inactive = when {
+        !enabled -> scheme.onSurface.copy(alpha = 0.12f)
+        scheme.surface.luminance() > 0.5f -> scheme.outline.copy(alpha = 0.45f)
+        else -> scheme.secondaryContainer
+    }
+    val ringColor = ringColor(enabled)
+    val fill = ringFill()
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(16.dp)
+            .drawBehind {
+                val ring = RING_SIZE.toPx()
+                val fraction = ((state.value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
+                // The slider keeps the track half a handle in from its ends, so the handle's center lies on the track itself
+                val center = size.width * fraction
+                val outer = CornerRadius(size.height / 2)
+                val inner = CornerRadius(2.dp.toPx())
+                fun bar(left: Float, right: Float, leftCorner: CornerRadius, rightCorner: CornerRadius, color: Color) {
+                    drawPath(
+                        Path().apply {
+                            addRoundRect(RoundRect(left, 0f, right, size.height, leftCorner, rightCorner, rightCorner, leftCorner))
+                        },
+                        color,
+                    )
+                }
+                if (center > 0f) bar(0f, center, outer, inner, active)
+                if (center < size.width) bar(center, size.width, inner, outer, inactive)
+                // The ring over both, as RingThumb draws it
+                val stroke = RING_STROKE.toPx()
+                val middle = Offset(center, size.height / 2)
+                drawCircle(fill, radius = ring / 2, center = middle)
+                drawCircle(ringColor, radius = ring / 2 - stroke / 2, center = middle, style = Stroke(stroke))
+            },
+    )
+}
+
+@Composable
+private fun ringColor(enabled: Boolean): Color =
+    if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+
+/** White inside the ring on the light base, black on the dark one. */
+@Composable
+private fun ringFill(): Color = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color.White else Color.Black
+
+private val RING_SIZE = 20.dp
+private val RING_STROKE = 2.dp
