@@ -242,8 +242,9 @@ private fun ColumnScope.Controls(
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 48.dp))
             }
         }
-        // The star lies over the cover now
-        if (track != null) Box(Modifier.align(Alignment.TopEnd).offset(y = 28.dp)) { TrackActions(track, lyricsEnabled, hasLyrics, onGoToArtist, onGoToAlbum, onDetails) }
+        // The star lies over the cover now. 4 dp to the right: the button's 48 dp touch area leaves 4 dp beside its 40 dp,
+        // so its dots stand right over the volume button's symbol
+        if (track != null) Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = 28.dp)) { TrackActions(track, lyricsEnabled, hasLyrics, onGoToArtist, onGoToAlbum, onDetails) }
     }
     Spacer(Modifier.height(8.dp))
     val bitPerfect by (LocalContext.current.applicationContext as MusicApplication).bitPerfect.active.collectAsStateWithLifecycle()
