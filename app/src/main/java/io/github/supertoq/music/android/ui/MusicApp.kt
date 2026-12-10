@@ -251,30 +251,34 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     // How far the sheet must be down when the finger lets go for it to close (without a flick)
     val closeDistance = with(LocalDensity.current) { CLOSE_DISTANCE.toPx() }
     val dragVelocity = remember { VelocityTracker() }
-    // The node the gesture sits on: it moves down with the sheet
+    // The nodes the gestures sit on: the cover (it moves down with the sheet) and the mini player
     val dragNode = remember { arrayOfNulls<LayoutCoordinates>(1) }
-    // Swipe down on the cover closes now playing. The sheet follows the finger a little more slowly than it moves
-    // (DRAG_RESISTANCE) and runs softly after it (FOLLOW_SECONDS), and after letting go it glides to the end or back; a quick
-    // flick down closes it, one up keeps it open. A hand laid on it while it still glides takes it over from where it is
-    val dragToClose = Modifier
-        .onGloballyPositioned { dragNode[0] = it }
+    val miniDragNode = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    // The sheet on a finger, in both directions: a swipe down on the cover closes now playing, a swipe up on the mini
+    // player pulls it out. The sheet follows the finger a little more slowly than it moves (DRAG_RESISTANCE) and runs
+    // softly after it (FOLLOW_SECONDS), and after letting go it glides to the end or back; a quick flick decides at once.
+    // A hand laid on it while it still glides takes it over from where it is
+    fun sheetDrag(node: Array<LayoutCoordinates?>): Modifier = Modifier
+        .onGloballyPositioned { node[0] = it }
         .pointerInput(Unit) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
-                // The finger is followed in the window's coordinates, not the node's own: the node moves down with the
+                // The finger is followed in the window's coordinates, not the node's own: the cover moves down with the
                 // sheet, so its own coordinates would swallow part of the finger's way
-                fun windowY(position: Offset): Float = dragNode[0]?.takeIf { it.isAttached }?.localToRoot(position)?.y ?: position.y
+                fun windowY(position: Offset): Float = node[0]?.takeIf { it.isAttached }?.localToRoot(position)?.y ?: position.y
                 val height = sheetHeight.toFloat()
                 if (height <= 0f) return@awaitEachGesture
-                // A swipe up on a sheet that is fully open has nothing to do: it is left alone
-                val atRest = !sheet.isRunning && sheet.value <= 0f
-                var upwardAtRest = false
+                // Nothing to do: a swipe up on a sheet fully open, or one down on the mini player with the sheet closed
+                val atOpen = !sheet.isRunning && sheet.value <= 0f
+                val atClosed = !sheet.isRunning && sheet.value >= 1f
+                var nothingToDo = false
                 val slop = awaitVerticalTouchSlopOrCancellation(down.id) { change, over ->
-                    if (atRest && over < 0f) upwardAtRest = true else change.consume()
+                    if ((atOpen && over < 0f) || (atClosed && over > 0f)) nothingToDo = true else change.consume()
                 } ?: return@awaitEachGesture
-                if (upwardAtRest) return@awaitEachGesture
-                // From where the sheet is now (it may be gliding): it never jumps
+                if (nothingToDo) return@awaitEachGesture
+                // From where the sheet is now (it may be gliding): it never jumps. Started closed = pulled out from the mini player
                 val start = sheet.value
+                val opening = start >= 1f
                 val maxDrag = height / DRAG_RESISTANCE
                 val baseDrag = start * maxDrag
                 val originY = windowY(slop.position)
@@ -306,9 +310,11 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                         // From where the sheet is, not from where the finger was
                         follower.cancelAndJoin()
                         playerOpen = !close
-                        sheet.animateTo(if (close) 1f else 0f, tween(if (close) CLOSE_MS else BACK_MS, easing = SETTLE_EASING))
+                        sheet.animateTo(if (close) 1f else 0f, tween(if (close) CLOSE_MS else if (opening) OPEN_MS else BACK_MS, easing = SETTLE_EASING))
                     }
                 }
+                // Pulled out far enough (or down far enough) for the sheet to go on by itself
+                fun farEnough(): Boolean = if (opening) (1f - progress) * height > closeDistance else progress * height > closeDistance
                 try {
                     // Within 0 and the full way: a finger that goes on past it and turns back is followed at once
                     val finished = verticalDrag(slop.id) { change ->
@@ -318,13 +324,20 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                         progress = ((baseDrag + (y - originY)).coerceIn(0f, maxDrag) * DRAG_RESISTANCE / height).coerceIn(0f, 1f)
                     }
                     val speed = dragVelocity.calculateVelocity().y
-                    settle(finished && (speed > flingSpeed || (speed > -flingSpeed && progress * height > closeDistance)))
+                    val close = if (opening) {
+                        !(finished && (speed < -flingSpeed || (speed < flingSpeed && farEnough())))
+                    } else {
+                        finished && (speed > flingSpeed || (speed > -flingSpeed && farEnough()))
+                    }
+                    settle(close)
                 } finally {
                     // The gesture was torn down (recomposed away, canceled by the system): never stay half way
-                    if (!settled) settle(progress * height > closeDistance)
+                    if (!settled) settle(if (opening) !farEnough() else farEnough())
                 }
             }
         }
+    val dragToClose = sheetDrag(dragNode)
+    val dragToOpen = sheetDrag(miniDragNode)
     val goToArtist: (String) -> Unit = { name ->
         closeNowPlaying()
         tab = Tab.LIBRARY
@@ -427,7 +440,8 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     val bottomOverlay = if (miniShown) miniHeight else 0.dp
     CompositionLocalProvider(LocalAddToPlaylist provides { addRequest = it }, LocalStarring provides starring, LocalBottomOverlay provides bottomOverlay) {
     SharedTransitionLayout {
-    Box(Modifier.fillMaxSize()) {
+    // Its height is the sheet's: known before now playing was ever shown, for a pull from the mini player
+    Box(Modifier.fillMaxSize().onSizeChanged { if (it.height > 0) sheetHeight = it.height }) {
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         snackbarHost = {
@@ -441,7 +455,8 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                 // Under now playing: it shows as the sheet goes down and through it as it fades; left out while the sheet
                 // is fully open and at rest
                 if (miniShown && currentTrack != null && !playerCovers) {
-                    Box(Modifier.onSizeChanged { if (it.height > 0) miniHeight = with(density) { it.height.toDp() } }) {
+                    // A swipe up pulls now playing out with the finger, a tap opens it
+                    Box(Modifier.onSizeChanged { if (it.height > 0) miniHeight = with(density) { it.height.toDp() } }.then(dragToOpen)) {
                         MiniPlayer(
                             track = currentTrack,
                             state = playerState,
@@ -857,11 +872,11 @@ private fun PlaybackProblem.Kind.message(): Int = when (this) {
     PlaybackProblem.Kind.NOTHING_PLAYS -> R.string.error_play_nothing
 }
 
-/** How much of a finger's way down the closing of now playing follows: below 1, the screen moves a little slower than the finger. */
-private const val DRAG_RESISTANCE = 0.85f
+/** How much of a finger's way the sheet follows, up and down: below 1, it moves a little slower than the finger. */
+private const val DRAG_RESISTANCE = 0.93f
 
 /** The glide after letting go: quick start, long soft end. */
 private val SETTLE_EASING = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
-/** How quickly the screen catches up with the finger while closing: the time in which it covers about two thirds of the way left. */
-private const val FOLLOW_SECONDS = 0.04f
+/** How quickly the sheet catches up with the finger: the time in which it covers about two thirds of the way left. */
+private const val FOLLOW_SECONDS = 0.028f
