@@ -31,6 +31,10 @@ private const val LAST_USED = "LAST_USED"
 /** The lyrics' text size (a factor of the normal one) and the opacity of their background, as Settings › Lyrics offers them. */
 val LYRICS_TEXT_SCALE_RANGE = 0.8f..1.2f
 const val LYRICS_TEXT_SCALE_DEFAULT = 1f
+
+/** Settings › Appearance › Now playing sheet: 1 soft … 5 exact. */
+val SHEET_FOLLOW_STEPS = 1..5
+const val SHEET_FOLLOW_DEFAULT = 3
 val LYRICS_OPACITY_RANGE = 0.5f..1f
 const val LYRICS_OPACITY_DEFAULT = 0.7f
 
@@ -46,6 +50,13 @@ val DSD_PCM_RATES = listOf(88_200, 176_400)
 /** Choices the user made in the UI that outlive the process (app-private, not backed up). */
 class Preferences(private val context: Context) {
     private val formatLabelPositionKey = stringPreferencesKey("format_label_position")
+
+    // How closely the now playing sheet follows the finger: a step of SHEET_FOLLOW_STEPS, 1 soft to 5 exact
+    private val sheetFollowKey = intPreferencesKey("sheet_follow")
+
+    val sheetFollow: Flow<Int> = context.settings.data.map { (it[sheetFollowKey] ?: SHEET_FOLLOW_DEFAULT).coerceIn(SHEET_FOLLOW_STEPS) }
+
+    suspend fun setSheetFollow(step: Int) = context.settings.edit { it[sheetFollowKey] = step.coerceIn(SHEET_FOLLOW_STEPS) }
 
     /** Where the player page shows the file's format: between cover and title (the default) or over the cover. */
     val formatLabelPosition: Flow<FormatLabelPosition> = context.settings.data.map { prefs ->
@@ -205,6 +216,7 @@ class Preferences(private val context: Context) {
                 accentColor = prefs[appearanceAccent1Key]?.let(::hexOf),
                 inMusicColor = prefs[appearanceAccent2Key]?.let(::hexOf),
                 codecLabel = prefs[formatLabelPositionKey],
+                sheetFollow = prefs[sheetFollowKey],
             ),
             lyrics = BackupSettings.Lyrics(enabled = prefs[lyricsEnabledKey], textScale = prefs[lyricsTextScaleKey], opacity = prefs[lyricsOpacityKey]),
         )
@@ -229,6 +241,7 @@ class Preferences(private val context: Context) {
         val appearanceBefore = if (backup.appearance == null) {
             Triple(prefs[appearanceBaseKey], prefs[appearanceAccent1Key] to prefs[appearanceAccent2Key], prefs[formatLabelPositionKey])
         } else null
+        val sheetFollowBefore = if (backup.appearance == null) prefs[sheetFollowKey] else null
         // A backup carries the lyrics switch, text size and opacity (each only once it was added): what it lacks is left as it is,
         // and so are the extra lyrics folders, which belong to this phone's storage
         val lyricsBefore = listOf(prefs[lyricsTextScaleKey], prefs[lyricsOpacityKey], prefs[lyricsFoldersKey], prefs[lyricsEnabledKey])
@@ -245,11 +258,13 @@ class Preferences(private val context: Context) {
             appearanceBefore.second.second?.let { prefs[appearanceAccent2Key] = it }
             appearanceBefore.third?.let { prefs[formatLabelPositionKey] = it }
         }
+        sheetFollowBefore?.let { prefs[sheetFollowKey] = it }
         backup.appearance?.let { appearance ->
             appearance.theme?.takeIf { name -> AppBase.entries.any { it.name == name } }?.let { prefs[appearanceBaseKey] = it }
             colorOf(appearance.accentColor)?.let { prefs[appearanceAccent1Key] = it }
             colorOf(appearance.inMusicColor)?.let { prefs[appearanceAccent2Key] = it }
             appearance.codecLabel?.takeIf { name -> FormatLabelPosition.entries.any { it.name == name } }?.let { prefs[formatLabelPositionKey] = it }
+            appearance.sheetFollow?.takeIf { it in SHEET_FOLLOW_STEPS }?.let { prefs[sheetFollowKey] = it }
         }
         backup.sorts.albums?.let { prefs[albumSortKey] = it }
         backup.sorts.tracks?.let { prefs[trackSortKey] = it }

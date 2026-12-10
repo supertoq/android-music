@@ -76,6 +76,7 @@ data class BackupSettings(
         val accentColor: String? = null,
         val inMusicColor: String? = null,
         val codecLabel: String? = null,
+        val sheetFollow: Int? = null,
     )
 
     @Serializable

@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package io.github.supertoq.music.android.ui.settings
 
@@ -66,6 +66,14 @@ import io.github.supertoq.music.android.ui.theme.LocalAccent
 import io.github.supertoq.music.android.ui.theme.LocalAccentOnCover
 import io.github.supertoq.music.android.ui.theme.SecondAccentColor
 import io.github.supertoq.music.android.ui.theme.SecondAccentColorLight
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
+import kotlin.math.roundToInt
+import io.github.supertoq.music.android.SHEET_FOLLOW_DEFAULT
+import io.github.supertoq.music.android.SHEET_FOLLOW_STEPS
+import io.github.supertoq.music.android.ui.components.RingThumb
+import io.github.supertoq.music.android.ui.components.ThickTrack
 
 /** The colors on offer for Accent Color, drawn as they are on either base. */
 private val SWATCHES = listOf(AccentColor) + listOf(
@@ -84,6 +92,7 @@ fun AppearanceScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val appearance by preferences.appearance.collectAsStateWithLifecycle(AppearanceSettings())
     val formatPosition by preferences.formatLabelPosition.collectAsStateWithLifecycle(FormatLabelPosition.ABOVE_TITLE)
+    val sheetFollow by preferences.sheetFollow.collectAsStateWithLifecycle(SHEET_FOLLOW_DEFAULT)
     SettingsPage(title = stringResource(R.string.title_settings_appearance), onBack = onBack) {
         Column(Modifier.selectableGroup()) {
             SettingsGroup(stringResource(R.string.title_appearance_base)) {
@@ -137,6 +146,13 @@ fun AppearanceScreen(onBack: () -> Unit) {
                 }
             }
         }
+        // How closely now playing follows the finger when it is swiped up out of the mini player or down to close
+        Column(Modifier.padding(top = 16.dp)) {
+            SettingsGroupHeader(stringResource(R.string.title_sheet_follow))
+            ColorSection(title = null, description = stringResource(R.string.desc_sheet_follow)) {
+                SheetFollowSlider(sheetFollow, label = stringResource(R.string.title_sheet_follow), onChange = { scope.launch { preferences.setSheetFollow(it) } })
+            }
+        }
         OutlinedButton(
             onClick = { scope.launch { preferences.resetAppearanceColors() } },
             modifier = Modifier.padding(top = 16.dp, bottom = 24.dp),
@@ -159,6 +175,27 @@ private fun ColorSection(title: String?, description: String?, content: @Composa
             if (title != null) Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { heading() })
             if (description != null) Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             content()
+        }
+    }
+}
+
+/** The steps of [SHEET_FOLLOW_STEPS], Soft at the left and Exact at the right; saved when the finger lets go. */
+@Composable
+private fun SheetFollowSlider(saved: Int, label: String, onChange: (Int) -> Unit) {
+    val range = SHEET_FOLLOW_STEPS.first.toFloat()..SHEET_FOLLOW_STEPS.last.toFloat()
+    val slider = remember(saved) { SliderState(value = saved.toFloat(), steps = SHEET_FOLLOW_STEPS.count() - 2, trackRange = range) }
+    Column {
+        Slider(
+            state = slider,
+            onValueChange = { slider.value = it.roundToInt().toFloat() },
+            onValueChangeFinished = { onChange(slider.value.roundToInt()) },
+            thumb = { RingThumb() },
+            track = { ThickTrack(it, range) },
+            modifier = Modifier.semantics { contentDescription = label },
+        )
+        Row(Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.label_sheet_follow_soft), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.label_sheet_follow_exact), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -105,6 +105,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import io.github.supertoq.music.android.MusicApplication
+import io.github.supertoq.music.android.SHEET_FOLLOW_STEPS
+import io.github.supertoq.music.android.SHEET_FOLLOW_DEFAULT
 import io.github.supertoq.music.android.R
 import io.github.supertoq.music.android.about.WhatsNew
 import io.github.supertoq.music.android.data.LibraryTrack
@@ -251,12 +253,14 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     // How far the sheet must be down when the finger lets go for it to close (without a flick)
     val closeDistance = with(LocalDensity.current) { CLOSE_DISTANCE.toPx() }
     val dragVelocity = remember { VelocityTracker() }
+    // Settings › Appearance › Now playing sheet; a gesture takes the step in force when it starts
+    val sheetFollowStep by app.preferences.sheetFollow.collectAsStateWithLifecycle(SHEET_FOLLOW_DEFAULT)
     // The nodes the gestures sit on: the cover (it moves down with the sheet) and the mini player
     val dragNode = remember { arrayOfNulls<LayoutCoordinates>(1) }
     val miniDragNode = remember { arrayOfNulls<LayoutCoordinates>(1) }
     // The sheet on a finger, in both directions: a swipe down on the cover closes now playing, a swipe up on the mini
-    // player pulls it out. The sheet follows the finger a little more slowly than it moves (DRAG_RESISTANCE) and runs
-    // softly after it (FOLLOW_SECONDS), and after letting go it glides to the end or back; a quick flick decides at once.
+    // player pulls it out. The sheet follows the finger a little more slowly than it moves (its step's resistance) and
+    // runs softly after it (its follow time), and after letting go it glides to the end or back; a quick flick decides at once.
     // A hand laid on it while it still glides takes it over from where it is
     fun sheetDrag(node: Array<LayoutCoordinates?>): Modifier = Modifier
         .onGloballyPositioned { node[0] = it }
@@ -276,10 +280,11 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                     if ((atOpen && over < 0f) || (atClosed && over > 0f)) nothingToDo = true else change.consume()
                 } ?: return@awaitEachGesture
                 if (nothingToDo) return@awaitEachGesture
+                val follow = SheetFollow.of(sheetFollowStep)
                 // From where the sheet is now (it may be gliding): it never jumps. Started closed = pulled out from the mini player
                 val start = sheet.value
                 val opening = start >= 1f
-                val maxDrag = height / DRAG_RESISTANCE
+                val maxDrag = height / follow.resistance
                 val baseDrag = start * maxDrag
                 val originY = windowY(slop.position)
                 dragVelocity.resetTracking()
@@ -297,7 +302,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                         val seconds = (now - last) / 1_000_000_000f
                         last = now
                         // A fixed share of the remaining way per time (not per frame), so it is the same on 60 and 120 Hz
-                        val next = if (abs(progress - shown) < 0.0005f) progress else shown + (progress - shown) * (1f - exp(-seconds / FOLLOW_SECONDS))
+                        val next = if (abs(progress - shown) < 0.0005f) progress else shown + (progress - shown) * (1f - exp(-seconds / follow.seconds))
                         if (next != shown) {
                             shown = next
                             sheet.snapTo(shown)
@@ -321,7 +326,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                         change.consume()
                         val y = windowY(change.position)
                         dragVelocity.addPosition(change.uptimeMillis, Offset(0f, y))
-                        progress = ((baseDrag + (y - originY)).coerceIn(0f, maxDrag) * DRAG_RESISTANCE / height).coerceIn(0f, 1f)
+                        progress = ((baseDrag + (y - originY)).coerceIn(0f, maxDrag) * follow.resistance / height).coerceIn(0f, 1f)
                     }
                     val speed = dragVelocity.calculateVelocity().y
                     val close = if (opening) {
@@ -872,11 +877,25 @@ private fun PlaybackProblem.Kind.message(): Int = when (this) {
     PlaybackProblem.Kind.NOTHING_PLAYS -> R.string.error_play_nothing
 }
 
-/** How much of a finger's way the sheet follows, up and down: below 1, it moves a little slower than the finger. */
-private const val DRAG_RESISTANCE = 0.93f
+/**
+ * How closely the now playing sheet follows the finger, up and down, at each step of Settings › Appearance › Now playing
+ * sheet (1 soft … 5 exact): [resistance] the share of the finger's way it moves (below 1 a little slower than the
+ * finger), [seconds] how quickly it catches up (the time in which it covers about two thirds of the way left). Never
+ * quite 0 at Exact: the small smoothing keeps a shaking hand from shaking the sheet
+ */
+private class SheetFollow(val resistance: Float, val seconds: Float) {
+    companion object {
+        private val steps = listOf(
+            SheetFollow(0.85f, 0.040f),
+            SheetFollow(0.89f, 0.034f),
+            SheetFollow(0.93f, 0.028f),
+            SheetFollow(0.96f, 0.021f),
+            SheetFollow(1.00f, 0.015f),
+        )
+
+        fun of(step: Int): SheetFollow = steps[(step.coerceIn(SHEET_FOLLOW_STEPS) - 1)]
+    }
+}
 
 /** The glide after letting go: quick start, long soft end. */
 private val SETTLE_EASING = CubicBezierEasing(0.2f, 0f, 0f, 1f)
-
-/** How quickly the sheet catches up with the finger: the time in which it covers about two thirds of the way left. */
-private const val FOLLOW_SECONDS = 0.028f

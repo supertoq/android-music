@@ -381,7 +381,7 @@
     <string name="title_settings_group_app">App</string>
     <string name="title_settings_group_data">Data</string>
     <string name="title_settings_appearance">Appearance</string>
-    <string name="desc_settings_appearance_row">Change the app\u2019s theme and colors</string>
+    <string name="desc_settings_appearance_row">Personalize the app\u2019s look and behavior</string>
     <string name="title_settings_lyrics">Lyrics</string>
     <string name="desc_settings_lyrics_row">Show lyrics from .lrc files</string>
     <string name="desc_lyrics_page">Lyrics are read from .lrc files stored with your music. Nothing is loaded from the internet.</string>
@@ -401,6 +401,10 @@
     <string name="title_appearance_base">Theme</string>
     <string name="title_appearance_preview">Preview</string>
     <string name="title_format_label">Codec label</string>
+    <string name="title_sheet_follow">Now playing sheet</string>
+    <string name="desc_sheet_follow">How closely it follows your finger</string>
+    <string name="label_sheet_follow_soft">Soft</string>
+    <string name="label_sheet_follow_exact">Exact</string>
     <string name="label_format_on_cover">On the cover</string>
     <string name="label_format_above_title">Between cover and title</string>
     <string name="desc_appearance_icon">The app icon changes with the theme.\n(The app\'s screen will close when you switch.)</string>
