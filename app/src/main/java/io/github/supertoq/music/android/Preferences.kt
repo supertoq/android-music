@@ -28,15 +28,23 @@ private val Context.settings by preferencesDataStore("settings")
 
 private const val LAST_USED = "LAST_USED"
 
-/** The lyrics' text size (a factor of the normal one) and the opacity of their background, as Settings › Lyrics offers them. */
-val LYRICS_TEXT_SCALE_RANGE = 0.8f..1.2f
-const val LYRICS_TEXT_SCALE_DEFAULT = 1f
+/**
+ * The lyrics' text size (a factor of the normal one) and the opacity of their background, as Settings › Lyrics offers
+ * them: in steps of [LYRICS_STEP] (10 %), five each
+ */
+val LYRICS_TEXT_SCALE_RANGE = 0.7f..1.1f
+const val LYRICS_TEXT_SCALE_DEFAULT = 0.9f
+val LYRICS_OPACITY_RANGE = 0.5f..0.9f
+const val LYRICS_OPACITY_DEFAULT = 0.7f
+const val LYRICS_STEP = 0.1f
+
+/** A lyrics value within [range] and on its 10 % steps (a value stored by an earlier version may lie between or beyond them). */
+fun lyricsStep(value: Float, range: ClosedFloatingPointRange<Float>): Float =
+    (Math.round(value / LYRICS_STEP) / (1f / LYRICS_STEP)).coerceIn(range)
 
 /** Settings › Appearance › Now playing sheet: 1 soft … 5 exact. */
 val SHEET_FOLLOW_STEPS = 1..5
 const val SHEET_FOLLOW_DEFAULT = 3
-val LYRICS_OPACITY_RANGE = 0.5f..1f
-const val LYRICS_OPACITY_DEFAULT = 0.7f
 
 /** How many folders besides the album's own can be searched for .lrc files (prepared, not offered yet). */
 const val MAX_LYRICS_FOLDERS = 2
@@ -77,14 +85,14 @@ class Preferences(private val context: Context) {
     private val lyricsFoldersKey = stringPreferencesKey("lyrics_folders")
 
     /** Settings › Lyrics: the size of the lyrics' text as a factor of the normal one. */
-    val lyricsTextScale: Flow<Float> = context.settings.data.map { (it[lyricsTextScaleKey] ?: LYRICS_TEXT_SCALE_DEFAULT).coerceIn(LYRICS_TEXT_SCALE_RANGE) }
+    val lyricsTextScale: Flow<Float> = context.settings.data.map { lyricsStep(it[lyricsTextScaleKey] ?: LYRICS_TEXT_SCALE_DEFAULT, LYRICS_TEXT_SCALE_RANGE) }
 
-    suspend fun setLyricsTextScale(scale: Float) = context.settings.edit { it[lyricsTextScaleKey] = scale.coerceIn(LYRICS_TEXT_SCALE_RANGE) }
+    suspend fun setLyricsTextScale(scale: Float) = context.settings.edit { it[lyricsTextScaleKey] = lyricsStep(scale, LYRICS_TEXT_SCALE_RANGE) }
 
     /** Settings › Lyrics: how opaque the background of the lyrics over the cover is. */
-    val lyricsOpacity: Flow<Float> = context.settings.data.map { (it[lyricsOpacityKey] ?: LYRICS_OPACITY_DEFAULT).coerceIn(LYRICS_OPACITY_RANGE) }
+    val lyricsOpacity: Flow<Float> = context.settings.data.map { lyricsStep(it[lyricsOpacityKey] ?: LYRICS_OPACITY_DEFAULT, LYRICS_OPACITY_RANGE) }
 
-    suspend fun setLyricsOpacity(opacity: Float) = context.settings.edit { it[lyricsOpacityKey] = opacity.coerceIn(LYRICS_OPACITY_RANGE) }
+    suspend fun setLyricsOpacity(opacity: Float) = context.settings.edit { it[lyricsOpacityKey] = lyricsStep(opacity, LYRICS_OPACITY_RANGE) }
 
     /**
      * Prepared for a later version (Settings › Lyrics shows no way to add one yet): the folders to look for .lrc files in
@@ -247,8 +255,8 @@ class Preferences(private val context: Context) {
         val lyricsBefore = listOf(prefs[lyricsTextScaleKey], prefs[lyricsOpacityKey], prefs[lyricsFoldersKey], prefs[lyricsEnabledKey])
         prefs.clear()
         lastView?.let { prefs[lastViewKey] = it }
-        (backup.lyrics?.textScale?.coerceIn(LYRICS_TEXT_SCALE_RANGE) ?: lyricsBefore[0] as Float?)?.let { prefs[lyricsTextScaleKey] = it }
-        (backup.lyrics?.opacity?.coerceIn(LYRICS_OPACITY_RANGE) ?: lyricsBefore[1] as Float?)?.let { prefs[lyricsOpacityKey] = it }
+        (backup.lyrics?.textScale?.let { lyricsStep(it, LYRICS_TEXT_SCALE_RANGE) } ?: lyricsBefore[0] as Float?)?.let { prefs[lyricsTextScaleKey] = it }
+        (backup.lyrics?.opacity?.let { lyricsStep(it, LYRICS_OPACITY_RANGE) } ?: lyricsBefore[1] as Float?)?.let { prefs[lyricsOpacityKey] = it }
         (lyricsBefore[2] as String?)?.let { prefs[lyricsFoldersKey] = it }
         (backup.lyrics?.enabled ?: lyricsBefore[3] as Boolean?)?.let { prefs[lyricsEnabledKey] = it }
         (backup.albumsAsList ?: albumsAsListBefore)?.let { prefs[albumsAsListKey] = it }

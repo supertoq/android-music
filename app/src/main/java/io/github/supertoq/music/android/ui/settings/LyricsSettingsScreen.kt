@@ -28,6 +28,8 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import io.github.supertoq.music.android.LYRICS_OPACITY_RANGE
 import io.github.supertoq.music.android.LYRICS_TEXT_SCALE_RANGE
+import io.github.supertoq.music.android.LYRICS_STEP
+import io.github.supertoq.music.android.lyricsStep
 import io.github.supertoq.music.android.MusicApplication
 import io.github.supertoq.music.android.R
 import io.github.supertoq.music.android.ui.components.RingThumb
@@ -100,7 +102,7 @@ fun LyricsSettingsScreen(onBack: () -> Unit) {
     }
 }
 
-/** A value in 5 % steps over [range], shown as a percentage; saved when the finger lets go. */
+/** A value in 10 % steps (LYRICS_STEP) over [range], shown as a percentage; saved when the finger lets go. */
 @Composable
 private fun PercentSliderRow(
     shapes: ListItemShapes,
@@ -110,7 +112,7 @@ private fun PercentSliderRow(
     onChange: (Float) -> Unit,
     description: String? = null,
 ) {
-    val steps = ((range.endInclusive - range.start) * 20).roundToInt() - 1
+    val steps = ((range.endInclusive - range.start) / LYRICS_STEP).roundToInt() - 1
     val slider = remember(saved) { SliderState(value = saved, steps = steps, trackRange = range) }
     val value = slider.value
     Surface(shape = shapes.shape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
@@ -129,7 +131,7 @@ private fun PercentSliderRow(
             }
             Slider(
                 state = slider,
-                onValueChange = { slider.value = (it * 20).roundToInt() / 20f },
+                onValueChange = { slider.value = lyricsStep(it, range) },
                 onValueChangeFinished = { onChange(slider.value) },
                 thumb = { RingThumb(dot = true) },
                 track = { ThickTrack(it, range, stops = steps + 2) },
