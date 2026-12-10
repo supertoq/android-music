@@ -23,7 +23,7 @@ Changes in this repository are my own; they are not part of the original project
 
 Please refer to the original repository for the upstream project, its author and its license.
 
-**Current version**: v0.4.2 (based on HKr’s v0.3.5)
+**Current version**: v0.5.0 (based on HKr’s v0.3.5)
 
 ## Overview
 
@@ -132,4 +132,4 @@ This fork retains the GPL-3.0 license. The original authors retain their copyrig
   
 ##  
 
-_2026-12-09_
+_2026-12-10_
