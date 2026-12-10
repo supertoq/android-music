@@ -57,6 +57,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -240,7 +241,8 @@ fun EqualizerScreen(onBack: () -> Unit, snackbars: SnackbarHostState, messageSco
         }
     }
 
-    BoxWithConstraints {
+    // Clipped: the band's sheet waits closed just below the page and would show under the navigation bar
+    BoxWithConstraints(Modifier.clipToBounds()) {
         // The sheet's top sits just under the curve: the bar, the curve and the sheet's own handle above its content
         val statusBar = if (topInsets) WindowInsets.statusBars.asPaddingValues().calculateTopPadding() else 0.dp
         val sheetHeight = maxHeight - statusBar - TOP_BAR - CURVE_AREA - SHEET_HANDLE
