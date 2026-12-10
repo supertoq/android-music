@@ -1,1 +1,19 @@
+v0.5.0
 
+New:
+
+- You can now open Now Playing by swiping up on the mini player.
+- The precision of how the Now Playing sheet follows your finger can be adjusted in Appearance.
+
+Fixes:
+
+- Equalizer: The band sheet no longer shows under the navigation bar.
+
+Changes:
+
+- Sliders with coarse steps now show a dot for each step.
+- Fine-tuned the visual settings for lyrics.
+- Renamed “In Music” to “Processing” under Output.
+- The Polish translation is retained, but is now AI-generated and unreviewed.
+- The app’s namespace has changed to io.github.supertoq.music.android; old backups are incompatible.
+- Minor adjustments to hint text.

@@ -381,7 +381,7 @@
     <string name="title_settings_group_app">App</string>
     <string name="title_settings_group_data">Data</string>
     <string name="title_settings_appearance">Appearance</string>
-    <string name="desc_settings_appearance_row">Personalize the app\u2019s look and behavior</string>
+    <string name="desc_settings_appearance_row">Personalize look and behavior</string>
     <string name="title_settings_lyrics">Lyrics</string>
     <string name="desc_settings_lyrics_row">Show lyrics from .lrc files</string>
     <string name="desc_lyrics_page">Lyrics are read from .lrc files stored with your music. Nothing is loaded from the internet.</string>
