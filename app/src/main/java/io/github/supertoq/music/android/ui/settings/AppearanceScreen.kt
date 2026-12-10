@@ -189,8 +189,8 @@ private fun SheetFollowSlider(saved: Int, label: String, onChange: (Int) -> Unit
             state = slider,
             onValueChange = { slider.value = it.roundToInt().toFloat() },
             onValueChangeFinished = { onChange(slider.value.roundToInt()) },
-            thumb = { RingThumb() },
-            track = { ThickTrack(it, range) },
+            thumb = { RingThumb(dot = true) },
+            track = { ThickTrack(it, range, stops = SHEET_FOLLOW_STEPS.count()) },
             modifier = Modifier.semantics { contentDescription = label },
         )
         Row(Modifier.fillMaxWidth()) {

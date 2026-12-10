@@ -131,8 +131,8 @@ private fun PercentSliderRow(
                 state = slider,
                 onValueChange = { slider.value = (it * 20).roundToInt() / 20f },
                 onValueChangeFinished = { onChange(slider.value) },
-                thumb = { RingThumb() },
-                track = { ThickTrack(it, range) },
+                thumb = { RingThumb(dot = true) },
+                track = { ThickTrack(it, range, stops = steps + 2) },
             )
         }
     }
