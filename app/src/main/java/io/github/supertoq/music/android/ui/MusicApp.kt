@@ -70,6 +70,7 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
@@ -284,13 +285,16 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                 // From where the sheet is now (it may be gliding): it never jumps. Started closed = pulled out from the mini player
                 val start = sheet.value
                 val opening = start >= 1f
+                // Pulled from the mini player: the sheet's top first glides up to the mini player's top, where the finger
+                // is, and follows it from there (it starts below the mini player and the navigation bar)
+                val from = if (opening) node[0]?.takeIf { it.isAttached }?.positionInRoot()?.y?.let { (it / height).coerceIn(0f, 1f) } ?: start else start
                 val maxDrag = height / follow.resistance
-                val baseDrag = start * maxDrag
+                val baseDrag = from * maxDrag
                 val originY = windowY(slop.position)
                 dragVelocity.resetTracking()
                 dragVelocity.addPosition(slop.uptimeMillis, Offset(0f, originY))
                 // Where the finger would have the sheet; the sheet itself runs after it, so a shaking hand doesn't shake it
-                var progress = start
+                var progress = from
                 var settled = false
                 val follower = scope.launch {
                     // A glide still running stops where it is
@@ -318,8 +322,8 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                         sheet.animateTo(if (close) 1f else 0f, tween(if (close) CLOSE_MS else if (opening) OPEN_MS else BACK_MS, easing = SETTLE_EASING))
                     }
                 }
-                // Pulled out far enough (or down far enough) for the sheet to go on by itself
-                fun farEnough(): Boolean = if (opening) (1f - progress) * height > closeDistance else progress * height > closeDistance
+                // Pulled out far enough (from the mini player's top) or down far enough for the sheet to go on by itself
+                fun farEnough(): Boolean = if (opening) (from - progress) * height > closeDistance else progress * height > closeDistance
                 try {
                     // Within 0 and the full way: a finger that goes on past it and turns back is followed at once
                     val finished = verticalDrag(slop.id) { change ->
