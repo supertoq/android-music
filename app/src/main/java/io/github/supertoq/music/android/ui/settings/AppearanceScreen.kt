@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -26,6 +27,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -84,7 +86,10 @@ private val SWATCHES = listOf(AccentColor) + listOf(
 /** The few colors on offer for "In Music Color": yellow, white, turquoise, blue and pink. */
 private val IN_MUSIC_SWATCHES = listOf(SecondAccentColor) + listOf(0xFFFFFFFF, 0xFF4DD0E1, 0xFF64B5F6).map { Color(it) } + SecondAccentColorLight
 
-/** Settings › Appearance: the base (dark or light), the two accents with a preview, and a way back to the defaults. */
+/**
+ * Settings › Appearance: the base (dark or light), the two accents with a preview and a way back to their defaults, where
+ * the codec label stands, how the Now playing sheet follows the finger, and the decoder in Track details.
+ */
 @Composable
 fun AppearanceScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -93,6 +98,7 @@ fun AppearanceScreen(onBack: () -> Unit) {
     val appearance by preferences.appearance.collectAsStateWithLifecycle(AppearanceSettings())
     val formatPosition by preferences.formatLabelPosition.collectAsStateWithLifecycle(FormatLabelPosition.ABOVE_TITLE)
     val sheetFollow by preferences.sheetFollow.collectAsStateWithLifecycle(SHEET_FOLLOW_DEFAULT)
+    val decoderDetails by preferences.decoderDetails.collectAsStateWithLifecycle(false)
     SettingsPage(title = stringResource(R.string.title_settings_appearance), onBack = onBack) {
         Column(Modifier.selectableGroup()) {
             SettingsGroup(stringResource(R.string.title_appearance_base)) {
@@ -132,6 +138,14 @@ fun AppearanceScreen(onBack: () -> Unit) {
                     )
                 }
             }
+            // Right under the colors it puts back
+            OutlinedButton(
+                onClick = { scope.launch { preferences.resetAppearanceColors() } },
+                modifier = Modifier.padding(top = 8.dp),
+            ) {
+                Icon(painterResource(R.drawable.ic_history), contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(stringResource(R.string.button_reset_colors), modifier = Modifier.padding(start = 8.dp))
+            }
         }
         // The title stands above its card, like a group's
         Column(Modifier.padding(top = 16.dp)) {
@@ -153,12 +167,12 @@ fun AppearanceScreen(onBack: () -> Unit) {
                 SheetFollowSlider(sheetFollow, label = stringResource(R.string.title_sheet_follow), onChange = { scope.launch { preferences.setSheetFollow(it) } })
             }
         }
-        OutlinedButton(
-            onClick = { scope.launch { preferences.resetAppearanceColors() } },
-            modifier = Modifier.padding(top = 16.dp, bottom = 24.dp),
-        ) {
-            Icon(painterResource(R.drawable.ic_history), contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(stringResource(R.string.button_reset_colors), modifier = Modifier.padding(start = 8.dp))
+        // Track details with the decoder group (TrackDetailsScreen)
+        Column(Modifier.padding(top = 16.dp, bottom = 24.dp)) {
+            SettingsGroupHeader(stringResource(R.string.label_decoder_details))
+            ColorSection(title = null, description = null) {
+                CardSwitchRow(stringResource(R.string.desc_decoder_details), checked = decoderDetails, onChange = { on -> scope.launch { preferences.setDecoderDetails(on) } })
+            }
         }
     }
 }
@@ -197,6 +211,18 @@ private fun SheetFollowSlider(saved: Int, label: String, onChange: (Int) -> Unit
             Text(stringResource(R.string.label_sheet_follow_soft), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             Text(stringResource(R.string.label_sheet_follow_exact), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+}
+
+/** A switch on a card: its text, and the switch at the end; the whole row switches it. */
+@Composable
+private fun CardSwitchRow(text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f).padding(end = 16.dp))
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

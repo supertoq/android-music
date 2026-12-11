@@ -3,6 +3,7 @@
 package io.github.supertoq.music.android.playback
 
 import android.content.Context
+import android.media.MediaFormat
 import android.os.Handler
 import androidx.media3.common.C
 import androidx.media3.common.Format
@@ -45,7 +46,11 @@ class ReplayGainRenderersFactory(context: Context, private val sink: ReplayGainS
         // GH #8 – one decoder tested bit for bit everywhere); the track selector takes the renderer with the best support,
         // and of equals (the phone's ALAC decoder handles it too) the first
         out.add(AlacRenderer(eventHandler, eventListener, sink))
-        out.add(ReplayGainRenderer(context, codecAdapterFactory, mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, sink))
+        // The phone's decoders in Music's order: FLAC to Android's own first (PlatformDecoders.preferred)
+        val selector = MediaCodecSelector { mimeType, secure, tunneling ->
+            PlatformDecoders.preferred(mimeType, mediaCodecSelector.getDecoderInfos(mimeType, secure, tunneling)) { it.name }
+        }
+        out.add(ReplayGainRenderer(context, codecAdapterFactory, selector, enableDecoderFallback, eventHandler, eventListener, sink))
     }
 
     companion object {
@@ -83,6 +88,14 @@ private class ReplayGainRenderer(
         gainSink.forgetStreams(this)
         super.onDisabled()
     }
+
+    override fun onOutputFormatChanged(format: Format, mediaFormat: MediaFormat?) {
+        super.onOutputFormatChanged(format, mediaFormat)
+        // Settings › Appearance › Decoder details: the decoder of what super just handed to the sink (none when the
+        // samples go on as read), and the encoding it declared; without one, Media3 takes its output as 16-bit
+        val declared = mediaFormat?.takeIf { it.containsKey(MediaFormat.KEY_PCM_ENCODING) }?.getInteger(MediaFormat.KEY_PCM_ENCODING)
+        DecoderDiagnostics.decoder(codecInfo?.name, declared)
+    }
 }
 
 /** What decides the gain of the queue item [id] plays: its tags and whether its album plays in order. */
@@ -114,6 +127,18 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
 
     /** What the equalizer applies, or null while it is off (SPEC-equalizer §11.1: after ReplayGain). */
     @Volatile var equalizer: EqSettings? = null
+
+    /**
+     * Settings › Playback › Protection: a float stream whose samples can't be audio (SampleGuard) is muted from
+     * that buffer on, until the next stream, and [onInvalidAudio] says so (playback thread): once, and again after
+     * every Play, so nothing goes on playing silently.
+     */
+    @Volatile var sampleGuard = true
+    @Volatile var onInvalidAudio: (() -> Unit)? = null
+    /** The stream delivered samples the guard caught: silence until the next configure. */
+    private var invalid = false
+    /** [onInvalidAudio] was called since the last Play. */
+    private var invalidSaid = false
 
     private val eq = EqProcessor()
     private var channels = 0
@@ -181,6 +206,9 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
         if (encoding != C.ENCODING_INVALID) eq.configure(format.sampleRate, channels)
         // Decided here, per stream; the output is opened to match when this stream's first sample is due
         exact = bitPerfect?.prepare(format.sampleRate, exactBits(encoding), channels) == true
+        invalid = false
+        invalidSaid = false
+        DecoderDiagnostics.stream(format.pcmEncoding, format.sampleRate, format.channelCount)
         if (encoding == C.ENCODING_INVALID) {
             super.configure(audioSinkConfig)
         } else {
@@ -198,12 +226,26 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
 
     override fun handleBuffer(buffer: ByteBuffer, presentationTimeUs: Long, encodedAccessUnitCount: Int): Boolean {
         if (encoding == C.ENCODING_INVALID) return super.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
+        // A new buffer of a float stream is checked once (not one coming back unfinished): integers marked as float
+        // would be loud noise, and poison the equalizer's filters
+        if (sampleGuard && encoding == C.ENCODING_PCM_FLOAT && !invalid && !passing &&
+            (buffer !== source || presentationTimeUs != sourceTimeUs) && !SampleGuard.isAudio(buffer)
+        ) {
+            invalid = true
+            eq.reset()
+            DecoderDiagnostics.invalid()
+        }
+        val muted = invalid && sampleGuard
+        if (muted && !invalidSaid) {
+            invalidSaid = true
+            onInvalidAudio?.invoke()
+        }
         eq.set(if (exact) null else equalizer)
         val applied = if (exact) 1f else gain
         // Already float and nothing to do (ReplayGain off or 0 dB, equalizer off): passed on as it is, no
         // copy. A buffer the real sink has begun stays its own until it has taken all of it: the sink
         // refuses another buffer in its place, so the equalizer switched on meanwhile starts with the next
-        if (passing || (encoding == C.ENCODING_PCM_FLOAT && applied == 1f && (exact || eq.idle) && source == null)) {
+        if (passing || (encoding == C.ENCODING_PCM_FLOAT && applied == 1f && (exact || eq.idle) && source == null && !muted)) {
             // Measured once, as it comes (a buffer the sink hasn't finished comes back from where it stopped)
             if (LevelMeter.enabled && !passing && presentationTimeUs != tappedTimeUs) {
                 tappedTimeUs = presentationTimeUs
@@ -221,7 +263,7 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
             // DoP carries DSD, not levels: the meter stays empty (checked before converting, on the input)
             val dop = LevelMeter.enabled && encoding == C.ENCODING_PCM_24BIT && sampleRate >= DOP_MIN_RATE && channels > 0 &&
                 BitPerfect.isDop24(buffer, channels)
-            convert(buffer, inBytes, applied)
+            convert(buffer, inBytes, applied, muted)
             source = buffer
             sourceTimeUs = presentationTimeUs
             sourceStart = buffer.position()
@@ -237,11 +279,17 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
         return done
     }
 
-    private fun convert(input: ByteBuffer, inBytes: Int, g: Float) {
+    private fun convert(input: ByteBuffer, inBytes: Int, g: Float, muted: Boolean) {
         val samples = input.remaining() / inBytes
         if (converted.capacity() < samples * 4) converted = ByteBuffer.allocateDirect(samples * 4).order(ByteOrder.nativeOrder())
         converted.clear()
         converted.order(ByteOrder.nativeOrder())
+        // Caught by the sample guard: silence of the same length, past the equalizer
+        if (muted) {
+            repeat(samples) { converted.putFloat(0f) }
+            converted.flip()
+            return
+        }
         val src = input.duplicate().order(ByteOrder.LITTLE_ENDIAN)
         when (encoding) {
             C.ENCODING_PCM_FLOAT -> repeat(samples) { converted.putFloat(src.getFloat() * g) }
@@ -277,6 +325,8 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
     }
 
     override fun play() {
+        // Play on a stream the guard muted: stopped and said again
+        invalidSaid = false
         super.play()
         // The clock from before the pause would run ahead: it waits for the sink's position
         LevelMeter.stopClock()

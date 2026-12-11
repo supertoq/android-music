@@ -70,7 +70,8 @@ private fun ReplayGainMode.description(): Int = when (this) {
 }
 
 /**
- * Settings › Playback (SPEC §11.4): ReplayGain mode, the volume options it uses, and the PCM rate for DSD.
+ * Settings › Playback (SPEC §11.4): ReplayGain mode, the volume options it uses, the PCM rate for DSD, soft Pause and
+ * Play, Protection (invalid audio muted) and play counts.
  *
  * @param atDsd Opens scrolled to the DSD group, from the output page's DSD step (owner's decision 27.11.2026)
  */
@@ -83,6 +84,7 @@ fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd:
     val dsdBoost by preferences.dsdBoost.collectAsStateWithLifecycle(true)
     val countPlays by preferences.countPlays.collectAsStateWithLifecycle(true)
     val softPause by preferences.softPause.collectAsStateWithLifecycle(true)
+    val sampleGuard by preferences.sampleGuard.collectAsStateWithLifecycle(true)
     var choosingDsdRate by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val groupLabel = stringResource(R.string.title_replaygain)
@@ -176,6 +178,20 @@ fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd:
             }
         }
         SettingsNote(stringResource(R.string.msg_soft_pause))
+        SettingsGroup(stringResource(R.string.title_protection)) {
+            row { shapes ->
+                SegmentedListItem(
+                    checked = sampleGuard,
+                    onCheckedChange = { on -> scope.launch { preferences.setSampleGuard(on) } },
+                    shapes = shapes,
+                    colors = settingsRowColors(),
+                    trailingContent = { Switch(checked = sampleGuard, onCheckedChange = null) },
+                    supportingContent = { Text(stringResource(R.string.desc_sample_guard)) },
+                ) {
+                    Text(stringResource(R.string.label_sample_guard))
+                }
+            }
+        }
         SettingsGroup(stringResource(R.string.title_play_counts)) {
             row { shapes ->
                 SegmentedListItem(

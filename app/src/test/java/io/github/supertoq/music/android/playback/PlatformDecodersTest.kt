@@ -20,4 +20,19 @@ class PlatformDecodersTest {
         assertTrue(PlatformDecoders.isPlausible(aosp))
         assertFalse(PlatformDecoders.isPlausible(emptySet()))
     }
+
+    @Test
+    fun `FLAC goes to Android's own decoders first, everything else as the phone lists it`() {
+        val phone = listOf("c2.qti.flac.sw.decoder", "c2.android.flac.decoder", "OMX.qti.audio.decoder.flac", "OMX.google.flac.decoder")
+        assertEquals(
+            listOf("c2.android.flac.decoder", "OMX.google.flac.decoder", "c2.qti.flac.sw.decoder", "OMX.qti.audio.decoder.flac"),
+            PlatformDecoders.preferred("audio/flac", phone) { it },
+        )
+        // Other formats keep the phone's order
+        assertEquals(phone, PlatformDecoders.preferred("audio/mpeg", phone) { it })
+        // Only the phone maker's: still there, nothing left out
+        assertEquals(listOf("c2.qti.flac.sw.decoder"), PlatformDecoders.preferred("audio/flac", listOf("c2.qti.flac.sw.decoder")) { it })
+        assertTrue(PlatformDecoders.isAndroidOwn("c2.android.flac.decoder"))
+        assertFalse(PlatformDecoders.isAndroidOwn("c2.sec.flac.decoder"))
+    }
 }

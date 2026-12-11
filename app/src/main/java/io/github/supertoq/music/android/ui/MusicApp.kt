@@ -877,6 +877,7 @@ private fun PlaybackProblem.Kind.message(): Int = when (this) {
     PlaybackProblem.Kind.NO_ACCESS -> R.string.error_play_no_access
     PlaybackProblem.Kind.DAMAGED -> R.string.error_play_damaged
     PlaybackProblem.Kind.OUTPUT -> R.string.error_play_output
+    PlaybackProblem.Kind.INVALID_AUDIO -> R.string.error_play_invalid_audio
     PlaybackProblem.Kind.FAILED -> R.string.error_play_failed
     PlaybackProblem.Kind.NOTHING_PLAYS -> R.string.error_play_nothing
 }

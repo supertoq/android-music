@@ -77,4 +77,57 @@ class ReplayGainSinkTest {
         assertTrue(sink.handleBuffer(pcm16(16384, 16384), 2, 1))
         assertEquals(0.25f, fake.samples.last(), 1e-4f) // shuffled: track gain
     }
+
+    private fun float32(vararg values: Float): ByteBuffer =
+        ByteBuffer.allocate(values.size * 4).order(ByteOrder.LITTLE_ENDIAN).apply { values.forEach { putFloat(it) }; flip() }
+
+    @Test
+    fun invalidFloatSamplesAreMutedAndSaidOncePerPlay() {
+        val fake = FakeSink(takeFirst = Int.MAX_VALUE)
+        val sink = ReplayGainSink(fake.sink)
+        var said = 0
+        sink.onInvalidAudio = { said++ }
+        sink.configure(AudioSink.AudioSinkConfig.Builder(format(C.ENCODING_PCM_FLOAT)).build())
+        assertTrue(sink.handleBuffer(float32(0.5f, -0.5f), 0, 1))
+        assertTrue(sink.handleBuffer(float32(Float.NaN, 0.25f), 1, 1))
+        assertTrue(sink.handleBuffer(float32(0.5f, 0.5f), 2, 1))
+        // From the invalid buffer on: silence of the same length, said once
+        assertEquals(listOf(0.5f, -0.5f, 0f, 0f, 0f, 0f), fake.samples)
+        assertEquals(1, said)
+        // Play on the muted stream: said again
+        sink.play()
+        assertTrue(sink.handleBuffer(float32(0.5f, 0.5f), 3, 1))
+        assertEquals(2, said)
+        assertEquals(0f, fake.samples.last())
+        // A new stream starts clean
+        sink.configure(AudioSink.AudioSinkConfig.Builder(format(C.ENCODING_PCM_FLOAT)).build())
+        assertTrue(sink.handleBuffer(float32(0.5f, 0.25f), 4, 1))
+        assertEquals(0.25f, fake.samples.last())
+        assertEquals(2, said)
+    }
+
+    @Test
+    fun withTheGuardOffInvalidSamplesPassUnchanged() {
+        val fake = FakeSink(takeFirst = Int.MAX_VALUE)
+        val sink = ReplayGainSink(fake.sink)
+        var said = 0
+        sink.onInvalidAudio = { said++ }
+        sink.sampleGuard = false
+        sink.configure(AudioSink.AudioSinkConfig.Builder(format(C.ENCODING_PCM_FLOAT)).build())
+        assertTrue(sink.handleBuffer(float32(20f, 0.5f), 0, 1))
+        assertEquals(listOf(20f, 0.5f), fake.samples)
+        assertEquals(0, said)
+    }
+
+    @Test
+    fun integerStreamsAreNeverMuted() {
+        val fake = FakeSink(takeFirst = Int.MAX_VALUE)
+        val sink = ReplayGainSink(fake.sink)
+        var said = 0
+        sink.onInvalidAudio = { said++ }
+        sink.configure(AudioSink.AudioSinkConfig.Builder(format(C.ENCODING_PCM_16BIT)).build())
+        assertTrue(sink.handleBuffer(pcm16(Short.MIN_VALUE, Short.MAX_VALUE), 0, 1))
+        assertEquals(-1f, fake.samples[0], 1e-6f)
+        assertEquals(0, said)
+    }
 }

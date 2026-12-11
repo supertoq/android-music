@@ -24,12 +24,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.media3.common.C
 import java.text.DateFormat
 import java.text.NumberFormat
 import java.util.Date
+import io.github.supertoq.music.android.MusicApplication
 import io.github.supertoq.music.android.R
+import io.github.supertoq.music.android.playback.DecoderDiagnostics
 import io.github.supertoq.music.android.ui.components.SettingsGroup
 import io.github.supertoq.music.android.ui.components.SettingsGroupScope
+import io.github.supertoq.music.android.ui.components.SettingsNote
 import io.github.supertoq.music.android.ui.components.SettingsPage
 import io.github.supertoq.music.android.ui.components.formatDuration
 
@@ -92,9 +96,51 @@ fun TrackDetailsScreen(viewModel: PlayerViewModel, onBack: () -> Unit) {
                     detail(R.string.label_details_album_peak, shown.albumPeak?.let { peak.format(it) })
                 }
             }
+            // Settings › Appearance › Decoder details
+            val app = context.applicationContext as MusicApplication
+            val decoderDetails by app.preferences.decoderDetails.collectAsStateWithLifecycle(false)
+            if (decoderDetails) DecoderGroup()
         }
     }
     }
+}
+
+/**
+ * Settings › Appearance › Decoder details: the decoder of what last reached Music's audio path, what it declared, what
+ * arrived, and whether the sample guard muted it.
+ */
+@Composable
+private fun DecoderGroup() {
+    val info by DecoderDiagnostics.state.collectAsStateWithLifecycle()
+    val arrived = info.encoding != C.ENCODING_INVALID
+    val name = if (arrived) info.decoder ?: stringResource(R.string.label_decoder_none) else null
+    val declared = info.declared?.let { encodingText(it) } ?: stringResource(R.string.label_decoder_declared_nothing)
+    val received = if (arrived) stringResource(R.string.label_decoder_received, encodingText(info.encoding), sampleRateText(info.sampleRate), channelsText(info.channels)) else null
+    val muted = if (info.invalid) stringResource(R.string.label_invalid_audio_muted) else null
+    val nothingYet = stringResource(R.string.msg_decoder_nothing_yet)
+    SettingsGroup(stringResource(R.string.title_details_decoder)) {
+        if (!arrived) {
+            row { shapes -> DetailRow(shapes, nothingYet, null) }
+        } else {
+            detail(R.string.label_details_decoder_name, name)
+            // Music's audio path takes the samples as they come when there is no decoder: nothing declared then
+            if (info.decoder != null) detail(R.string.label_details_decoder_declared, declared)
+            detail(R.string.label_details_decoder_received, received)
+            detail(R.string.label_details_invalid_audio, muted)
+        }
+    }
+    SettingsNote(stringResource(R.string.msg_decoder_details))
+}
+
+/** "16 bit integer", "32 bit float": a C.ENCODING_PCM_* value as words. */
+@Composable
+private fun encodingText(encoding: Int): String = when (encoding) {
+    C.ENCODING_PCM_FLOAT -> stringResource(R.string.label_pcm_float)
+    C.ENCODING_PCM_8BIT -> stringResource(R.string.label_pcm_integer, 8)
+    C.ENCODING_PCM_16BIT -> stringResource(R.string.label_pcm_integer, 16)
+    C.ENCODING_PCM_24BIT -> stringResource(R.string.label_pcm_integer, 24)
+    C.ENCODING_PCM_32BIT -> stringResource(R.string.label_pcm_integer, 32)
+    else -> stringResource(R.string.label_pcm_other, encoding)
 }
 
 /** A row only when there's a value: missing fields are left out (SPEC §9.5). */
