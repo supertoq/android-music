@@ -572,8 +572,8 @@
     <string name="desc_filter_limit">20 bands at most</string>
     <string name="button_sort_by_frequency">Sort by frequency</string>
     <string name="msg_sorted_by_frequency">Sorted by frequency</string>
-    <string name="button_remove_filter">Remove EQ band</string>
-    <string name="msg_removed_filter">Removed EQ band %1$d (%2$s: %3$s Hz)</string>
+    <string name="button_remove_filter">Remove band</string>
+    <string name="msg_removed_filter">Removed band %1$d (%2$s: %3$s Hz)</string>
     <string name="msg_clipping">The curve peaks at %s dB, so loud passages can distort.</string>
     <string name="button_set_preamp">Set pre-amp to %s dB</string>
     <string name="label_curve_off">Off</string>
