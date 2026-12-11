@@ -35,7 +35,7 @@ fun RingThumb(enabled: Boolean = true, height: Dp = 44.dp, dot: Boolean = false)
     Box(Modifier.size(width = RING_SIZE, height = height), contentAlignment = Alignment.Center) {
         Box(Modifier.size(RING_SIZE).background(ringFill(), CircleShape).border(RING_STROKE, color, CircleShape))
         // On a slider with stop dots: the stop it stands on shows in the ring too
-        if (dot) Box(Modifier.size(STOP_DOT).background(color, CircleShape))
+        if (dot) Box(Modifier.size(STOP_DOT).background(stopDot(color), CircleShape))
     }
 }
 
@@ -60,6 +60,10 @@ fun ThickTrack(state: SliderState, range: ClosedFloatingPointRange<Float>, enabl
     }
     val ringColor = ringColor(enabled)
     val fill = ringFill()
+    // The stop dots: grey where they would be white, in their color where they are dark
+    val dotOnFill = stopDot(fill)
+    val dotOnTrack = stopDot(active)
+    val dotInRing = stopDot(ringColor)
     Box(
         Modifier
             .fillMaxWidth()
@@ -88,7 +92,7 @@ fun ThickTrack(state: SliderState, range: ClosedFloatingPointRange<Float>, enabl
                     for (i in 0 until stops) {
                         val x = (size.width * i / (stops - 1)).coerceIn(end, size.width - end)
                         if (abs(x - center) < ring / 2 + dot) continue
-                        drawCircle(if (x < center) fill else active, radius = dot, center = Offset(x, size.height / 2))
+                        drawCircle(if (x < center) dotOnFill else dotOnTrack, radius = dot, center = Offset(x, size.height / 2))
                     }
                 }
                 // The ring over both, as RingThumb draws it
@@ -96,7 +100,7 @@ fun ThickTrack(state: SliderState, range: ClosedFloatingPointRange<Float>, enabl
                 val middle = Offset(center, size.height / 2)
                 drawCircle(fill, radius = ring / 2, center = middle)
                 drawCircle(ringColor, radius = ring / 2 - stroke / 2, center = middle, style = Stroke(stroke))
-                if (stops >= 2) drawCircle(ringColor, radius = STOP_DOT.toPx() / 2, center = middle)
+                if (stops >= 2) drawCircle(dotInRing, radius = STOP_DOT.toPx() / 2, center = middle)
             },
     )
 }
@@ -104,6 +108,13 @@ fun ThickTrack(state: SliderState, range: ClosedFloatingPointRange<Float>, enabl
 @Composable
 private fun ringColor(enabled: Boolean): Color =
     if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+
+/**
+ * A stop dot in [color], but grey where it would be white (on the dark base the empty part and the ring, on the light
+ * base the filled part): white dots stood out more than the steps they mark.
+ */
+@Composable
+private fun stopDot(color: Color): Color = if (color.luminance() > 0.5f) MaterialTheme.colorScheme.outline else color
 
 /** White inside the ring on the light base, black on the dark one. */
 @Composable
