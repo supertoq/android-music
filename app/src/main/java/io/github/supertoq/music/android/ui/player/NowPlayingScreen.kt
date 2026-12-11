@@ -64,6 +64,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -175,8 +177,14 @@ fun NowPlayingScreen(
                 // One row along the bottom edge, so the format and the star share their bottom line (the format's backdrop
                 // ends where the star's disc does)
                 Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.Bottom) {
-                    Box(Modifier.weight(1f)) {
-                        if (details != null && formatPosition == FormatLabelPosition.COVER) FormatLabel(details)
+                    // The format fades out while the lyrics lie over the cover, and back in when they close
+                    val formatAlpha by animateFloatAsState(
+                        if (lyricsEnabled && LyricsSession.visible) 0f else 1f,
+                        tween(FORMAT_FADE_MS),
+                        label = "formatOverLyrics",
+                    )
+                    Box(Modifier.weight(1f).graphicsLayer { alpha = formatAlpha }) {
+                        if (details != null && formatPosition == FormatLabelPosition.COVER && formatAlpha > 0f) FormatLabel(details)
                     }
                     if (track != null) StarButton(track)
                 }
@@ -520,6 +528,9 @@ internal fun Modifier.titleMarquee(fade: Dp = TITLE_FADE): Modifier {
 
 /** How long a scrolling title rests at its start, before the first pass and between passes: time to read it. */
 private const val TITLE_PAUSE_MS = 5000
+
+/** How long the format on the cover takes to fade out when the lyrics open, and back in when they close. */
+private const val FORMAT_FADE_MS = 250
 
 /** The width over which a scrolling title fades out at each end, unless the place has less room. */
 private val TITLE_FADE = 16.dp
