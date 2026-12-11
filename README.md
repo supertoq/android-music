@@ -23,7 +23,7 @@ Changes in this repository are my own; they are not part of the original project
 
 Please refer to the original repository for the upstream project, its author and its license.
 
-**Current version**: v0.5.1
+**Current version**: v0.5.2
 
 ## Overview
 

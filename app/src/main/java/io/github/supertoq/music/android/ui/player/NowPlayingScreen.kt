@@ -66,6 +66,8 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -75,15 +77,19 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -190,7 +196,7 @@ fun NowPlayingScreen(
                 }
             }
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(COVER_TO_TITLE))
         // The generous bottom margin keeps a thumb on pause away from the system's navigation buttons
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 48.dp)) {
             Controls(track, details, gain, state, player, volumeBar, formatPosition, lyricsEnabled, lyrics is LyricsState.Found, onGoToArtist, onGoToAlbum, onDetails, onQueue, onOutputSettings, onOutput)
@@ -217,14 +223,15 @@ private fun ColumnScope.Controls(
     onOutputSettings: () -> Unit,
     onOutput: () -> Unit,
 ) {
-    // The format between cover and title: it takes no room of its own (zero height) and is drawn centered on the 20 dp
-    // gap above this column (a hair higher: 2 dp), so the title stays where it is; its edge is the text's margin
+    // The format between cover and title: it takes no room of its own (zero height) and is drawn in the gap above this
+    // column, a fixed small distance below its top (the cover's edge), whatever its height, so the title stays where it
+    // is; its edge is the text's margin
     if (details != null && formatPosition == FormatLabelPosition.ABOVE_TITLE) {
         FormatLabel(
             details,
             Modifier.layout { measurable, constraints ->
                 val placeable = measurable.measure(constraints)
-                layout(placeable.width, 0) { placeable.place(0, -(12.dp.roundToPx() + placeable.height / 2)) }
+                layout(placeable.width, 0) { placeable.place(0, -(COVER_TO_TITLE - FORMAT_BELOW_COVER).roundToPx()) }
             },
         )
     }
@@ -363,19 +370,42 @@ private val FORMAT_LABEL_CONTAINER = Color.Black.copy(alpha = 0.72f)
 @Composable
 private fun FormatLabel(details: Track, modifier: Modifier = Modifier) {
     // The backdrop is as wide as the text and only a little more: it grows and shrinks with it
+    val style = MaterialTheme.typography.labelLarge
     Text(
         techLabel(details),
         color = LocalAccentOnCover.current,
-        // A line only a little taller than the letters, so the backdrop stands out around the text by a few pixels
-        style = MaterialTheme.typography.labelLarge.let {
-            it.copy(lineHeight = it.fontSize * 0.9f, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both))
-        },
+        style = style,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
             .background(FORMAT_LABEL_CONTAINER, RoundedCornerShape(4.dp))
-            .padding(start = 1.dp, top = 0.5.dp, end = 1.dp, bottom = 1.dp),
+            .fontSizedBand(style.fontSize),
     )
+}
+
+/**
+ * Sizes the format's backdrop by the font size around the text's baseline, not by its line: the line's height
+ * comes from the system font's metrics, which Android may enlarge (a system update did), while this band stays
+ * only a little taller than the letters. Below the baseline it leaves room for what reaches under it (the comma in
+ * "44,1", the slash, the "p" of "Opus"): 0.15 em and 1 dp; above the capitals (about 0.72 em high) the same again,
+ * so the margin looks even on both sides; 1 dp at the sides.
+ */
+private fun Modifier.fontSizedBand(fontSize: TextUnit): Modifier = layout { measurable, constraints ->
+    val side = 1.dp.roundToPx()
+    val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity).offset(horizontal = -2 * side))
+    val width = constraints.constrainWidth(placeable.width + 2 * side)
+    val baseline = placeable[FirstBaseline]
+    if (!fontSize.isSp || baseline == AlignmentLine.Unspecified) {
+        // No size to go by: the text's own line, with a narrow margin
+        val margin = 1.dp.roundToPx()
+        layout(width, placeable.height + 2 * margin) { placeable.place(side, margin) }
+    } else {
+        val em = fontSize.toPx()
+        val margin = 0.15f * em + 1.dp.toPx()
+        val above = (FORMAT_CAP_HEIGHT * em + margin).roundToInt()
+        val below = margin.roundToInt()
+        layout(width, above + below) { placeable.place(side, above - baseline) }
+    }
 }
 
 /**
@@ -534,3 +564,12 @@ private const val FORMAT_FADE_MS = 250
 
 /** The width over which a scrolling title fades out at each end, unless the place has less room. */
 private val TITLE_FADE = 16.dp
+
+/** The gap between the cover and the title block. */
+private val COVER_TO_TITLE = 20.dp
+
+/** How far below the cover's edge the format starts when it stands between cover and title. */
+private val FORMAT_BELOW_COVER = 3.dp
+
+/** The height of capitals and figures, in em: what the format's backdrop is built around. */
+private const val FORMAT_CAP_HEIGHT = 0.72f
