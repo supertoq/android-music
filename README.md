@@ -17,13 +17,13 @@
 <h4 align="center">A high-quality offline music player for Android that respects your privacy</h4>
    
 
-This repository aims to make HKr’s excellent [Music](https://github.com/legal-hkr/music) player even better – or at least extends it with features I needed. The artist view has been redesigned, with artist pictures and separate views for most played and recently played tracks. It also adds visual customizations, .lrc lyrics shown over the cover in the player, and a few other small improvements.
+This repository aims to make HKr’s excellent [Music](https://github.com/legal-hkr/music) player even better – or at least extends it with features I needed. The artist screen has been redesigned, with artist images and separate screens for the most-played and recently played tracks. It also adds visual customizations, displays lyrics from .lrc files over the album cover in the player, and includes a few other visual improvements.
 
 Changes in this repository are my own; they are not part of the original project and are not endorsed by its author.
 
 Please refer to the original repository for the upstream project, its author and its license.
 
-**Current version**: v0.5.0 (based on HKr’s v0.3.5)
+**Current version**: v0.5.1
 
 ## Overview
 
@@ -33,7 +33,7 @@ Under the hood, Music uses Media3 ExoPlayer for decoding, gapless playback, the 
 ## Screenshots
 
 <img src="metadata/en-US/images/Screenshots/preview01.png" width="220"/> <img src="metadata/en-US/images/Screenshots/preview02.png" width="220"/> <img src="metadata/en-US/images/Screenshots/preview03.png" width="220"/>  
-<img src="metadata/en-US/images/Screenshots/preview05.png" width="220"/> <img src="metadata/en-US/images/Screenshots/preview06.png" width="220"/>
+<img src="metadata/en-US/images/Screenshots/preview05.png" width="220"/> <img src="metadata/en-US/images/Screenshots/preview06.png" width="220"/> <img src="metadata/en-US/images/Screenshots/preview07.png" width="220"/>
 
 ## Features
 
@@ -110,11 +110,11 @@ If you’d like to contribute to the original project, please see https://git.hn
 - **Language**: Kotlin
 - **Min SDK**: Android 14 (API 34), **target SDK**: API 37
 - **UI**: Jetpack Compose with Material 3
-- **Playback**: Media3 ExoPlayer with a media session service
+- **Playback**: Media3 ExoPlayer with a media session service (Media3 1.11.1)
 - **Data**: Room, DataStore; files through the Storage Access Framework
-- **Tags**: Its own parser for FLAC, Ogg, MP3, MP4 and DSD tags
+- **Tags**: Parser for FLAC, Ogg, MP3, MP4 and DSD tags (based on HKr’s Music 0.3.5)
 - **Widgets**: Classic app widgets (RemoteViews), no extra libraries
-- **Audio**: Its own ALAC decoder, ReplayGain, equalizer and DSD stages in the player’s audio path; bit-perfect output through Android’s preferred mixer attributes
+- **Audio**: ALAC decoder, ReplayGain, equalizer and DSD stages in the player’s audio path; bit-perfect output through Android’s preferred mixer attributes (based on HKr’s Music 0.3.5)
 
 ## License
 
@@ -132,4 +132,4 @@ This fork retains the GPL-3.0 license. The original authors retain their copyrig
   
 ##  
 
-_2026-12-10_
+

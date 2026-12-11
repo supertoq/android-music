@@ -1,16 +1,23 @@
-v0.5.0
+v0.5.1
+
+Changes since v0.4.2
 
 New:
 
+- Hold down an album whose name is cut off to see the full name in a bubble.
 - You can now open Now Playing by swiping up on the mini player.
 - The precision of how the Now Playing sheet follows your finger can be adjusted in Appearance.
 
 Fixes:
 
+- The scrollbar now moves smoothly with the list instead of in small steps.
 - Equalizer: The band sheet no longer shows under the navigation bar.
 
 Changes:
 
+- The album year on the artist page is a little smaller.
+- The codec label on the cover fades out while lyrics are shown.
+- Slider step dots are grey instead of white.
 - Sliders with coarse steps now show a dot for each step.
 - Fine-tuned the visual settings for lyrics.
 - Renamed “In Music” to “Processing” under Output.
