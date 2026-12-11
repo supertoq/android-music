@@ -209,6 +209,20 @@
     <string name="label_of">%1$d z %2$d</string>
     <string name="label_yes">Tak</string>
     <string name="msg_no_replaygain">Brak tagów</string>
+    <string name="title_details_decoder">Dekoder</string>
+    <string name="label_details_decoder_name">Nazwa</string>
+    <string name="label_details_decoder_declared">Deklaruje</string>
+    <string name="label_details_decoder_received">Music otrzymuje</string>
+    <string name="label_details_invalid_audio">Nieprawidłowy dźwięk</string>
+    <string name="label_decoder_none">Brak: próbki trafiają dalej tak, jak zostały odczytane</string>
+    <string name="label_decoder_declared_nothing">Nic (przyjęto 16 bit, liczby całkowite)</string>
+    <string name="label_decoder_received">%1$s, %2$s kHz, %3$s</string>
+    <string name="label_invalid_audio_muted">Wykryty i wyciszony</string>
+    <string name="label_pcm_integer">%1$d bit, liczby całkowite</string>
+    <string name="label_pcm_float">32 bit, liczby zmiennoprzecinkowe</string>
+    <string name="label_pcm_other">Kodowanie %1$d</string>
+    <string name="msg_decoder_nothing_yet">Nic jeszcze nie grało</string>
+    <string name="msg_decoder_details">To, co ostatnio dotarło do toru dźwięku aplikacji Music. Przy odtwarzaniu bez przerw może to być już następny utwór.</string>
     <!-- Queue (S5) -->
     <string name="title_queue">Kolejka</string>
     <plurals name="label_queue_remaining">
@@ -428,6 +442,10 @@
     <string name="title_settings_group_sound">Dźwięk</string>
     <string name="title_settings_group_app">Aplikacja</string>
     <string name="title_settings_group_data">Dane</string>
+    <string name="label_sample_guard">Wyciszaj nieprawidłowy dźwięk</string>
+    <string name="label_decoder_details">Szczegóły dekodera</string>
+    <string name="desc_decoder_details">Pokazuje w szczegółach utworu, który dekoder jest używany</string>
+    <string name="desc_sample_guard">Zatrzymuje odtwarzanie przy nieprawidłowych próbkach dźwięku</string>
     <string name="title_settings_appearance">Wygląd</string>
     <string name="desc_settings_appearance_row">Zmień motyw i kolory aplikacji</string>
     <string name="title_settings_lyrics">Teksty piosenek</string>
@@ -767,6 +785,7 @@
     <string name="msg_dsd_native">Przy aktywnym wyjściu bit-perfect dźwięk DSD trafia do przetwornika bez konwersji (DoP), jeśli urządzenie obsługuje wymaganą częstotliwość próbkowania. Te ustawienia są wtedy pomijane.</string>
     <string name="title_play_counts">Licznik odtworzeń</string>
     <string name="title_pause_play">Pauza i odtwarzanie</string>
+    <string name="title_protection">Ochrona</string>
     <string name="label_soft_pause">Łagodna pauza i odtwarzanie</string>
     <string name="desc_soft_pause">Odtwarzanie narasta przez 100 ms, pauza wycisza przez 150 ms</string>
     <string name="msg_soft_pause">Przy aktywnym wyjściu bit-perfect odtwarzanie i pauza działają bez narastania i wyciszania, aby sygnał trafiał do przetwornika bez zmian.</string>
@@ -807,6 +826,7 @@
     <string name="error_play_no_access"><![CDATA[Nie udało się odtworzyć utworu <b>%1$s</b>: aplikacja nie ma już dostępu do folderu z tym plikiem.]]></string>
     <string name="error_play_damaged"><![CDATA[Nie udało się odtworzyć utworu <b>%1$s</b>: plik jest uszkodzony albo niekompletny.]]></string>
     <string name="error_play_output"><![CDATA[Nie udało się odtworzyć utworu <b>%1$s</b>: wyjście dźwięku nie odpowiada.]]></string>
+    <string name="error_play_invalid_audio"><![CDATA[Zatrzymano utwór <b>%1$s</b>: dekoder telefonu dostarczył nieprawidłowy dźwięk.]]></string>
     <string name="error_play_failed"><![CDATA[Nie udało się odtworzyć utworu <b>%1$s</b>.]]></string>
     <string name="error_play_nothing">Nie udało się odtworzyć żadnego utworu z kolejki.</string>
     <string name="title_play_counts_transfer">Liczniki odtworzeń</string>

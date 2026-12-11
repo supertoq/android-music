@@ -77,6 +77,8 @@ data class BackupSettings(
         val inMusicColor: String? = null,
         val codecLabel: String? = null,
         val sheetFollow: Int? = null,
+        /** Track details shows the decoder; absent in backups from before the switch. */
+        val decoderDetails: Boolean? = null,
     )
 
     @Serializable
@@ -101,6 +103,8 @@ data class BackupSettings(
         val countPlays: Boolean? = null,
         /** Whether Pause and Play fade softly; absent in backups from before the switch. */
         val softPause: Boolean? = null,
+        /** Whether a decoder's invalid audio is muted (Protection); absent in backups from before the switch. */
+        val muteInvalidAudio: Boolean? = null,
     )
 }
 

@@ -30,6 +30,12 @@ data class PlaybackProblem(val kind: Kind, val title: String?, val format: Strin
          */
         OUTPUT,
 
+        /**
+         * The phone's decoder delivered samples that can't be audio (Settings › Playback › Protection): muted,
+         * and playback stops there rather than going on silently.
+         */
+        INVALID_AUDIO,
+
         /** Anything else (a decoder that failed to start, say). */
         FAILED,
 

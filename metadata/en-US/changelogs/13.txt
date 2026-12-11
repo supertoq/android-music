@@ -1,27 +1,30 @@
-v0.5.2
+v0.5.4
 
 Changes since v0.4.2
 
 New:
 
-- Hold down an album whose name is cut off to see the full name in a bubble.
-- You can now open Now Playing by swiping up on the mini player.
-- The precision of how the Now Playing sheet follows your finger can be adjusted in Appearance.
+- Playback › Protection stops playback on invalid audio samples.
+- Appearance › Decoder details shows in Track details which decoder is used.
+- Hold down an album whose name is cut off to see the full name in a bubble. (v0.5.2)
+- You can now open Now Playing by swiping up on the mini player. (v0.5.2)
+- The precision of how the Now Playing sheet follows your finger can be adjusted in Appearance. (v0.5.2)
 
 Fixes:
 
-- The codec label between cover and title no longer reaches into the cover on some devices.
-- The scrollbar now moves smoothly with the list instead of in small steps.
-- Equalizer: The band sheet no longer shows under the navigation bar.
+- FLAC no longer plays as loud noise on some devices (e.g. Samsung).
+- The codec label between cover and title no longer reaches into the cover on some devices. (v0.5.2)
+- The scrollbar now moves smoothly with the list instead of in small steps. (v0.5.2)
+- Equalizer: The band sheet no longer shows under the navigation bar. (v0.5.2)
 
 Changes:
 
-- The album year on the artist page is a little smaller.
-- The codec label on the cover fades out while lyrics are shown.
-- Slider step dots are grey instead of white.
-- Sliders with coarse steps now show a dot for each step.
-- Fine-tuned the visual settings for lyrics.
-- Renamed “In Music” to “Processing” under Output.
-- The Polish translation is retained, but is now AI-generated and unreviewed.
-- The app’s namespace has changed to io.github.supertoq.music.android; old backups are incompatible.
-- Minor adjustments to hint text.
+- The album year on the artist page is a little smaller. (v0.5.2)
+- The codec label on the cover fades out while lyrics are shown. (v0.5.2)
+- Slider step dots are grey instead of white. (v0.5.2)
+- Sliders with coarse steps now show a dot for each step. (v0.5.2)
+- Fine-tuned the visual settings for lyrics. (v0.5.2)
+- Renamed “In Music” to “Processing” under Output. (v0.5.2)
+- The Polish translation is retained, but is now AI-generated and unreviewed. (v0.5.2)
+- The app’s namespace has changed to io.github.supertoq.music.android; old backups are incompatible. (v0.5.2)
+- Minor adjustments to hint text. (v0.5.2)

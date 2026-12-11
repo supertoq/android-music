@@ -230,6 +230,16 @@ class PlaybackService : MediaSessionService() {
         scope.launch {
             (application as MusicApplication).preferences.softPause.collect { softPause = it }
         }
+        // Settings › Playback › Protection: a decoder's invalid audio, muted by the sink: playback stops there and says why
+        scope.launch {
+            (application as MusicApplication).preferences.sampleGuard.collect { gainSink.sampleGuard = it }
+        }
+        gainSink.onInvalidAudio = {
+            scope.launch {
+                player.pause()
+                report(PlaybackProblem(PlaybackProblem.Kind.INVALID_AUDIO, player.currentMediaItem?.mediaMetadata?.title?.toString()))
+            }
+        }
         // Play counts: a listen of at least half a track (checked every second while playing), unless
         // counting is switched off at the moment it would count
         val trackDao = (application as MusicApplication).database.trackDao()

@@ -40,7 +40,9 @@ internal class AlacRenderer(
         return AlacMediaDecoder(config, format.maxInputSize)
     }
 
-    override fun getOutputFormat(decoder: AlacMediaDecoder): Format = decoder.config.pcmFormat()
+    // Settings › Appearance › Decoder details: Music's own decoder, which delivers what it declares
+    override fun getOutputFormat(decoder: AlacMediaDecoder): Format =
+        decoder.config.pcmFormat().also { DecoderDiagnostics.decoder(decoder.name, it.pcmEncoding) }
 
     override fun onStreamChanged(formats: Array<out Format>, startPositionUs: Long, offsetUs: Long, mediaPeriodId: MediaSource.MediaPeriodId) {
         // Before super: the first stream's output starts inside it (as ReplayGainRenderer)

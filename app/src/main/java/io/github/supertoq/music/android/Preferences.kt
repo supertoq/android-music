@@ -214,6 +214,7 @@ class Preferences(private val context: Context) {
                 dsdBoost = prefs[dsdBoostKey],
                 countPlays = prefs[countPlaysKey],
                 softPause = prefs[softPauseKey],
+                muteInvalidAudio = prefs[sampleGuardKey],
             ),
             exportFormat = prefs[exportFormatKey],
             skipShorterThanSeconds = prefs[skipShortKey] ?: 0,
@@ -225,6 +226,7 @@ class Preferences(private val context: Context) {
                 inMusicColor = prefs[appearanceAccent2Key]?.let(::hexOf),
                 codecLabel = prefs[formatLabelPositionKey],
                 sheetFollow = prefs[sheetFollowKey],
+                decoderDetails = prefs[decoderDetailsKey],
             ),
             lyrics = BackupSettings.Lyrics(enabled = prefs[lyricsEnabledKey], textScale = prefs[lyricsTextScaleKey], opacity = prefs[lyricsOpacityKey]),
         )
@@ -250,6 +252,7 @@ class Preferences(private val context: Context) {
             Triple(prefs[appearanceBaseKey], prefs[appearanceAccent1Key] to prefs[appearanceAccent2Key], prefs[formatLabelPositionKey])
         } else null
         val sheetFollowBefore = if (backup.appearance == null) prefs[sheetFollowKey] else null
+        val decoderDetailsBefore = if (backup.appearance == null) prefs[decoderDetailsKey] else null
         // A backup carries the lyrics switch, text size and opacity (each only once it was added): what it lacks is left as it is,
         // and so are the extra lyrics folders, which belong to this phone's storage
         val lyricsBefore = listOf(prefs[lyricsTextScaleKey], prefs[lyricsOpacityKey], prefs[lyricsFoldersKey], prefs[lyricsEnabledKey])
@@ -267,12 +270,14 @@ class Preferences(private val context: Context) {
             appearanceBefore.third?.let { prefs[formatLabelPositionKey] = it }
         }
         sheetFollowBefore?.let { prefs[sheetFollowKey] = it }
+        decoderDetailsBefore?.let { prefs[decoderDetailsKey] = it }
         backup.appearance?.let { appearance ->
             appearance.theme?.takeIf { name -> AppBase.entries.any { it.name == name } }?.let { prefs[appearanceBaseKey] = it }
             colorOf(appearance.accentColor)?.let { prefs[appearanceAccent1Key] = it }
             colorOf(appearance.inMusicColor)?.let { prefs[appearanceAccent2Key] = it }
             appearance.codecLabel?.takeIf { name -> FormatLabelPosition.entries.any { it.name == name } }?.let { prefs[formatLabelPositionKey] = it }
             appearance.sheetFollow?.takeIf { it in SHEET_FOLLOW_STEPS }?.let { prefs[sheetFollowKey] = it }
+            appearance.decoderDetails?.let { prefs[decoderDetailsKey] = it }
         }
         backup.sorts.albums?.let { prefs[albumSortKey] = it }
         backup.sorts.tracks?.let { prefs[trackSortKey] = it }
@@ -285,6 +290,7 @@ class Preferences(private val context: Context) {
         backup.playback.dsdBoost?.let { prefs[dsdBoostKey] = it }
         backup.playback.countPlays?.let { prefs[countPlaysKey] = it }
         backup.playback.softPause?.let { prefs[softPauseKey] = it }
+        backup.playback.muteInvalidAudio?.let { prefs[sampleGuardKey] = it }
         backup.playback.dsdPcmRate?.takeIf { it in DSD_PCM_RATES }?.let { prefs[dsdPcmRateKey] = it }
         backup.exportFormat?.let { prefs[exportFormatKey] = it }
         backup.artistsWithAlbumsOnly?.let { prefs[artistsWithAlbumsKey] = it }
@@ -390,4 +396,24 @@ class Preferences(private val context: Context) {
     val softPause: Flow<Boolean> = context.settings.data.map { prefs -> prefs[softPauseKey] ?: true }
 
     suspend fun setSoftPause(on: Boolean) = context.settings.edit { it[softPauseKey] = on }
+
+    private val sampleGuardKey = booleanPreferencesKey("dev_sample_guard")
+
+    /**
+     * Settings › Playback › Protection › Mute invalid audio (on by default): a decoder's samples that can't be audio stop
+     * the track instead of being heard as loud noise.
+     */
+    val sampleGuard: Flow<Boolean> = context.settings.data.map { prefs -> prefs[sampleGuardKey] ?: true }
+
+    suspend fun setSampleGuard(on: Boolean) = context.settings.edit { it[sampleGuardKey] = on }
+
+    private val decoderDetailsKey = booleanPreferencesKey("dev_decoder_details")
+
+    /**
+     * Settings › Appearance › Decoder details (off by default): Track details shows which decoder delivered what plays,
+     * and what it delivered.
+     */
+    val decoderDetails: Flow<Boolean> = context.settings.data.map { prefs -> prefs[decoderDetailsKey] ?: false }
+
+    suspend fun setDecoderDetails(on: Boolean) = context.settings.edit { it[decoderDetailsKey] = on }
 }
