@@ -9,7 +9,6 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -86,6 +85,20 @@ import io.github.supertoq.music.android.ui.components.SortChip
 import io.github.supertoq.music.android.ui.components.TrackNavigation
 import io.github.supertoq.music.android.ui.components.formatCount
 import io.github.supertoq.music.android.ui.settings.LibrarySummary
+import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.material3.TooltipState
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 enum class LibraryView(val label: Int, val icon: Int, val selectedIcon: Int) {
     // The default order of the switch (this version's choice: Tracks, Artists, Albums, Playlists); the default start view is Albums
@@ -334,14 +347,15 @@ fun AlbumSort.label(): Int = when (this) {
 private fun AlbumTile(album: Album, modifier: Modifier, onClick: () -> Unit) {
     val artist = albumArtistText(album)
     val description = stringResource(R.string.content_description_album, album.title, artist)
+    val bubble = rememberTitleBubble()
     Column(
         modifier
-            .clickable(onClick = onClick)
+            .titleBubbleClick(bubble, onClick)
             .semantics(mergeDescendants = true) { contentDescription = description },
     ) {
         Cover(album.coverTrack, RectangleShape, Modifier.fillMaxWidth().aspectRatio(1f))
         Spacer(Modifier.height(8.dp))
-        Text(album.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        AlbumTitle(album.title, bubble)
         if (artist.isNotEmpty()) {
             Text(artist, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -364,22 +378,107 @@ internal fun AlbumListRow(album: Album, modifier: Modifier, subtitle: String? = 
     // The lines' heights follow the font size, so the cover does too
     val small = with(LocalDensity.current) { typography.bodyMedium.lineHeight.takeIf { it.isSpecified }?.toDp() ?: 20.dp }
     val large = with(LocalDensity.current) { typography.bodyLarge.lineHeight.takeIf { it.isSpecified }?.toDp() ?: 24.dp }
+    val bubble = rememberTitleBubble()
     Row(
         modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .titleBubbleClick(bubble, onClick)
             .semantics(mergeDescendants = true) { contentDescription = description },
     ) {
         Cover(album.coverTrack, RectangleShape, Modifier.size(small + large + small))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f).padding(top = small)) {
-            Text(album.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            AlbumTitle(album.title, bubble)
             if (second.isNotEmpty()) {
                 Text(second, style = secondStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
 }
+
+/**
+ * An album's full title over its row or tile while it is held down, when the line under the cover cuts it off: a
+ * bubble above the title that runs through a name too long even for it, shown as long as the finger stays and half a
+ * second after, then fading out. A short tap still opens the album; a title that fits shows nothing.
+ */
+@Stable
+private class TitleBubble(val state: TooltipState, private val scope: CoroutineScope) {
+    /** Set by the title's line when it is cut off. */
+    var cut by mutableStateOf(false)
+    private var showing: Job? = null
+    private var hiding: Job? = null
+
+    fun show() {
+        hiding?.cancel()
+        showing = scope.launch { state.show() }
+    }
+
+    fun release() {
+        if (showing == null) return
+        hiding?.cancel()
+        hiding = scope.launch {
+            delay(TITLE_BUBBLE_LINGER_MS)
+            state.dismiss()
+            showing?.cancel()
+            showing = null
+        }
+    }
+}
+
+@Composable
+private fun rememberTitleBubble(): TitleBubble {
+    val state = rememberTooltipState(isPersistent = true)
+    val scope = rememberCoroutineScope()
+    return remember(state, scope) { TitleBubble(state, scope) }
+}
+
+/** A tap opens, a long press shows the bubble (only when the title is cut off); letting go starts its half second. */
+private fun Modifier.titleBubbleClick(bubble: TitleBubble, onClick: () -> Unit): Modifier = this
+    .combinedClickable(onClick = onClick, onLongClick = if (bubble.cut) bubble::show else null)
+    .pointerInput(bubble) {
+        // Watched before the click handling sees it, without taking anything from it
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            do {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+            } while (event.changes.any { it.pressed })
+            bubble.release()
+        }
+    }
+
+/** The title in one line, anchoring the bubble that shows it whole (the album's name only, not its artist). */
+@Composable
+private fun AlbumTitle(title: String, bubble: TitleBubble) {
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = {
+            // In the size of the title itself (bodyLarge, not the tooltip's own small type), so a little wider than a tooltip's 200 dp
+            PlainTooltip(maxWidth = TITLE_BUBBLE_MAX_WIDTH) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = TITLE_BUBBLE_RUN_DELAY_MS),
+                )
+            }
+        },
+        state = bubble.state,
+        enableUserInput = false,
+    ) {
+        Text(
+            title,
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = { bubble.cut = it.hasVisualOverflow },
+        )
+    }
+}
+
+/** How long the title's bubble stays after the finger lets go, and how long its name waits before running through. */
+private const val TITLE_BUBBLE_LINGER_MS = 500L
+private const val TITLE_BUBBLE_RUN_DELAY_MS = 600
+private val TITLE_BUBBLE_MAX_WIDTH = 280.dp
 
 /** The album artists joined, or "Various artists" for a compilation without them (SPEC §4.1). */
 @Composable
