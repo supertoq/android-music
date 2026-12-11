@@ -60,8 +60,19 @@ fun FastScroller(state: LazyListState, sections: List<String>, firstItem: Int, m
     itemCount = sections.size,
     sections = sections,
     snapToSections = snapToSections,
-    firstVisible = { (state.firstVisibleItemIndex - firstItem).coerceAtLeast(0) },
-    visibleCount = { state.layoutInfo.visibleItemsInfo.size },
+    listFraction = {
+        val info = state.layoutInfo
+        val items = info.visibleItemsInfo
+        val first = items.firstOrNull()
+        if (first == null) 0f else {
+            val start = info.viewportStartOffset
+            val end = info.viewportEndOffset
+            // The first item counts with the part of it already scrolled out, so the thumb moves with every pixel
+            val position = first.index + hiddenShare(first.offset, first.size, start) - firstItem
+            val shown = items.sumOf { visibleShare(it.offset, it.size, start, end).toDouble() }.toFloat()
+            scrollFraction(position, shown, sections.size)
+        }
+    },
     isScrolling = { state.isScrollInProgress },
     scrollTo = { state.scrollToItem(it + firstItem) },
     modifier = modifier,
@@ -72,25 +83,50 @@ fun FastScroller(state: LazyGridState, sections: List<String>, firstItem: Int, m
     itemCount = sections.size,
     sections = sections,
     snapToSections = snapToSections,
-    firstVisible = { (state.firstVisibleItemIndex - firstItem).coerceAtLeast(0) },
-    visibleCount = { state.layoutInfo.visibleItemsInfo.size },
+    listFraction = {
+        val info = state.layoutInfo
+        val items = info.visibleItemsInfo
+        val first = items.firstOrNull()
+        if (first == null) 0f else {
+            val start = info.viewportStartOffset
+            val end = info.viewportEndOffset
+            // A row scrolls out as a whole: its part already gone counts for each of its items
+            val rowItems = items.count { it.row == first.row }
+            val position = first.index + hiddenShare(first.offset.y, first.size.height, start) * rowItems - firstItem
+            val shown = items.sumOf { visibleShare(it.offset.y, it.size.height, start, end).toDouble() }.toFloat()
+            scrollFraction(position, shown, sections.size)
+        }
+    },
     isScrolling = { state.isScrollInProgress },
     scrollTo = { state.scrollToItem(it + firstItem) },
     modifier = modifier,
 )
 
+/** The share of an item (at [offset], [size] long) already scrolled out above [start]. */
+private fun hiddenShare(offset: Int, size: Int, start: Int): Float = ((start - offset).coerceIn(0, size)).toFloat() / size.coerceAtLeast(1)
+
+/** The share of an item that lies within [start]…[end]. */
+private fun visibleShare(offset: Int, size: Int, start: Int, end: Int): Float =
+    ((minOf(offset + size, end) - maxOf(offset, start)).coerceAtLeast(0)).toFloat() / size.coerceAtLeast(1)
+
+/**
+ * Where the list stands, 0 at its top and 1 at its end: items scrolled past over items that can be scrolled past.
+ * Both counted in parts of items, so the value runs smoothly with the list instead of in steps of a row.
+ */
+private fun scrollFraction(position: Float, shown: Float, count: Int): Float = (position / (count - shown).coerceAtLeast(1f)).coerceIn(0f, 1f)
+
 /**
  * The app's one custom control (SPEC §5.5): a thumb on the end edge, shown while the list scrolls
- * and 1.5 s after; dragging maps its position proportionally to the list (not to the content's
- * height) and shows the section of that place in a bubble. Hidden from TalkBack, which pages.
+ * and 1.5 s after; it follows the list smoothly ([listFraction], in parts of items); dragging maps its
+ * position proportionally to the list (not to the content's height) and shows the section of that
+ * place in a bubble. Hidden from TalkBack, which pages.
  */
 @Composable
 private fun FastScroller(
     itemCount: Int,
     sections: List<String>,
     snapToSections: Boolean,
-    firstVisible: () -> Int,
-    visibleCount: () -> Int,
+    listFraction: () -> Float,
     isScrolling: () -> Boolean,
     scrollTo: suspend (Int) -> Unit,
     modifier: Modifier,
@@ -113,12 +149,12 @@ private fun FastScroller(
     BoxWithConstraints(modifier.fillMaxHeight().padding(bottom = LocalBottomOverlay.current).clearAndSetSemantics {}) {
         val density = LocalDensity.current
         val trackPx = with(density) { (maxHeight - THUMB_HEIGHT).toPx() }.coerceAtLeast(1f)
-        val listFraction = (firstVisible().toFloat() / (itemCount - visibleCount()).coerceAtLeast(1)).coerceIn(0f, 1f)
-        val fraction = if (dragging) dragFraction else listFraction
+        val listPosition = listFraction()
+        val fraction = if (dragging) dragFraction else listPosition
         val thumbY = (fraction * trackPx).roundToInt()
         val index = (fraction * (itemCount - 1)).roundToInt().coerceIn(0, itemCount - 1)
         val trackPxNow by rememberUpdatedState(trackPx)
-        val listFractionNow by rememberUpdatedState(listFraction)
+        val listFractionNow by rememberUpdatedState(listPosition)
 
         AnimatedVisibility(
             visible = shown || dragging,
