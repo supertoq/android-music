@@ -80,9 +80,9 @@ fun MiniPlayer(
                 },
             ) {
                 // As in the player: a long title scrolls, a new track starts from the beginning. The fade fits the
-                // gap after the cover
+                // gap after the cover; on the right the play button follows, so the title fades out inside its line
                 key(title) {
-                    Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, modifier = Modifier.titleMarquee(fade = COVER_GAP))
+                    Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, modifier = Modifier.titleMarquee(fade = COVER_GAP, endReach = 0.dp))
                 }
                 if (artists.isNotEmpty()) {
                     Text(artists, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
