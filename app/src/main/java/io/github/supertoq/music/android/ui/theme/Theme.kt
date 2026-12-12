@@ -14,6 +14,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 
 /** Fixed colors: black surfaces, white and light gray text and icons; the system colors are not used. */
@@ -128,10 +129,22 @@ val LocalAccent = compositionLocalOf { AccentColor }
 /** The first accent for text over the cover, which is always dark; the same color as [LocalAccent]. */
 val LocalAccentOnCover = compositionLocalOf { AccentColor }
 
+/**
+ * The second accent as [base] draws it. On the light base two of its swatches would hardly show: the soft yellow is
+ * drawn a little darker ([SecondAccentYellowOnLight]) and white as black, its counterpart. What is stored stays the
+ * chosen color, so on the black base they are yellow and white again.
+ */
+fun secondAccentOn(base: AppBase, color: Color): Color = when {
+    base != AppBase.LIGHT -> color
+    color.toArgb() == SecondAccentColor.toArgb() -> SecondAccentYellowOnLight
+    color.toArgb() == Color.White.toArgb() -> Color.Black
+    else -> color
+}
+
 private fun schemeFor(settings: AppearanceSettings): ColorScheme {
     val light = settings.base == AppBase.LIGHT
     val chosen = settings.accent2 ?: if (light) SecondAccentColorLight else SecondAccentColor
-    val second = chosen
+    val second = secondAccentOn(settings.base, chosen)
     // The second accent's round icon backgrounds: a faint tint of it on the base
     val container = if (light) lerp(Color.White, second, 0.18f) else lerp(Color.Black, second, 0.25f)
     return (if (light) LightColorScheme else BlackColorScheme).copy(
