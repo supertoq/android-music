@@ -442,10 +442,10 @@
     <string name="title_settings_group_sound">Dźwięk</string>
     <string name="title_settings_group_app">Aplikacja</string>
     <string name="title_settings_group_data">Dane</string>
-    <string name="label_sample_guard">Wyciszaj nieprawidłowy dźwięk</string>
+    <string name="label_sample_guard">Wstrzymaj przy nieprawidłowym dźwięku</string>
     <string name="label_decoder_details">Szczegóły dekodera</string>
     <string name="desc_decoder_details">Pokazuje w szczegółach utworu, który dekoder jest używany</string>
-    <string name="desc_sample_guard">Zatrzymuje odtwarzanie przy nieprawidłowych próbkach dźwięku</string>
+    <string name="desc_sample_guard">Wstrzymuje, zanim nieprawidłowy dźwięk zamieni się w głośny szum</string>
     <string name="title_settings_appearance">Motyw</string>
     <string name="desc_settings_appearance_row">Zmień motyw i kolory aplikacji</string>
     <string name="title_settings_display_behavior">Wyświetlanie i działanie</string>
@@ -828,7 +828,7 @@
     <string name="error_play_no_access"><![CDATA[Nie udało się odtworzyć utworu <b>%1$s</b>: aplikacja nie ma już dostępu do folderu z tym plikiem.]]></string>
     <string name="error_play_damaged"><![CDATA[Nie udało się odtworzyć utworu <b>%1$s</b>: plik jest uszkodzony albo niekompletny.]]></string>
     <string name="error_play_output"><![CDATA[Nie udało się odtworzyć utworu <b>%1$s</b>: wyjście dźwięku nie odpowiada.]]></string>
-    <string name="error_play_invalid_audio"><![CDATA[Zatrzymano utwór <b>%1$s</b>: dekoder telefonu dostarczył nieprawidłowy dźwięk.]]></string>
+    <string name="error_play_invalid_audio"><![CDATA[Wstrzymano utwór <b>%1$s</b>: dekoder urządzenia dostarczył nieprawidłowy dźwięk.]]></string>
     <string name="error_play_failed"><![CDATA[Nie udało się odtworzyć utworu <b>%1$s</b>.]]></string>
     <string name="error_play_nothing">Nie udało się odtworzyć żadnego utworu z kolejki.</string>
     <string name="title_play_counts_transfer">Liczniki odtworzeń</string>
