@@ -87,8 +87,8 @@ private val SWATCHES = listOf(AccentColor) + listOf(
 private val IN_MUSIC_SWATCHES = listOf(SecondAccentColor) + listOf(0xFFFFFFFF, 0xFF4DD0E1, 0xFF64B5F6).map { Color(it) } + SecondAccentColorLight
 
 /**
- * Settings › Appearance: the base (dark or light), the two accents with a preview and a way back to their defaults, where
- * the codec label stands, how the Now playing sheet follows the finger, and the decoder in Track details.
+ * Settings › Theming: the base (dark or light), the two accents with a preview, and a way back to their defaults.
+ * (Settings › Display and behavior, below, shares this file's cards.)
  */
 @Composable
 fun AppearanceScreen(onBack: () -> Unit) {
@@ -96,9 +96,6 @@ fun AppearanceScreen(onBack: () -> Unit) {
     val preferences = (context.applicationContext as MusicApplication).preferences
     val scope = rememberCoroutineScope()
     val appearance by preferences.appearance.collectAsStateWithLifecycle(AppearanceSettings())
-    val formatPosition by preferences.formatLabelPosition.collectAsStateWithLifecycle(FormatLabelPosition.ABOVE_TITLE)
-    val sheetFollow by preferences.sheetFollow.collectAsStateWithLifecycle(SHEET_FOLLOW_DEFAULT)
-    val decoderDetails by preferences.decoderDetails.collectAsStateWithLifecycle(false)
     SettingsPage(title = stringResource(R.string.title_settings_appearance), onBack = onBack) {
         Column(Modifier.selectableGroup()) {
             SettingsGroup(stringResource(R.string.title_appearance_base)) {
@@ -117,7 +114,7 @@ fun AppearanceScreen(onBack: () -> Unit) {
             SettingsNote(stringResource(R.string.desc_appearance_icon), modifier = Modifier.padding(top = 8.dp))
         }
         Preview()
-        Column(Modifier.padding(top = 16.dp)) {
+        Column(Modifier.padding(top = 16.dp, bottom = 24.dp)) {
             SettingsGroupHeader(stringResource(R.string.title_color_customization))
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 ColorSection(stringResource(R.string.title_accent_1), stringResource(R.string.desc_accent_1)) {
@@ -147,8 +144,23 @@ fun AppearanceScreen(onBack: () -> Unit) {
                 Text(stringResource(R.string.button_reset_colors), modifier = Modifier.padding(start = 8.dp))
             }
         }
+    }
+}
+
+/**
+ * Settings › Display and behavior: where the codec label stands, how the Now playing sheet follows the finger, and the
+ * decoder in Track details; on the same cards as Theming.
+ */
+@Composable
+fun DisplayBehaviorScreen(onBack: () -> Unit) {
+    val preferences = (LocalContext.current.applicationContext as MusicApplication).preferences
+    val scope = rememberCoroutineScope()
+    val formatPosition by preferences.formatLabelPosition.collectAsStateWithLifecycle(FormatLabelPosition.ABOVE_TITLE)
+    val sheetFollow by preferences.sheetFollow.collectAsStateWithLifecycle(SHEET_FOLLOW_DEFAULT)
+    val decoderDetails by preferences.decoderDetails.collectAsStateWithLifecycle(false)
+    SettingsPage(title = stringResource(R.string.title_settings_display_behavior), onBack = onBack) {
         // The title stands above its card, like a group's
-        Column(Modifier.padding(top = 16.dp)) {
+        Column {
             SettingsGroupHeader(stringResource(R.string.title_format_label))
             ColorSection(title = null, description = null) {
                 Column(Modifier.selectableGroup()) {

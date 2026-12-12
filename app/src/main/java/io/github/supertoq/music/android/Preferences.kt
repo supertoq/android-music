@@ -42,7 +42,7 @@ const val LYRICS_STEP = 0.1f
 fun lyricsStep(value: Float, range: ClosedFloatingPointRange<Float>): Float =
     (Math.round(value / LYRICS_STEP) / (1f / LYRICS_STEP)).coerceIn(range)
 
-/** Settings › Appearance › Now playing sheet: 1 soft … 5 exact. */
+/** Settings › Display and behavior › Now playing sheet: 1 soft … 5 exact. */
 val SHEET_FOLLOW_STEPS = 1..5
 const val SHEET_FOLLOW_DEFAULT = 3
 
@@ -110,7 +110,7 @@ class Preferences(private val context: Context) {
     private val appearanceAccent1Key = intPreferencesKey("appearance_accent1")
     private val appearanceAccent2Key = intPreferencesKey("appearance_accent2")
 
-    /** Settings › Appearance: the base (black or light) and the two accents; black and orange by default, the second accent yellow on black and pink on light. */
+    /** Settings › Theming: the base (black or light) and the two accents; black and orange by default, the second accent yellow on black and pink on light. */
     val appearance: Flow<AppearanceSettings> = context.settings.data.map { prefs ->
         val default = AppearanceSettings()
         AppearanceSettings(
@@ -410,7 +410,7 @@ class Preferences(private val context: Context) {
     private val decoderDetailsKey = booleanPreferencesKey("dev_decoder_details")
 
     /**
-     * Settings › Appearance › Decoder details (off by default): Track details shows which decoder delivered what plays,
+     * Settings › Display and behavior › Decoder details (off by default): Track details shows which decoder delivered what plays,
      * and what it delivered.
      */
     val decoderDetails: Flow<Boolean> = context.settings.data.map { prefs -> prefs[decoderDetailsKey] ?: false }

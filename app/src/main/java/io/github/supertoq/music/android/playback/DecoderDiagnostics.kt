@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * Settings › Appearance › Decoder details: which decoder delivered the stream that last reached Music's audio path,
+ * Settings › Display and behavior › Decoder details: which decoder delivered the stream that last reached Music's audio path,
  * what it declared, and what arrived. Written on the playback thread (the renderers, the sink), shown in Track
  * details while the switch is on. Kept always: a few values per stream.
  */
