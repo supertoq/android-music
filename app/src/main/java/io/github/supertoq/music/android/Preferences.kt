@@ -400,7 +400,7 @@ class Preferences(private val context: Context) {
     private val sampleGuardKey = booleanPreferencesKey("dev_sample_guard")
 
     /**
-     * Settings › Playback › Protection › Mute invalid audio (on by default): a decoder's samples that can't be audio stop
+     * Settings › Playback › Protection › Pause on invalid audio (on by default): a decoder's samples that can't be audio stop
      * the track instead of being heard as loud noise.
      */
     val sampleGuard: Flow<Boolean> = context.settings.data.map { prefs -> prefs[sampleGuardKey] ?: true }
