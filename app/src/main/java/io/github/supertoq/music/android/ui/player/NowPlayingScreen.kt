@@ -521,19 +521,25 @@ private fun Item(text: String, @DrawableRes icon: Int, index: Int, count: Int, e
  * A title's scrolling when it is too long for its line (the player and the mini player), with both
  * ends fading out over [fade] instead of being cut. The fade at the start lies outside the text's own
  * place, in the margin or gap before it, so a title at rest stays whole and in line with the texts
- * under it; [fade] is at most that gap. A title that fits its line doesn't scroll and isn't faded.
+ * under it; [fade] is at most that gap. The text reaches [endReach] beyond its line's end as well: with
+ * [fade] (the player) the end's fade lies outside too, and the text runs as far out on the left as it
+ * comes in on the right; with none (the mini player, whose button follows) it fades out inside its
+ * line. A title that fits its line doesn't scroll and isn't faded.
  */
 @Composable
-internal fun Modifier.titleMarquee(fade: Dp = TITLE_FADE): Modifier {
+internal fun Modifier.titleMarquee(fade: Dp = TITLE_FADE, endReach: Dp = fade): Modifier {
     // A title that fits doesn't scroll, so its ends stay sharp. Written while measuring and read while drawing only.
     var scrolls by remember { mutableStateOf(false) }
     return this
         .layout { measurable, constraints ->
-            val width = fade.roundToPx()
-            val placeable = measurable.measure(constraints.copy(maxWidth = constraints.maxWidth + width))
+            val start = fade.roundToPx()
+            val end = endReach.roundToPx()
+            // The marquee reaches beyond the line by [fade] at the start and [endReach] at the end; its text keeps that
+            // much room at each end (the padding below), so it scrolls exactly when the text is wider than the line
+            val placeable = measurable.measure(constraints.copy(maxWidth = constraints.maxWidth + start + end))
             // The marquee is as wide as its text up to the width offered, so one that fills it has more text than room
-            scrolls = placeable.width >= constraints.maxWidth + width
-            layout(placeable.width - width, placeable.height) { placeable.place(-width, 0) }
+            scrolls = placeable.width >= constraints.maxWidth + start + end
+            layout(placeable.width - start - end, placeable.height) { placeable.place(-start, 0) }
         }
         .graphicsLayer { compositingStrategy = if (scrolls) CompositingStrategy.Offscreen else CompositingStrategy.Auto }
         .drawWithContent {
@@ -553,7 +559,7 @@ internal fun Modifier.titleMarquee(fade: Dp = TITLE_FADE): Modifier {
             )
         }
         .basicMarquee(iterations = Int.MAX_VALUE, repeatDelayMillis = TITLE_PAUSE_MS, initialDelayMillis = TITLE_PAUSE_MS)
-        .padding(start = fade)
+        .padding(start = fade, end = endReach)
 }
 
 /** How long a scrolling title rests at its start, before the first pass and between passes: time to read it. */
