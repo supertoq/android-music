@@ -68,6 +68,7 @@ import io.github.supertoq.music.android.ui.theme.LocalAccent
 import io.github.supertoq.music.android.ui.theme.LocalAccentOnCover
 import io.github.supertoq.music.android.ui.theme.SecondAccentColor
 import io.github.supertoq.music.android.ui.theme.SecondAccentColorLight
+import io.github.supertoq.music.android.ui.theme.secondAccentOn
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
@@ -83,7 +84,7 @@ private val SWATCHES = listOf(AccentColor) + listOf(
     0xFF64B5F6, 0xFF9575CD, 0xFFF06292, 0xFFD6538F, 0xFFEF5350, 0xFFE0E0E0,
 ).map { Color(it) }
 
-/** The few colors on offer for "In Music Color": yellow, white, turquoise, blue and pink. */
+/** The few colors on offer for "Output view accent": yellow, white, turquoise, blue and pink (on the light base the yellow darker, the white as black). */
 private val IN_MUSIC_SWATCHES = listOf(SecondAccentColor) + listOf(0xFFFFFFFF, 0xFF4DD0E1, 0xFF64B5F6).map { Color(it) } + SecondAccentColorLight
 
 /**
@@ -131,6 +132,8 @@ fun AppearanceScreen(onBack: () -> Unit) {
                         swatches = IN_MUSIC_SWATCHES,
                         chosen = appearance.accent2 ?: if (appearance.base == AppBase.LIGHT) SecondAccentColorLight else SecondAccentColor,
                         withHexField = false,
+                        // On the light base the yellow and the white show as they are drawn there: darker yellow, black
+                        shown = { secondAccentOn(appearance.base, it) },
                         onChoose = { scope.launch { preferences.setAppearanceAccent2(it) } },
                     )
                 }
@@ -285,13 +288,16 @@ private fun Preview() {
     }
 }
 
-/** A row of color swatches, and below it a field for a hex value when [withHexField] is set. */
+/**
+ * A row of color swatches, and below it a field for a hex value when [withHexField] is set. Each swatch is drawn as
+ * [shown] makes it on the current base, and chosen as the color it stands for.
+ */
 @Composable
-private fun AccentPicker(swatches: List<Color>, chosen: Color, withHexField: Boolean, onChoose: (Color) -> Unit) {
+private fun AccentPicker(swatches: List<Color>, chosen: Color, withHexField: Boolean, shown: (Color) -> Color = { it }, onChoose: (Color) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             swatches.forEach { color ->
-                Swatch(color, selected = chosen.toArgb() == color.toArgb(), description = hex(color), onClick = { onChoose(color) })
+                Swatch(shown(color), selected = chosen.toArgb() == color.toArgb(), description = hex(shown(color)), onClick = { onChoose(color) })
             }
         }
         if (withHexField) HexField(chosen, onChoose)
