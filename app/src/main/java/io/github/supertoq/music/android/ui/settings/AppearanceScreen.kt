@@ -92,7 +92,7 @@ private val IN_MUSIC_SWATCHES = listOf(SecondAccentColor) + listOf(0xFFFFFFFF, 0
 
 /**
  * Settings › Theming: the base (dark or light), the two accents with a preview, and a way back to their defaults.
- * (Settings › Display and behavior, below, shares this file's cards.)
+ * (Settings › UI and behavior, below, shares this file's cards.)
  */
 @Composable
 fun AppearanceScreen(onBack: () -> Unit) {
@@ -154,7 +154,7 @@ fun AppearanceScreen(onBack: () -> Unit) {
 }
 
 /**
- * Settings › Display and behavior: where the codec label stands, how the Now playing sheet follows the finger, and the
+ * Settings › UI and behavior: where the codec label stands, how the Now playing sheet follows the finger, and the
  * decoder in Track details; on the same cards as Theming.
  */
 @Composable

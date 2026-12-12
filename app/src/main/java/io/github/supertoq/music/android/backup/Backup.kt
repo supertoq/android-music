@@ -55,7 +55,7 @@ data class BackupSettings(
     /** The remembered devices (SPEC-output §11); absent in backups from before them: a restore then keeps the devices there are. */
     val output: BackupOutput? = null,
     /**
-     * Settings › Theming, and Display and behavior; absent in backups from before it: a restore then leaves them as
+     * Settings › Theming, and UI and behavior; absent in backups from before it: a restore then leaves them as
      * they are.
      */
     val appearance: Appearance? = null,

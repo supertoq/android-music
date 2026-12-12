@@ -40,7 +40,7 @@ internal class AlacRenderer(
         return AlacMediaDecoder(config, format.maxInputSize)
     }
 
-    // Settings › Display and behavior › Decoder details: Music's own decoder, which delivers what it declares
+    // Settings › UI and behavior › Decoder details: Music's own decoder, which delivers what it declares
     override fun getOutputFormat(decoder: AlacMediaDecoder): Format =
         decoder.config.pcmFormat().also { DecoderDiagnostics.decoder(decoder.name, it.pcmEncoding) }
 
