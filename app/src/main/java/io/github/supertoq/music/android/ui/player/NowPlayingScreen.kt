@@ -64,6 +64,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.layout.AlignmentLine
@@ -442,11 +443,14 @@ private fun TrackActions(track: LibraryTrack, lyricsEnabled: Boolean, hasLyrics:
     var open by remember { mutableStateOf(false) }
     var choosingArtist by remember(open) { mutableStateOf(false) }
     val addToPlaylist = LocalAddToPlaylist.current
+    // On the dark base the groups' own color (nearly black) is lost against the black player: there they take the very
+    // dark gray of the library's unselected view buttons. The light base keeps its own, set off by the shadow
+    val groupColor = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) MaterialTheme.colorScheme.surfaceContainer else MenuDefaults.groupStandardContainerColor
     Box {
         TooltipIconButton(R.drawable.ic_more_horiz, stringResource(R.string.content_description_track_actions), { open = true })
         DropdownMenuPopup(expanded = open, onDismissRequest = { open = false }) {
             if (choosingArtist) {
-                DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
+                DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1), containerColor = groupColor) {
                     Text(
                         stringResource(R.string.menu_go_to_artist),
                         style = MaterialTheme.typography.labelMedium,
@@ -467,7 +471,7 @@ private fun TrackActions(track: LibraryTrack, lyricsEnabled: Boolean, hasLyrics:
             }
             val groups = (if (goTo.isEmpty()) 2 else 3) + (if (lyricsEnabled) 1 else 0) // the lyrics' group is the second to last
             val starring = LocalStarring.current
-            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, groups)) {
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, groups), containerColor = groupColor) {
                 val count = if (starring != null) 2 else 1
                 Item(stringResource(R.string.menu_add_to_playlist), R.drawable.ic_playlist_add, 0, count) { open = false; addToPlaylist(AddRequest.Track(track)) }
                 if (starring != null) {
@@ -480,14 +484,14 @@ private fun TrackActions(track: LibraryTrack, lyricsEnabled: Boolean, hasLyrics:
             }
             Spacer(Modifier.height(MenuDefaults.GroupSpacing))
             if (goTo.isNotEmpty()) {
-                DropdownMenuGroup(shapes = MenuDefaults.groupShape(1, groups)) {
+                DropdownMenuGroup(shapes = MenuDefaults.groupShape(1, groups), containerColor = groupColor) {
                     goTo.forEachIndexed { index, (label, icon, action) -> Item(stringResource(label), icon, index, goTo.size, onClick = action) }
                 }
                 Spacer(Modifier.height(MenuDefaults.GroupSpacing))
             }
             // Greyed out while there is nothing to show, but never while shown, so it can always be turned off
             if (lyricsEnabled) {
-                DropdownMenuGroup(shapes = MenuDefaults.groupShape(groups - 2, groups)) {
+                DropdownMenuGroup(shapes = MenuDefaults.groupShape(groups - 2, groups), containerColor = groupColor) {
                     Item(
                         stringResource(R.string.menu_lyrics), R.drawable.ic_lyrics, 0, 1,
                         enabled = hasLyrics || LyricsSession.visible,
@@ -496,7 +500,7 @@ private fun TrackActions(track: LibraryTrack, lyricsEnabled: Boolean, hasLyrics:
                 }
                 Spacer(Modifier.height(MenuDefaults.GroupSpacing))
             }
-            DropdownMenuGroup(shapes = MenuDefaults.groupShape(groups - 1, groups)) {
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(groups - 1, groups), containerColor = groupColor) {
                 Item(stringResource(R.string.menu_track_details), R.drawable.ic_info, 0, 1) { open = false; onDetails() }
             }
         }

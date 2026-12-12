@@ -1,14 +1,15 @@
-v0.5.5
+v0.5.6
 
 Changes since v0.4.2
 
 New:
 
+- A hex value typed under Theming appears as an extra colour circle; tapping it applies the colour.
 - Playback protection pauses before invalid audio turns into loud noise. (v0.5.4)
 - Decoder details shows in Track details which decoder is used. (v0.5.4)
 - Hold down an album whose name is cut off to see the full name in a bubble. (v0.5.2)
 - You can now open Now Playing by swiping up on the mini player. (v0.5.2)
-- The precision of how the Now Playing sheet follows your finger can be adjusted in Appearance. (v0.5.2)
+- The precision of how the Now Playing sheet follows your finger can be adjusted in UI and behavior. (v0.5.2)
 
 Fixes:
 
@@ -20,8 +21,9 @@ Fixes:
 
 Changes:
 
-- Appearance is split into Theming and Display and behavior.
-- On the light theme, the yellow and white output view accents are darker (yellow) and black (white).
+- The three-dot menu in the player now stands out on the dark theme.
+- Appearance is split into Theming and UI and behavior.
+- On the light theme, the yellow output view accent is darker and white shows as black.
 - The album year on the artist page is a little smaller. (v0.5.2)
 - The codec label on the cover fades out while lyrics are shown. (v0.5.2)
 - Slider step dots are grey instead of white. (v0.5.2)
@@ -30,4 +32,4 @@ Changes:
 - Renamed “In Music” to “Processing” under Output. (v0.5.2)
 - The Polish translation is retained, but is now AI-generated and unreviewed. (v0.5.2)
 - The app’s namespace has changed to io.github.supertoq.music.android; old backups are incompatible. (v0.5.2)
-- Minor adjustments to hint text. (v0.5.2)
+- Minor adjustments to hint text.
