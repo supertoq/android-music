@@ -42,7 +42,7 @@ const val LYRICS_STEP = 0.1f
 fun lyricsStep(value: Float, range: ClosedFloatingPointRange<Float>): Float =
     (Math.round(value / LYRICS_STEP) / (1f / LYRICS_STEP)).coerceIn(range)
 
-/** Settings › Display and behavior › Now playing sheet: 1 soft … 5 exact. */
+/** Settings › UI and behavior › Now playing sheet: 1 soft … 5 exact. */
 val SHEET_FOLLOW_STEPS = 1..5
 const val SHEET_FOLLOW_DEFAULT = 3
 
@@ -410,7 +410,7 @@ class Preferences(private val context: Context) {
     private val decoderDetailsKey = booleanPreferencesKey("dev_decoder_details")
 
     /**
-     * Settings › Display and behavior › Decoder details (off by default): Track details shows which decoder delivered what plays,
+     * Settings › UI and behavior › Decoder details (off by default): Track details shows which decoder delivered what plays,
      * and what it delivered.
      */
     val decoderDetails: Flow<Boolean> = context.settings.data.map { prefs -> prefs[decoderDetailsKey] ?: false }

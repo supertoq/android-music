@@ -255,7 +255,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     // How far the sheet must be down when the finger lets go for it to close (without a flick)
     val closeDistance = with(LocalDensity.current) { CLOSE_DISTANCE.toPx() }
     val dragVelocity = remember { VelocityTracker() }
-    // Settings › Display and behavior › Now playing sheet; a gesture takes the step in force when it starts
+    // Settings › UI and behavior › Now playing sheet; a gesture takes the step in force when it starts
     val sheetFollowStep by app.preferences.sheetFollow.collectAsStateWithLifecycle(SHEET_FOLLOW_DEFAULT)
     // The nodes the gestures sit on: the cover (it moves down with the sheet) and the mini player
     val dragNode = remember { arrayOfNulls<LayoutCoordinates>(1) }
@@ -886,7 +886,7 @@ private fun PlaybackProblem.Kind.message(): Int = when (this) {
 }
 
 /**
- * How closely the now playing sheet follows the finger, up and down, at each step of Settings › Display and behavior ›
+ * How closely the now playing sheet follows the finger, up and down, at each step of Settings › UI and behavior ›
  * Now playing sheet (1 soft … 5 exact): [resistance] the share of the finger's way it moves (below 1 a little slower than the
  * finger), [seconds] how quickly it catches up (the time in which it covers about two thirds of the way left). Never
  * quite 0 at Exact: the small smoothing keeps a shaking hand from shaking the sheet
