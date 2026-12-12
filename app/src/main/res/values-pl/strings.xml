@@ -478,7 +478,7 @@
     <string name="desc_appearance_icon">Ikona aplikacji zmienia się wraz z motywem.\n(Ekran aplikacji zostanie przy tym zamknięty.)</string>
     <string name="title_color_customization">Dostosowanie kolorów</string>
     <string name="title_accent_1">Kolor akcentu</string>
-    <string name="desc_accent_1">Etykieta kodeka, krzywa korektora i paski postępu</string>
+    <string name="desc_accent_1">Nadaje swój kolor etykiecie kodeka, krzywej korektora i paskom postępu</string>
     <string name="title_accent_2">Kolor w aplikacji</string>
     <string name="desc_accent_2">Wyróżnia aktywowane etapy w „Wyjście”</string>
     <string name="label_accent_hex">Kolor szesnastkowy</string>

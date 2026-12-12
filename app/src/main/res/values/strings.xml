@@ -430,7 +430,7 @@
     <string name="desc_appearance_icon">The app icon changes with the theme.\n(The app’s screen will close when you switch.)</string>
     <string name="title_color_customization">Color customization</string>
     <string name="title_accent_1">Accent color</string>
-    <string name="desc_accent_1">The codec label, the equalizer curve and the progress bars</string>
+    <string name="desc_accent_1">Gives its color to the codec label, the equalizer curve and the progress bars</string>
     <string name="title_accent_2">Output view accent</string>
     <string name="desc_accent_2">Highlights the activated steps in “Output”</string>
     <string name="label_accent_hex">Hex color</string>
