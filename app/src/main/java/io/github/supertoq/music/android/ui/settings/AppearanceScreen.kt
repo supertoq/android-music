@@ -19,6 +19,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -36,6 +37,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -291,16 +294,51 @@ private fun Preview() {
 /**
  * A row of color swatches, and below it a field for a hex value when [withHexField] is set. Each swatch is drawn as
  * [shown] makes it on the current base, and chosen as the color it stands for.
+ *
+ * The hex field shows the chosen color's value. A value typed by hand is only a proposal: once it has all six digits
+ * and isn't one of the swatches, an extra swatch beside the field shows it, and only tapping that swatch chooses it.
+ * Tapping one of the other swatches puts its value in the field, and the extra swatch, bound to the typed value, goes.
+ * A chosen color of one's own (typed earlier, or brought back by a restore) shows as the extra swatch, ticked.
  */
 @Composable
 private fun AccentPicker(swatches: List<Color>, chosen: Color, withHexField: Boolean, shown: (Color) -> Color = { it }, onChoose: (Color) -> Unit) {
+    // The field's text and the color typed in it, both starting over whenever another color is chosen
+    var text by remember(chosen) { mutableStateOf(hex(chosen).removePrefix("#")) }
+    var typed by remember(chosen) { mutableStateOf<Color?>(null) }
+    val focus = LocalFocusManager.current
+    fun isSwatch(color: Color) = swatches.any { it.toArgb() == color.toArgb() }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             swatches.forEach { color ->
-                Swatch(shown(color), selected = chosen.toArgb() == color.toArgb(), description = hex(shown(color)), onClick = { onChoose(color) })
+                Swatch(shown(color), selected = chosen.toArgb() == color.toArgb(), description = hex(shown(color)), onClick = {
+                    // Even when it is the chosen one already: what was typed gives way to its value
+                    typed = null
+                    text = hex(color).removePrefix("#")
+                    onChoose(color)
+                })
             }
         }
-        if (withHexField) HexField(chosen, onChoose)
+        if (withHexField) {
+            // The typed color, or else the chosen one when it is none of the swatches
+            val extra = (typed ?: chosen).takeUnless { isSwatch(it) }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HexField(
+                    text,
+                    onText = { cleaned ->
+                        text = cleaned
+                        typed = if (cleaned.length == 6) Color(0xFF000000L or cleaned.toLong(16)) else null
+                    },
+                    onDone = { focus.clearFocus() },
+                    modifier = Modifier.weight(1f),
+                )
+                if (extra != null) {
+                    Swatch(extra, selected = chosen.toArgb() == extra.toArgb(), description = hex(extra), onClick = {
+                        focus.clearFocus()
+                        onChoose(extra)
+                    })
+                }
+            }
+        }
     }
 }
 
@@ -322,23 +360,22 @@ private fun Swatch(color: Color, selected: Boolean, description: String, onClick
     }
 }
 
-/** A value typed here is saved as soon as it is a full six-digit hex number. */
+/**
+ * The hex value, without its "#": only hex digits, at most six, upper case. Nothing typed here is chosen by itself
+ * (AccentPicker's extra swatch does that); Done only closes the keyboard.
+ */
 @Composable
-private fun HexField(chosen: Color, onChoose: (Color) -> Unit) {
-    var text by remember(chosen) { mutableStateOf(hex(chosen).removePrefix("#")) }
+private fun HexField(text: String, onText: (String) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) {
     OutlinedTextField(
         value = text,
-        onValueChange = { input ->
-            val cleaned = input.filter { it.isDigit() || it.lowercaseChar() in 'a'..'f' }.take(6).uppercase()
-            text = cleaned
-            if (cleaned.length == 6) onChoose(Color(0xFF000000L or cleaned.toLong(16)))
-        },
+        onValueChange = { input -> onText(input.filter { it.isDigit() || it.lowercaseChar() in 'a'..'f' }.take(6).uppercase()) },
         label = { Text(stringResource(R.string.label_accent_hex)) },
         prefix = { Text("#") },
         singleLine = true,
         isError = text.isNotEmpty() && text.length < 6,
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
-        modifier = Modifier.fillMaxWidth(),
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        modifier = modifier,
     )
 }
 
