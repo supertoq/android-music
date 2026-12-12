@@ -96,7 +96,7 @@ fun TrackDetailsScreen(viewModel: PlayerViewModel, onBack: () -> Unit) {
                     detail(R.string.label_details_album_peak, shown.albumPeak?.let { peak.format(it) })
                 }
             }
-            // Settings › Appearance › Decoder details
+            // Settings › Display and behavior › Decoder details
             val app = context.applicationContext as MusicApplication
             val decoderDetails by app.preferences.decoderDetails.collectAsStateWithLifecycle(false)
             if (decoderDetails) DecoderGroup()
@@ -106,7 +106,7 @@ fun TrackDetailsScreen(viewModel: PlayerViewModel, onBack: () -> Unit) {
 }
 
 /**
- * Settings › Appearance › Decoder details: the decoder of what last reached Music's audio path, what it declared, what
+ * Settings › Display and behavior › Decoder details: the decoder of what last reached Music's audio path, what it declared, what
  * arrived, and whether the sample guard muted it.
  */
 @Composable

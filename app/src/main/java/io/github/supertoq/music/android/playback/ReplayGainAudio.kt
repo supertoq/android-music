@@ -91,7 +91,7 @@ private class ReplayGainRenderer(
 
     override fun onOutputFormatChanged(format: Format, mediaFormat: MediaFormat?) {
         super.onOutputFormatChanged(format, mediaFormat)
-        // Settings › Appearance › Decoder details: the decoder of what super just handed to the sink (none when the
+        // Settings › Display and behavior › Decoder details: the decoder of what super just handed to the sink (none when the
         // samples go on as read), and the encoding it declared; without one, Media3 takes its output as 16-bit
         val declared = mediaFormat?.takeIf { it.containsKey(MediaFormat.KEY_PCM_ENCODING) }?.getInteger(MediaFormat.KEY_PCM_ENCODING)
         DecoderDiagnostics.decoder(codecInfo?.name, declared)

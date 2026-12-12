@@ -2,7 +2,7 @@ package io.github.supertoq.music.android.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// The app's default colors, all in one place. Settings › Appearance overrides the accents; these are what it
+// The app's default colors, all in one place. Settings › Theming overrides the accents; these are what it
 // starts with and what "Reset" goes back to.
 
 /**

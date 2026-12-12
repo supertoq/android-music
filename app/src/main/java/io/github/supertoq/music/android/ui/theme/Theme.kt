@@ -114,7 +114,7 @@ private val LightColorScheme = lightColorScheme(
 /** The base of the app: black or light gray. */
 enum class AppBase { DARK, LIGHT }
 
-/** What Settings › Appearance sets: the base and the two accents (as stored, before any adjustment for the base). */
+/** What Settings › Theming sets: the base and the two accents (as stored, before any adjustment for the base). */
 data class AppearanceSettings(
     val base: AppBase = AppBase.DARK,
     val accent1: Color = AccentColor,
@@ -142,7 +142,7 @@ private fun schemeFor(settings: AppearanceSettings): ColorScheme {
     )
 }
 
-/** The base and accents from Settings › Appearance (black, orange and yellow by default; pink instead of yellow on the light base), independent of the system's colors. */
+/** The base and accents from Settings › Theming (black, orange and yellow by default; pink instead of yellow on the light base), independent of the system's colors. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MusicTheme(settings: AppearanceSettings = AppearanceSettings(), content: @Composable () -> Unit) {

@@ -29,6 +29,7 @@ fun SettingsRootScreen(
     onOpenEqualizer: () -> Unit,
     onOpenOutput: () -> Unit,
     onOpenAppearance: () -> Unit,
+    onOpenDisplayBehavior: () -> Unit,
     onOpenLyrics: () -> Unit,
     onOpenLanguage: () -> Unit,
     onOpenBackup: () -> Unit,
@@ -85,6 +86,9 @@ fun SettingsRootScreen(
         SettingsGroup(stringResource(R.string.title_settings_group_app)) {
             row { shapes ->
                 SettingsNavigationRow(shapes, R.drawable.ic_palette, stringResource(R.string.title_settings_appearance), stringResource(R.string.desc_settings_appearance_row), onClick = onOpenAppearance)
+            }
+            row { shapes ->
+                SettingsNavigationRow(shapes, R.drawable.ic_tune, stringResource(R.string.title_settings_display_behavior), stringResource(R.string.desc_settings_display_behavior_row), onClick = onOpenDisplayBehavior)
             }
             row { shapes ->
                 SettingsNavigationRow(shapes, R.drawable.ic_translate, stringResource(R.string.title_settings_language), stringResource(language.name), onClick = onOpenLanguage)

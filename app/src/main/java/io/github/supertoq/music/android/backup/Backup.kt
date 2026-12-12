@@ -54,7 +54,10 @@ data class BackupSettings(
     val equalizer: BackupEqualizer? = null,
     /** The remembered devices (SPEC-output §11); absent in backups from before them: a restore then keeps the devices there are. */
     val output: BackupOutput? = null,
-    /** Settings › Appearance; absent in backups from before it: a restore then leaves the appearance as it is. */
+    /**
+     * Settings › Theming, and Display and behavior; absent in backups from before it: a restore then leaves them as
+     * they are.
+     */
     val appearance: Appearance? = null,
     /** Settings › Lyrics; absent in backups from before it: a restore then leaves the lyrics settings as they are. */
     val lyrics: Lyrics? = null,

@@ -398,8 +398,10 @@
     <string name="label_decoder_details">Decoder details</string>
     <string name="desc_decoder_details">Shows in Track details which decoder is used</string>
     <string name="desc_sample_guard">Stops playback on invalid audio samples</string>
-    <string name="title_settings_appearance">Appearance</string>
-    <string name="desc_settings_appearance_row">Personalize look and behavior</string>
+    <string name="title_settings_appearance">Theming</string>
+    <string name="desc_settings_appearance_row">Choose theme and colors</string>
+    <string name="title_settings_display_behavior">Display and behavior</string>
+    <string name="desc_settings_display_behavior_row">Adjust the player view</string>
     <string name="title_settings_lyrics">Lyrics</string>
     <string name="desc_settings_lyrics_row">Show lyrics from .lrc files</string>
     <string name="desc_lyrics_page">Lyrics are read from .lrc files stored with your music. Nothing is loaded from the internet.</string>
@@ -445,7 +447,7 @@
     <string name="desc_settings_reset">Every setting returns to its default and the app follows the system language. Your folders, the library, playlists and equalizer presets stay.</string>
     <string name="button_restore_defaults">Restore defaults</string>
     <string name="title_confirm_restore_defaults">Restore defaults?</string>
-    <string name="msg_confirm_restore_defaults">Sorting, the Library views, the playback settings, Appearance, Lyrics, the equalizer (switched off, Flat on every device), bit-perfect output (off on every device), the export format and Skip short files will return to their defaults, and the app will follow the system language. Folders, the library, playlists and equalizer presets will stay as they are.</string>
+    <string name="msg_confirm_restore_defaults">Sorting, the Library views, the playback settings, Theming, Display and behavior, Lyrics, the equalizer (switched off, Flat on every device), bit-perfect output (off on every device), the export format and Skip short files will return to their defaults, and the app will follow the system language. Folders, the library, playlists and equalizer presets will stay as they are.</string>
     <string name="button_restore">Restore</string>
     <string name="msg_defaults_restored">Default settings restored</string>
     <string name="title_about_license">License</string>

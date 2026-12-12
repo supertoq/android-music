@@ -145,6 +145,7 @@ import io.github.supertoq.music.android.ui.settings.DeviceScreen
 import io.github.supertoq.music.android.ui.settings.EqualizerScreen
 import io.github.supertoq.music.android.ui.settings.FolderScreen
 import io.github.supertoq.music.android.ui.settings.AppearanceScreen
+import io.github.supertoq.music.android.ui.settings.DisplayBehaviorScreen
 import io.github.supertoq.music.android.ui.settings.LyricsSettingsScreen
 import io.github.supertoq.music.android.ui.settings.LanguageScreen
 import io.github.supertoq.music.android.ui.settings.LibraryMessage
@@ -254,7 +255,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     // How far the sheet must be down when the finger lets go for it to close (without a flick)
     val closeDistance = with(LocalDensity.current) { CLOSE_DISTANCE.toPx() }
     val dragVelocity = remember { VelocityTracker() }
-    // Settings › Appearance › Now playing sheet; a gesture takes the step in force when it starts
+    // Settings › Display and behavior › Now playing sheet; a gesture takes the step in force when it starts
     val sheetFollowStep by app.preferences.sheetFollow.collectAsStateWithLifecycle(SHEET_FOLLOW_DEFAULT)
     // The nodes the gestures sit on: the cover (it moves down with the sheet) and the mini player
     val dragNode = remember { arrayOfNulls<LayoutCoordinates>(1) }
@@ -621,6 +622,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                             onOpenEqualizer = { currentStack.add(Screen.SettingsEqualizer) },
                             onOpenOutput = { currentStack.add(Screen.SettingsOutput) },
                             onOpenAppearance = { currentStack.add(Screen.SettingsAppearance) },
+                            onOpenDisplayBehavior = { currentStack.add(Screen.SettingsDisplayBehavior) },
                             onOpenLyrics = { currentStack.add(Screen.SettingsLyrics) },
                             onOpenLanguage = { currentStack.add(Screen.SettingsLanguage) },
                             onOpenBackup = { currentStack.add(Screen.SettingsBackup) },
@@ -671,6 +673,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                     entry<Screen.SettingsLicenses> { LicensesScreen(onBack = back) }
                     entry<Screen.SettingsLanguage> { LanguageScreen(onBack = back) }
                     entry<Screen.SettingsAppearance> { AppearanceScreen(onBack = back) }
+                    entry<Screen.SettingsDisplayBehavior> { DisplayBehaviorScreen(onBack = back) }
                     entry<Screen.SettingsLyrics> { LyricsSettingsScreen(onBack = back) }
                     entry<Screen.SettingsReset> { ResetScreen(onBack = back, snackbars = snackbars, messageScope = scope) }
                     entry<Screen.SettingsBackup> {
@@ -883,8 +886,8 @@ private fun PlaybackProblem.Kind.message(): Int = when (this) {
 }
 
 /**
- * How closely the now playing sheet follows the finger, up and down, at each step of Settings › Appearance › Now playing
- * sheet (1 soft … 5 exact): [resistance] the share of the finger's way it moves (below 1 a little slower than the
+ * How closely the now playing sheet follows the finger, up and down, at each step of Settings › Display and behavior ›
+ * Now playing sheet (1 soft … 5 exact): [resistance] the share of the finger's way it moves (below 1 a little slower than the
  * finger), [seconds] how quickly it catches up (the time in which it covers about two thirds of the way left). Never
  * quite 0 at Exact: the small smoothing keeps a shaking hand from shaking the sheet
  */
