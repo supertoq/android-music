@@ -217,7 +217,7 @@
     <string name="label_decoder_none">Brak: próbki trafiają dalej tak, jak zostały odczytane</string>
     <string name="label_decoder_declared_nothing">Nic (przyjęto 16 bit, liczby całkowite)</string>
     <string name="label_decoder_received">%1$s, %2$s kHz, %3$s</string>
-    <string name="label_invalid_audio_muted">Wykryty i wyciszony</string>
+    <string name="label_invalid_audio_muted">Wykryty, odtwarzanie wstrzymane</string>
     <string name="label_pcm_integer">%1$d bit, liczby całkowite</string>
     <string name="label_pcm_float">32 bit, liczby zmiennoprzecinkowe</string>
     <string name="label_pcm_other">Kodowanie %1$d</string>

@@ -61,7 +61,7 @@
     <string name="msg_skipped_dsd">This DSD file isn’t supported (DST compression, for example).</string>
     <string name="msg_skipped_format">This format isn’t supported.</string>
     <string name="msg_skipped_drm">Copy-protected files can’t be played.</string>
-    <string name="msg_skipped_no_decoder">This format isn’t supported on this phone.</string>
+    <string name="msg_skipped_no_decoder">This format isn’t supported on this device.</string>
     <string name="msg_skipped_damaged">The file is damaged or incomplete.</string>
     <string name="msg_skipped_unreadable">Music couldn’t open this file.</string>
     <string name="msg_no_skipped_files">Every file in this folder plays.</string>
@@ -118,7 +118,7 @@
     <string name="title_artist_most_played">Most played</string>
     <string name="title_artist_recently_played">Recently played</string>
     <string name="msg_artist_not_played">Nothing of this artist has been listened to yet. Listens are counted when “Count plays” is on (Settings › Playback).</string>
-    <string name="msg_artist_appears_on_none">This artist appears on no other artist\'s album.</string>
+    <string name="msg_artist_appears_on_none">This artist appears on no other artist’s album.</string>
     <string name="title_artist_appears_on">Appears on</string>
     <string name="title_artist_tracks">Tracks</string>
     <plurals name="button_show_all_tracks">
@@ -197,7 +197,7 @@
     <string name="label_decoder_none">None: the samples go on as read</string>
     <string name="label_decoder_declared_nothing">Nothing (taken as 16 bit integer)</string>
     <string name="label_decoder_received">%1$s, %2$s kHz, %3$s</string>
-    <string name="label_invalid_audio_muted">Caught and muted</string>
+    <string name="label_invalid_audio_muted">Caught, playback paused</string>
     <string name="label_pcm_integer">%1$d bit integer</string>
     <string name="label_pcm_float">32 bit float</string>
     <string name="label_pcm_other">Encoding %1$d</string>
@@ -230,7 +230,7 @@
         <item quantity="other">Show all %s artists</item>
     </plurals>
     <!-- S7: states, lost access, playback, licenses -->
-    <string name="msg_welcome">Music plays the files in the folders you choose. It can’t see anything else on your phone and never goes online.</string>
+    <string name="msg_welcome">Music plays the files in the folders you choose. It can’t see anything else on your device and never goes online.</string>
     <string name="msg_nothing_playable">None of the files in your folders can be played.</string>
     <string name="button_see_skipped_files">See skipped files</string>
     <string name="msg_folder_lost_access"><![CDATA[Music can’t read <b>%s</b> anymore.]]></string>
@@ -404,7 +404,7 @@
     <string name="desc_settings_display_behavior_row">Adjust the player view</string>
     <string name="title_settings_lyrics">Lyrics</string>
     <string name="desc_settings_lyrics_row">Show lyrics from .lrc files</string>
-    <string name="desc_lyrics_page">Lyrics are read from .lrc files stored with your music. Nothing is loaded from the internet.</string>
+    <string name="desc_lyrics_page">Lyrics are read from .lrc files stored with your music. Nothing is loaded from the Internet.</string>
     <string name="title_lyrics_locations">Search locations</string>
     <string name="label_lyrics_album_folder">Album folder and its LRC folder</string>
     <string name="desc_lyrics_album_folder">Searched when a track plays</string>
@@ -427,7 +427,7 @@
     <string name="label_sheet_follow_exact">Exact</string>
     <string name="label_format_on_cover">On the cover</string>
     <string name="label_format_above_title">Between cover and title</string>
-    <string name="desc_appearance_icon">The app icon changes with the theme.\n(The app\'s screen will close when you switch.)</string>
+    <string name="desc_appearance_icon">The app icon changes with the theme.\n(The app’s screen will close when you switch.)</string>
     <string name="title_color_customization">Color customization</string>
     <string name="title_accent_1">Accent color</string>
     <string name="desc_accent_1">The codec label, the equalizer curve and the progress bars</string>
@@ -457,7 +457,7 @@
     <string name="title_license_attribution" translatable="false">Origin and attribution</string>
     <string name="msg_license_attribution_origin" translatable="false">This app is a modified version of Music by HKr and is based on its source code, which is available at:</string>
     <string name="msg_license_attribution_rights" translatable="false">The original work and its authorship belong to HKr, who published it under the GNU General Public License, version 3. This modified version builds on that work with respect and gratitude, and keeps its license, its copyright notices and its attribution intact.</string>
-    <string name="msg_license_attribution_changes" translatable="false">Modified in 2026 by supertoq. The changes concern the app’s appearance (design and layout); the audio playback is unchanged. They are marked here as section 5 of the license requires and are released under the same license, whose text follows below.</string>
+    <string name="msg_license_attribution_changes" translatable="false">Modified in 2026 by supertoq. The changes concern the app’s appearance (design and layout) and some of its features, including parts of the playback such as soft pause, the decoder choice for FLAC and the protection against invalid audio. They are marked here as section 5 of the license requires and are released under the same license, whose text follows below.</string>
     <string name="title_about_source">Source code</string>
     <string name="msg_no_browser">No app to open the link</string>
     <string name="whats_new_title">What’s new</string>
@@ -500,7 +500,7 @@
     <string name="label_saving_backup">Saving…</string>
     <string name="label_restore_backup">Restore from backup</string>
     <string name="desc_restore_backup">Replaces your settings, playlists and equalizer presets</string>
-    <string name="msg_backup_no_folders">Access to your music folders can’t be saved. After restoring on a new phone, add your folders again – playlists find their tracks after the scan.</string>
+    <string name="msg_backup_no_folders">Access to your music folders can’t be saved. After restoring on a new device, add your folders again – playlists find their tracks after the scan.</string>
     <string name="msg_backup_saved"><![CDATA[Backup saved as <b>%s</b>]]></string>
     <string name="error_backup_write"><![CDATA[Music couldn’t write <b>%s</b>.]]></string>
     <string name="title_restore_confirm">Replace your settings and playlists?</string>
@@ -556,7 +556,7 @@
     <string name="label_tech_dsd">%1$s %2$s MHz</string>
     <string name="title_dsd">DSD</string>
     <string name="label_dsd_pcm_rate">PCM sample rate</string>
-    <string name="msg_dsd_pcm_rate">DSD files are converted to PCM for playback. The higher rate keeps more of the range above 20 kHz and takes more work from the phone. It applies from the next track.</string>
+    <string name="msg_dsd_pcm_rate">DSD files are converted to PCM for playback. The higher rate keeps more of the range above 20 kHz and takes more work from the device. It applies from the next track.</string>
     <string name="label_khz">%s kHz</string>
     <!-- Equalizer (SPEC-equalizer) -->
     <string name="title_equalizer">Equalizer</string>
@@ -637,7 +637,7 @@
     <!-- Output (bit-perfect B0) -->
     <string name="title_output">Output</string>
     <string name="label_usb_audio">USB audio</string>
-    <string name="label_output_speaker">Phone speaker</string>
+    <string name="label_output_speaker">Device speaker</string>
     <string name="label_output_wired">Wired headphones</string>
     <string name="label_output_bluetooth">Bluetooth device</string>
     <string name="label_output_other">Other output</string>
@@ -772,8 +772,8 @@
     <string name="content_description_widget_most_played">Most played albums: %s</string>
     <string name="content_description_widget_no_albums">Most played albums. Opens Music</string>
     <!-- A track the player couldn't play and skipped (or stopped at); %1$s the track's title, %2$s the format's name (ALAC, MP2) -->
-    <string name="error_play_no_decoder"><![CDATA[Couldn’t play <b>%1$s</b>: %2$s isn’t supported on this phone.]]></string>
-    <string name="error_play_no_decoder_unknown"><![CDATA[Couldn’t play <b>%1$s</b>: its format isn’t supported on this phone.]]></string>
+    <string name="error_play_no_decoder"><![CDATA[Couldn’t play <b>%1$s</b>: %2$s isn’t supported on this device.]]></string>
+    <string name="error_play_no_decoder_unknown"><![CDATA[Couldn’t play <b>%1$s</b>: its format isn’t supported on this device.]]></string>
     <string name="error_play_missing"><![CDATA[Couldn’t play <b>%1$s</b>: the file no longer exists.]]></string>
     <string name="error_play_no_access"><![CDATA[Couldn’t play <b>%1$s</b>: Music can’t read its folder anymore.]]></string>
     <string name="error_play_damaged"><![CDATA[Couldn’t play <b>%1$s</b>: the file is damaged or incomplete.]]></string>
