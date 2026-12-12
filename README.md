@@ -14,7 +14,7 @@
 </p>
 
 <h1 align="center"><b>Music</b></h1>
-<h4 align="center">A high-quality offline music player for Android that respects your privacy</h4>
+<h4 align="center">Offline music player for audiophiles who value privacy and a plain design</h4>
    
 
 This repository aims to make HKr’s excellent [Music](https://github.com/legal-hkr/music) player even better – or at least extends it with features I needed. The artist screen has been redesigned, with artist images and separate screens for the most-played and recently played tracks. It also adds visual customizations, displays lyrics from .lrc files over the album cover in the player, and includes a few other visual improvements.
