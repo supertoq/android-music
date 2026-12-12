@@ -296,7 +296,7 @@ private fun Preview() {
  * [shown] makes it on the current base, and chosen as the color it stands for.
  *
  * The hex field shows the chosen color's value. A value typed by hand is only a proposal: once it has all six digits
- * and isn't one of the swatches, an extra swatch beside the field shows it, and only tapping that swatch chooses it.
+ * and isn't one of the swatches, an extra swatch after the last one shows it, and only tapping that swatch chooses it.
  * Tapping one of the other swatches puts its value in the field, and the extra swatch, bound to the typed value, goes.
  * A chosen color of one's own (typed earlier, or brought back by a restore) shows as the extra swatch, ticked.
  */
@@ -307,6 +307,8 @@ private fun AccentPicker(swatches: List<Color>, chosen: Color, withHexField: Boo
     var typed by remember(chosen) { mutableStateOf<Color?>(null) }
     val focus = LocalFocusManager.current
     fun isSwatch(color: Color) = swatches.any { it.toArgb() == color.toArgb() }
+    // With a hex field: the typed color, or else the chosen one when it is none of the swatches
+    val extra = if (withHexField) (typed ?: chosen).takeUnless { isSwatch(it) } else null
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             swatches.forEach { color ->
@@ -317,27 +319,24 @@ private fun AccentPicker(swatches: List<Color>, chosen: Color, withHexField: Boo
                     onChoose(color)
                 })
             }
+            // After the last of the swatches, with them
+            if (extra != null) {
+                Swatch(extra, selected = chosen.toArgb() == extra.toArgb(), description = hex(extra), onClick = {
+                    focus.clearFocus()
+                    onChoose(extra)
+                })
+            }
         }
         if (withHexField) {
-            // The typed color, or else the chosen one when it is none of the swatches
-            val extra = (typed ?: chosen).takeUnless { isSwatch(it) }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HexField(
-                    text,
-                    onText = { cleaned ->
-                        text = cleaned
-                        typed = if (cleaned.length == 6) Color(0xFF000000L or cleaned.toLong(16)) else null
-                    },
-                    onDone = { focus.clearFocus() },
-                    modifier = Modifier.weight(1f),
-                )
-                if (extra != null) {
-                    Swatch(extra, selected = chosen.toArgb() == extra.toArgb(), description = hex(extra), onClick = {
-                        focus.clearFocus()
-                        onChoose(extra)
-                    })
-                }
-            }
+            HexField(
+                text,
+                onText = { cleaned ->
+                    text = cleaned
+                    typed = if (cleaned.length == 6) Color(0xFF000000L or cleaned.toLong(16)) else null
+                },
+                onDone = { focus.clearFocus() },
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
