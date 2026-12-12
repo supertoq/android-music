@@ -1,13 +1,16 @@
-Music plays the audio files in the folders you choose and nothing else. It has no Internet permission, doesn’t ask for access to your storage or media, and keeps nothing about you: the library, playlists and settings stay on your phone.
+Music plays the audio files in the folders you choose and nothing else. It has no Internet permission, doesn’t ask for access to your storage or media, and keeps nothing about you: the library, playlists and settings stay on your device.
+
+Based on HKr’s Music (https://git.hnet.sh/hkr/music), with its own look and features.
 
 Your library:
-- Albums, artists, tracks and playlists, in the order you like
+- Albums, artists, tracks and playlists, in the order you like; albums as a grid or a list
 - Section headers that follow the sort order: letters, years or months
 - Compilations and multi-disc albums grouped properly
+- Artist pages with a picture from the artist’s folder (e.g. Beck.png), most and recently played tracks, and the albums they appear on
 - Search across the whole library, ignoring diacritics
 - New and changed files picked up on every start; very short files can be left out
-- Most played tracks, based on a simple play count per track
-- Lyrics: Displays local .lrc files from the album folder over the cover; synced to playback when available
+- Play counts per track, which can be exported and imported
+- Lyrics from local .lrc files in the album folder, shown over the cover and synced to playback when timed
 
 Playback:
 - FLAC, ALAC, AAC, MP3, Ogg Vorbis, Opus and DSD (DSF, DSDIFF), with gapless playback
@@ -16,16 +19,17 @@ Playback:
 - An equalizer preset for each output device – speaker, headphones, Bluetooth, USB DAC – applied when playback switches to it
 - Bit-perfect output to USB DACs, switched on per DAC: audio sent unchanged, at each file’s own sample rate, and DSD unconverted (DoP) where the DAC supports it
 - The path of the sound at a glance: the file, what Music does to it and what the device receives
-- Soft pause/play: Smooth 100 ms fade-in and 150 ms fade-out; left out with bit-perfect output
+- Soft pause and play: a 100 ms fade-in and a 150 ms fade-out; left out with bit-perfect output
+- Protection: pauses before invalid audio from a faulty decoder turns into loud noise
 - A queue you can reorder, which shows shuffle and repeat as they play and is kept across restarts
-- The file’s technical details and tags on the now-playing screen
+- The file’s technical details and tags, optionally with the decoder in use
 
-Playlists:
-- Your own playlists and Starred
-- Import and export of M3U, M3U8, PLS and XSPF; unavailable tracks keep their place and come back when found
+Look:
+- A plain, flat design with a dark or light theme and accent colours of your choice
+- The codec label on the cover or between cover and title
+- Now playing opens and closes with a swipe that follows your finger as closely as you like
 
 And also:
 - Home-screen widgets
 - Backup and restore of settings, playlists, equalizer presets and remembered devices to a file you choose
-- Custom look instead of the original Material 3 Expressive design. A plain, flat style with a dark or light theme
-- English texts
+- English; the Polish translation is machine-made and unreviewed
