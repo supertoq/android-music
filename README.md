@@ -23,7 +23,6 @@ Changes in this repository are my own; they are not part of the original project
 
 Please refer to the original repository for the upstream project, its author and its license.
 
-**Current version**: v0.5.4
 
 ## Overview
 
@@ -100,6 +99,7 @@ The release APK carries the following signing certificate fingerprint (SHA-256):
 ```
 25:1A:8D:98:E5:EB:EE:10:45:31:4C:06:6C:0C:43:CD:41:EE:2A:C0:C3:43:09:62:4B:76:98:36:F9:CB:70:DA
 ```
+The current version is available under [Releases](https://github.com/supertoq/android-music/releases/latest).
 
 ## Contributing
 
