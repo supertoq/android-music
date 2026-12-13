@@ -49,6 +49,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.derivedStateOf
@@ -87,6 +88,7 @@ import kotlin.math.abs
 import kotlin.math.exp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import androidx.core.text.htmlEncode
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -476,13 +478,23 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                         )
                     }
                 }
+                // A scan's count shows only once it has run for SCAN_BADGE_DELAY_MS: the quick scan at every start passes
+                // unseen, a long one (new albums, the first run) still shows how many folders are left
+                val scanActive = summary.scanning > 0
+                val scanShown by produceState(false, scanActive) {
+                    value = false
+                    if (scanActive) {
+                        delay(SCAN_BADGE_DELAY_MS)
+                        value = true
+                    }
+                }
                 ShortNavigationBar {
                     Tab.entries.forEach { item ->
                         val selected = item == tab
                         val label = stringResource(item.label)
-                        val scanning = item == Tab.SETTINGS && summary.scanning > 0
-                        // A dot while a folder has no access, until it's fixed or removed (SPEC §13)
-                        val attention = item == Tab.SETTINGS && !scanning && summary.unavailable > 0
+                        val scanning = item == Tab.SETTINGS && scanActive && scanShown
+                        // A dot while a folder has no access, until it's fixed or removed (SPEC §13); not while a scan runs
+                        val attention = item == Tab.SETTINGS && !scanActive && summary.unavailable > 0
                         val scanningDescription = when {
                             scanning -> pluralStringResource(R.plurals.content_description_settings_scanning, summary.scanning, summary.scanning)
                             attention -> stringResource(R.string.content_description_settings_attention)
@@ -844,6 +856,9 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     )
     }
 }
+
+/** How long a scan runs before the Settings button shows its count. */
+private const val SCAN_BADGE_DELAY_MS = 1500L
 
 /** The glides of now playing: opening, closing, and back to open after a drag that didn't close it. */
 private const val OPEN_MS = 400
