@@ -426,6 +426,7 @@
     <string name="label_sheet_follow_soft">Soft</string>
     <string name="label_sheet_follow_exact">Exact</string>
     <string name="label_format_on_cover">On the cover</string>
+    <string name="label_format_opacity">Background opacity</string>
     <string name="label_format_above_title">Between cover and title</string>
     <string name="desc_appearance_icon">The app icon changes with the theme.\n(The app’s screen will close when you switch.)</string>
     <string name="title_color_customization">Color customization</string>
