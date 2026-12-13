@@ -2,6 +2,9 @@
 
 package io.github.supertoq.music.android.ui.player
 
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.Typeface
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
@@ -71,6 +74,8 @@ import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -79,10 +84,13 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontSynthesis
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
@@ -372,40 +380,81 @@ private val FORMAT_LABEL_CONTAINER = Color.Black.copy(alpha = 0.72f)
 private fun FormatLabel(details: Track, modifier: Modifier = Modifier) {
     // The backdrop is as wide as the text and only a little more: it grows and shrinks with it
     val style = MaterialTheme.typography.labelLarge
+    val label = techLabel(details)
+    val ink = rememberInk(label, style)
     Text(
-        techLabel(details),
+        label,
         color = LocalAccentOnCover.current,
         style = style,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
             .background(FORMAT_LABEL_CONTAINER, RoundedCornerShape(4.dp))
-            .fontSizedBand(style.fontSize),
+            .inkBand(ink),
     )
 }
 
 /**
- * Sizes the format's backdrop by the font size around the text's baseline, not by its line: the line's height
- * comes from the system font's metrics, which Android may enlarge (a system update did), while this band stays
- * only a little taller than the letters. Below the baseline it leaves room for what reaches under it (the comma in
- * "44,1", the slash, the "p" of "Opus"): 0.15 em and 1 dp; above the capitals (about 0.72 em high) the same again,
- * so the margin looks even on both sides; 1 dp at the sides.
+ * Where a text's ink lies, in px, in the font the screen draws it with: the capitals' height above the baseline,
+ * the first glyph's left edge and the last one's right edge from where the text starts, its advance, and the
+ * margin the backdrop keeps around it (0.15 em and 1 dp: below the baseline that is room for what reaches under it,
+ * the comma in "44,1", the slash, the "p" of "Opus").
  */
-private fun Modifier.fontSizedBand(fontSize: TextUnit): Modifier = layout { measurable, constraints ->
-    val side = 1.dp.roundToPx()
-    val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity).offset(horizontal = -2 * side))
-    val width = constraints.constrainWidth(placeable.width + 2 * side)
+private class Ink(val capHeight: Float, val left: Float, val right: Float, val advance: Float, val margin: Float)
+
+/** The [Ink] of [text] in [style]: measured in the typeface the system resolves for it, so it fits any system font. */
+@Composable
+private fun rememberInk(text: String, style: TextStyle): Ink? {
+    val density = LocalDensity.current
+    val typeface = LocalFontFamilyResolver.current.resolve(
+        fontFamily = style.fontFamily,
+        fontWeight = style.fontWeight ?: FontWeight.Normal,
+        fontStyle = style.fontStyle ?: FontStyle.Normal,
+        fontSynthesis = style.fontSynthesis ?: FontSynthesis.All,
+    ).value as? Typeface
+    return remember(text, typeface, style.fontSize, style.letterSpacing, density) {
+        if (!style.fontSize.isSp) return@remember null
+        with(density) {
+            val size = style.fontSize.toPx()
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = size
+                this.typeface = typeface ?: Typeface.DEFAULT
+                letterSpacing = when {
+                    style.letterSpacing.isSp -> style.letterSpacing.toPx() / size
+                    style.letterSpacing.isEm -> style.letterSpacing.value
+                    else -> 0f
+                }
+            }
+            val bounds = Rect()
+            paint.getTextBounds("H", 0, 1, bounds)
+            val capHeight = -bounds.top.toFloat()
+            paint.getTextBounds(text, 0, text.length, bounds)
+            Ink(capHeight, bounds.left.toFloat(), bounds.right.toFloat(), paint.measureText(text), 0.15f * size + 1.dp.toPx())
+        }
+    }
+}
+
+/**
+ * Sizes the format's backdrop by the text's ink, not by its line: the line's height comes from the system font's
+ * metrics, which Android may enlarge (a system update did), and the space beside the glyphs differs from letter to
+ * letter. The band keeps the same margin on all four sides: above the capitals, below the baseline, and beside the
+ * first and the last glyph. A text cut short ends its ink where it is cut.
+ */
+private fun Modifier.inkBand(ink: Ink?): Modifier = layout { measurable, constraints ->
+    val loose = constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
+    val margin = ink?.margin?.roundToInt() ?: 1.dp.roundToPx()
+    val placeable = measurable.measure(loose.offset(horizontal = -2 * margin))
     val baseline = placeable[FirstBaseline]
-    if (!fontSize.isSp || baseline == AlignmentLine.Unspecified) {
-        // No size to go by: the text's own line, with a narrow margin
-        val margin = 1.dp.roundToPx()
-        layout(width, placeable.height + 2 * margin) { placeable.place(side, margin) }
+    if (ink == null || baseline == AlignmentLine.Unspecified) {
+        // Nothing measured to go by: the text's own line, with a narrow margin
+        val width = constraints.constrainWidth(placeable.width + 2 * margin)
+        layout(width, placeable.height + 2 * margin) { placeable.place(margin, margin) }
     } else {
-        val em = fontSize.toPx()
-        val margin = 0.15f * em + 1.dp.toPx()
-        val above = (FORMAT_CAP_HEIGHT * em + margin).roundToInt()
-        val below = margin.roundToInt()
-        layout(width, above + below) { placeable.place(side, above - baseline) }
+        val right = if (placeable.width < ink.advance - 1f) placeable.width.toFloat() else ink.right
+        val width = constraints.constrainWidth((right - ink.left + 2 * ink.margin).roundToInt())
+        val above = (ink.capHeight + ink.margin).roundToInt()
+        val below = ink.margin.roundToInt()
+        layout(width, above + below) { placeable.place((ink.margin - ink.left).roundToInt(), above - baseline) }
     }
 }
 
@@ -580,6 +629,3 @@ private val COVER_TO_TITLE = 20.dp
 
 /** How far below the cover's edge the format starts when it stands between cover and title. */
 private val FORMAT_BELOW_COVER = 3.dp
-
-/** The height of capitals and figures, in em: what the format's backdrop is built around. */
-private const val FORMAT_CAP_HEIGHT = 0.72f
