@@ -255,7 +255,7 @@ private fun OpacitySlider(saved: Int, label: String, onChange: (Int) -> Unit) {
             state = slider,
             onValueChange = { slider.value = it.roundToInt().toFloat() },
             onValueChangeFinished = { onChange(slider.value.roundToInt()) },
-            thumb = { RingThumb(dot = true) },
+            thumb = { RingThumb() },
             track = { ThickTrack(it, range) },
             modifier = Modifier.semantics { contentDescription = label },
         )
