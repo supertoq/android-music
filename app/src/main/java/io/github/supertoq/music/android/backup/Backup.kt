@@ -79,6 +79,8 @@ data class BackupSettings(
         val accentColor: String? = null,
         val inMusicColor: String? = null,
         val codecLabel: String? = null,
+        /** The codec label's backdrop opacity in percent, 0 to 100; absent in backups from before the slider. */
+        val codecLabelOpacity: Int? = null,
         val sheetFollow: Int? = null,
         /** Track details shows the decoder; absent in backups from before the switch. */
         val decoderDetails: Boolean? = null,

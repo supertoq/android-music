@@ -76,6 +76,8 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import kotlin.math.roundToInt
+import io.github.supertoq.music.android.FORMAT_LABEL_OPACITY_DEFAULT
+import io.github.supertoq.music.android.FORMAT_LABEL_OPACITY_RANGE
 import io.github.supertoq.music.android.SHEET_FOLLOW_DEFAULT
 import io.github.supertoq.music.android.SHEET_FOLLOW_STEPS
 import io.github.supertoq.music.android.ui.components.RingThumb
@@ -163,6 +165,7 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val formatPosition by preferences.formatLabelPosition.collectAsStateWithLifecycle(FormatLabelPosition.ABOVE_TITLE)
     val sheetFollow by preferences.sheetFollow.collectAsStateWithLifecycle(SHEET_FOLLOW_DEFAULT)
+    val formatOpacity by preferences.formatLabelOpacity.collectAsStateWithLifecycle(FORMAT_LABEL_OPACITY_DEFAULT)
     val decoderDetails by preferences.decoderDetails.collectAsStateWithLifecycle(false)
     SettingsPage(title = stringResource(R.string.title_settings_display_behavior), onBack = onBack) {
         // The title stands above its card, like a group's
@@ -176,6 +179,9 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                         })
                     }
                 }
+                OpacitySlider(formatOpacity, label = stringResource(R.string.label_format_opacity), onChange = {
+                    scope.launch { preferences.setFormatLabelOpacity(it) }
+                })
             }
         }
         // How closely now playing follows the finger when it is swiped up out of the mini player or down to close
@@ -229,6 +235,30 @@ private fun SheetFollowSlider(saved: Int, label: String, onChange: (Int) -> Unit
             Text(stringResource(R.string.label_sheet_follow_soft), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             Text(stringResource(R.string.label_sheet_follow_exact), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+}
+
+/** The codec label's backdrop opacity, 0 to 100 % in whole percent with no stops on the track; saved when the finger lets go. */
+@Composable
+private fun OpacitySlider(saved: Int, label: String, onChange: (Int) -> Unit) {
+    val range = FORMAT_LABEL_OPACITY_RANGE.first.toFloat()..FORMAT_LABEL_OPACITY_RANGE.last.toFloat()
+    val slider = remember(saved) { SliderState(value = saved.toFloat(), trackRange = range) }
+    Column(Modifier.padding(top = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(
+                stringResource(R.string.label_percent, slider.value.roundToInt()),
+                style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
+            )
+        }
+        Slider(
+            state = slider,
+            onValueChange = { slider.value = it.roundToInt().toFloat() },
+            onValueChangeFinished = { onChange(slider.value.roundToInt()) },
+            thumb = { RingThumb(dot = true) },
+            track = { ThickTrack(it, range) },
+            modifier = Modifier.semantics { contentDescription = label },
+        )
     }
 }
 

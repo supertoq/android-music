@@ -102,6 +102,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import io.github.supertoq.music.android.FORMAT_LABEL_OPACITY_DEFAULT
 import io.github.supertoq.music.android.LYRICS_OPACITY_DEFAULT
 import io.github.supertoq.music.android.LYRICS_TEXT_SCALE_DEFAULT
 import io.github.supertoq.music.android.MusicApplication
@@ -152,6 +153,7 @@ fun NowPlayingScreen(
     val context = LocalContext.current
     val preferences = (context.applicationContext as MusicApplication).preferences
     val formatPosition by preferences.formatLabelPosition.collectAsStateWithLifecycle(FormatLabelPosition.ABOVE_TITLE)
+    val formatOpacity by preferences.formatLabelOpacity.collectAsStateWithLifecycle(FORMAT_LABEL_OPACITY_DEFAULT)
     val appearance by preferences.appearance.collectAsStateWithLifecycle(AppearanceSettings())
     val lyricsOpacity by preferences.lyricsOpacity.collectAsStateWithLifecycle(LYRICS_OPACITY_DEFAULT)
     val lyricsScale by preferences.lyricsTextScale.collectAsStateWithLifecycle(LYRICS_TEXT_SCALE_DEFAULT)
@@ -199,7 +201,7 @@ fun NowPlayingScreen(
                         label = "formatOverLyrics",
                     )
                     Box(Modifier.weight(1f).graphicsLayer { alpha = formatAlpha }) {
-                        if (details != null && formatPosition == FormatLabelPosition.COVER && formatAlpha > 0f) FormatLabel(details)
+                        if (details != null && formatPosition == FormatLabelPosition.COVER && formatAlpha > 0f) FormatLabel(details, formatOpacity)
                     }
                     if (track != null) StarButton(track)
                 }
@@ -208,7 +210,7 @@ fun NowPlayingScreen(
         Spacer(Modifier.height(COVER_TO_TITLE))
         // The generous bottom margin keeps a thumb on pause away from the system's navigation buttons
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 48.dp)) {
-            Controls(track, details, gain, state, player, volumeBar, formatPosition, lyricsEnabled, lyrics is LyricsState.Found, onGoToArtist, onGoToAlbum, onDetails, onQueue, onOutputSettings, onOutput)
+            Controls(track, details, gain, state, player, volumeBar, formatPosition, formatOpacity, lyricsEnabled, lyrics is LyricsState.Found, onGoToArtist, onGoToAlbum, onDetails, onQueue, onOutputSettings, onOutput)
         }
     }
     }
@@ -223,6 +225,7 @@ private fun ColumnScope.Controls(
     player: PlayerConnection,
     volumeBar: VolumeBarState,
     formatPosition: FormatLabelPosition,
+    formatOpacity: Int,
     lyricsEnabled: Boolean,
     hasLyrics: Boolean,
     onGoToArtist: (String) -> Unit,
@@ -238,6 +241,7 @@ private fun ColumnScope.Controls(
     if (details != null && formatPosition == FormatLabelPosition.ABOVE_TITLE) {
         FormatLabel(
             details,
+            formatOpacity,
             Modifier.layout { measurable, constraints ->
                 val placeable = measurable.measure(constraints)
                 layout(placeable.width, 0) { placeable.place(0, -(COVER_TO_TITLE - FORMAT_BELOW_COVER).roundToPx()) }
@@ -372,12 +376,9 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDuratio
     }
 }
 
-/** Black at 72 % behind the format label (the star's disc keeps [OVER_COVER_CONTAINER], 50 %). */
-private val FORMAT_LABEL_CONTAINER = Color.Black.copy(alpha = 0.72f)
-
-/** The file's format as text on a dark backdrop, in the first accent color; no button (the details are in the track's menu). */
+/** The file's format as text on black at [opacity] % (Settings › UI and behavior), in the first accent color; no button (the details are in the track's menu). */
 @Composable
-private fun FormatLabel(details: Track, modifier: Modifier = Modifier) {
+private fun FormatLabel(details: Track, opacity: Int, modifier: Modifier = Modifier) {
     // The backdrop is as wide as the text and only a little more: it grows and shrinks with it
     val style = MaterialTheme.typography.labelLarge
     val label = techLabel(details)
@@ -389,7 +390,7 @@ private fun FormatLabel(details: Track, modifier: Modifier = Modifier) {
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
-            .background(FORMAT_LABEL_CONTAINER, RoundedCornerShape(4.dp))
+            .background(Color.Black.copy(alpha = opacity / 100f), RoundedCornerShape(4.dp))
             .inkBand(ink),
     )
 }
