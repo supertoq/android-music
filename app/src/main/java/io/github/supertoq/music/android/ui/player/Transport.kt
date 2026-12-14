@@ -90,8 +90,11 @@ private val MODE_BUTTON = 48.dp
 private val ROW_GAP = 8.dp
 private val GROUP_GAP = 8.dp
 
-/** Corner radius of the play button while pressed (twice the former small default of 4 dp). */
-private val PLAY_PRESSED_CORNER = 8.dp
+/**
+ * Previous, play and next while pressed: a square with very large round corners, 35 % of its height (50 % would be
+ * round again), so it keeps little of its corners and stays in proportion at any size.
+ */
+private val PRESSED_SHAPE = RoundedCornerShape(percent = 35)
 
 /** The largest play gets; every transport button is square at rest (owner's decision). */
 private val MAX_PLAY = 96.dp
@@ -105,7 +108,7 @@ private const val SIDE_RATIO = 0.75f
  * play as large as the row allows, up to [MAX_PLAY], previous and next [SIDE_RATIO] of it. Widths
  * are weighted by size, so the pressed one widens and its neighbors give way (animateWidth on all
  * three) and all come back square; each takes its own shape on press. Play is a toggle, round
- * both paused and playing; only while pressed it takes the small corners of the others.
+ * both paused and playing; all three take [PRESSED_SHAPE] while pressed.
  */
 @Composable
 fun Transport(state: PlayerState, player: PlayerConnection) = BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -151,7 +154,7 @@ fun Transport(state: PlayerState, player: PlayerConnection) = BoxWithConstraints
                         // Round paused and playing; only while pressed it takes the rounded square, so a tap still morphs
                         shapes = IconButtonDefaults.toggleableShapes(
                             shape = CircleShape,
-                            pressedShape = RoundedCornerShape(PLAY_PRESSED_CORNER),
+                            pressedShape = PRESSED_SHAPE,
                             checkedShape = CircleShape,
                         ),
                         // The same colors and shape playing or paused: the icon tells them apart
@@ -192,7 +195,7 @@ fun Transport(state: PlayerState, player: PlayerConnection) = BoxWithConstraints
     }
 }
 
-/** Previous or next: a tonal icon button of the group, changing shape on press; [modifier] sizes it. */
+/** Previous or next: a tonal icon button of the group, round, [PRESSED_SHAPE] while pressed; [modifier] sizes it. */
 @Composable
 private fun SkipButton(
     @DrawableRes icon: Int,
@@ -205,7 +208,7 @@ private fun SkipButton(
     FilledTonalIconButton(
         onClick = onClick,
         enabled = enabled,
-        shapes = IconButtonDefaults.shapes(),
+        shapes = IconButtonDefaults.shapes(shape = CircleShape, pressedShape = PRESSED_SHAPE),
         interactionSource = interactionSource,
         modifier = modifier,
     ) {
