@@ -800,7 +800,7 @@
     <string name="title_protection">Zabezpieczenia</string>
     <string name="label_soft_pause">Łagodna pauza i odtwarzanie</string>
     <string name="desc_soft_pause">Odtwarzanie narasta przez 100 ms, pauza wycisza przez 150 ms</string>
-    <string name="msg_soft_pause">Przy aktywnym wyjściu bit-perfect odtwarzanie i pauza działają bez narastania i wyciszania, aby sygnał trafiał do przetwornika bez zmian.</string>
+    <string name="msg_soft_pause">Przy aktywnym wyjściu bit-perfect łagodna pauza i odtwarzanie są pomijane, aby sygnał trafiał do przetwornika bez zmian.</string>
     <string name="label_count_plays">Zliczanie odtworzeń</string>
     <string name="desc_count_plays">Odtworzenie jest zaliczane po odsłuchaniu co najmniej połowy utworu</string>
     <string name="msg_play_counts">Z licznika korzystają sortowanie „Najczęściej odtwarzane” i lista najczęściej odtwarzanych utworów wykonawcy. Po wyłączeniu zliczania dotychczasowe wartości pozostają bez zmian; można je wyzerować w sekcji Ustawienia › Resetowanie.</string>
