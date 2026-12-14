@@ -412,7 +412,7 @@
     <string name="desc_lyrics_add_folder">Not available yet</string>
     <string name="desc_lyrics_files">Put the .lrc file in the album folder or in a folder named LRC inside it.\nName the file \u201cArtist-Title.lrc\u201d. In the LRC folder the track number works too: 01.lrc, or 02-03.lrc for disc 2, track 3.</string>
     <string name="label_lyrics_enabled">Show lyrics</string>
-    <string name="title_lyrics_display">Display</string>
+    <string name="title_lyrics_display">Lyrics on the cover</string>
     <string name="label_lyrics_text_size">Text size</string>
     <string name="label_lyrics_opacity">Background opacity</string>
     <string name="desc_lyrics_opacity">The background over the cover follows the theme: white on light, black on dark.</string>
