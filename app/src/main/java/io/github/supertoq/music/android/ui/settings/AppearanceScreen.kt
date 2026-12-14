@@ -235,12 +235,13 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                 SheetFollowSlider(sheetFollow, label = stringResource(R.string.title_sheet_follow), onChange = { scope.launch { preferences.setSheetFollow(it) } })
             }
         }
-        // Track details with the decoder group (TrackDetailsScreen)
+        // What Track details (TrackDetailsScreen) shows beyond the file, its format, tags and ReplayGain
         Column(Modifier.padding(top = 16.dp, bottom = 24.dp)) {
-            SettingsGroupHeader(stringResource(R.string.label_decoder_details))
+            SettingsGroupHeader(stringResource(R.string.title_track_details))
             ColorSection(title = null, description = null) {
                 CardSwitchRow(stringResource(R.string.desc_decoder_details), checked = decoderDetails, onChange = { on -> scope.launch { preferences.setDecoderDetails(on) } })
             }
+            SettingsNote(stringResource(R.string.msg_track_details_where), modifier = Modifier.padding(top = 8.dp))
         }
     }
 }
