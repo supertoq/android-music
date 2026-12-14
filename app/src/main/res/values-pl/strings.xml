@@ -476,7 +476,7 @@
     <string name="label_format_on_cover">Na okładce</string>
     <string name="label_format_opacity">Krycie tła</string>
     <string name="title_player_text_size">Rozmiar tekstu w odtwarzaczu</string>
-    <string name="desc_player_text_size">Tytuł, wykonawca, album i etykieta kodeka rosną razem w górę, na ile pozwala miejsce pod okładką.</string>
+    <string name="desc_player_text_size">Tytuł, wykonawca, album i etykieta kodeka rosną razem w górę, na ile pozwala miejsce pod okładką. Przeznaczone dla małych urządzeń z wysokim ekranem, np. 21:9.</string>
     <string name="label_player_text_size">Rozmiar</string>
     <string name="msg_player_text_no_room">Na tym urządzeniu nie ma miejsca pod okładką.</string>
     <string name="msg_player_text_unknown">Otwórz raz odtwarzacz, aby sprawdzić, ile jest miejsca.</string>
