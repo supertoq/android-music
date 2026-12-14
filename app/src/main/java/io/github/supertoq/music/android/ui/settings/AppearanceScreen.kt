@@ -3,6 +3,7 @@
 package io.github.supertoq.music.android.ui.settings
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
@@ -66,6 +68,7 @@ import io.github.supertoq.music.android.ui.player.FormatLabelPosition
 import io.github.supertoq.music.android.ui.theme.AccentColor
 import io.github.supertoq.music.android.ui.theme.AppBase
 import io.github.supertoq.music.android.ui.theme.AppIcon
+import io.github.supertoq.music.android.ui.theme.LauncherIcon
 import io.github.supertoq.music.android.ui.theme.AppearanceSettings
 import io.github.supertoq.music.android.ui.theme.LocalAccent
 import io.github.supertoq.music.android.ui.theme.LocalAccentOnCover
@@ -94,7 +97,7 @@ private val SWATCHES = listOf(AccentColor) + listOf(
 private val IN_MUSIC_SWATCHES = listOf(SecondAccentDefault, SecondAccentColor) + listOf(0xFF4DD0E1, 0xFF64B5F6).map { Color(it) } + SecondAccentColorLight
 
 /**
- * Settings › Theming: the base (dark or light), the two accents with a preview, and a way back to their defaults.
+ * Settings › Theming: the base (dark or light), the launcher icon, the two accents with a preview, and a way back to their defaults.
  * (Settings › UI and behavior, below, shares this file's cards.)
  */
 @Composable
@@ -109,15 +112,23 @@ fun AppearanceScreen(onBack: () -> Unit) {
                 listOf(AppBase.DARK to R.string.label_base_dark, AppBase.LIGHT to R.string.label_base_light).forEach { (base, label) ->
                     row { shapes ->
                         SettingsRadioRow(shapes, stringResource(label), selected = appearance.base == base, onSelect = {
-                            scope.launch {
-                                preferences.setAppearanceBase(base)
-                                AppIcon.apply(context, base)
-                            }
+                            scope.launch { preferences.setAppearanceBase(base) }
                         })
                     }
                 }
             }
-            // The launcher icon is dark or light with the theme
+        }
+        // The launcher icon, chosen by hand: MainActivity switches it once the choice is stored
+        val appIcon by preferences.appIcon.collectAsStateWithLifecycle(null)
+        val launcherNow = remember { AppIcon.current(context) }
+        Column(Modifier.padding(top = 16.dp)) {
+            SettingsGroup(stringResource(R.string.title_app_icon)) {
+                row { shapes ->
+                    Surface(shape = shapes.shape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+                        AppIconPicker(chosen = appIcon ?: launcherNow, onChoose = { scope.launch { preferences.setAppIcon(it) } })
+                    }
+                }
+            }
             SettingsNote(stringResource(R.string.desc_appearance_icon), modifier = Modifier.padding(top = 8.dp))
         }
         Preview()
@@ -371,6 +382,33 @@ private fun AccentPicker(swatches: List<Color>, chosen: Color, withHexField: Boo
         }
     }
 }
+
+/** The launcher icons side by side, smaller than on the home screen, each round as most launchers show it. */
+@Composable
+private fun AppIconPicker(chosen: LauncherIcon, onChoose: (LauncherIcon) -> Unit) {
+    Row(Modifier.selectableGroup().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        LauncherIcon.entries.forEach { icon ->
+            val selected = icon == chosen
+            val description = stringResource(icon.label)
+            Box(
+                Modifier
+                    .size(APP_ICON_SIZE)
+                    .clip(CircleShape)
+                    .background(icon.background)
+                    .border(if (selected) BorderStroke(3.dp, MaterialTheme.colorScheme.onSurface) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), CircleShape)
+                    .selectable(selected = selected, role = Role.RadioButton, onClick = { if (!selected) onChoose(icon) })
+                    .semantics { contentDescription = description },
+                contentAlignment = Alignment.Center,
+            ) {
+                // The icon's 108 dp layer, of which the launcher shows the middle 72 dp: scaled so that middle fills the circle
+                Image(painterResource(icon.foreground), contentDescription = null, modifier = Modifier.requiredSize(APP_ICON_SIZE * 1.5f))
+            }
+        }
+    }
+}
+
+/** An icon in the App icon picker. */
+private val APP_ICON_SIZE = 48.dp
 
 @Composable
 private fun Swatch(color: Color, selected: Boolean, description: String, onClick: () -> Unit) {

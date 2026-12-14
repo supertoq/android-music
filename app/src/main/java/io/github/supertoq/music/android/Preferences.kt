@@ -22,7 +22,9 @@ import io.github.supertoq.music.android.playback.ReplayGainMode
 import io.github.supertoq.music.android.ui.library.LibraryView
 import io.github.supertoq.music.android.ui.player.FormatLabelPosition
 import io.github.supertoq.music.android.ui.theme.AppBase
+import io.github.supertoq.music.android.ui.theme.AppIcon
 import io.github.supertoq.music.android.ui.theme.AppearanceSettings
+import io.github.supertoq.music.android.ui.theme.LauncherIcon
 
 private val Context.settings by preferencesDataStore("settings")
 
@@ -135,6 +137,15 @@ class Preferences(private val context: Context) {
 
     suspend fun setAppearanceBase(base: AppBase) = context.settings.edit { it[appearanceBaseKey] = base.name }
 
+    private val appIconKey = stringPreferencesKey("app_icon")
+
+    /** Settings › Theming › App icon: null until one is chosen (the launcher then keeps the icon it has). */
+    val appIcon: Flow<LauncherIcon?> = context.settings.data.map { prefs ->
+        prefs[appIconKey]?.let { name -> LauncherIcon.entries.firstOrNull { it.name == name } }
+    }
+
+    suspend fun setAppIcon(icon: LauncherIcon) = context.settings.edit { it[appIconKey] = icon.name }
+
     suspend fun setAppearanceAccent1(color: Color) = context.settings.edit { it[appearanceAccent1Key] = color.toArgb() }
 
     suspend fun setAppearanceAccent2(color: Color) = context.settings.edit { it[appearanceAccent2Key] = color.toArgb() }
@@ -238,6 +249,8 @@ class Preferences(private val context: Context) {
                 accentColor = prefs[appearanceAccent1Key]?.let(::hexOf),
                 inMusicColor = prefs[appearanceAccent2Key]?.let(::hexOf),
                 codecLabel = prefs[formatLabelPositionKey],
+                // The icon the launcher shows, also while none was chosen here
+                appIcon = prefs[appIconKey] ?: AppIcon.current(context).name,
                 codecLabelOpacity = prefs[formatLabelOpacityKey],
                 sheetFollow = prefs[sheetFollowKey],
                 decoderDetails = prefs[decoderDetailsKey],
@@ -267,6 +280,7 @@ class Preferences(private val context: Context) {
         } else null
         val sheetFollowBefore = if (backup.appearance == null) prefs[sheetFollowKey] else null
         val formatLabelOpacityBefore = if (backup.appearance == null) prefs[formatLabelOpacityKey] else null
+        val appIconBefore = if (backup.appearance?.appIcon == null) prefs[appIconKey] else null
         val decoderDetailsBefore = if (backup.appearance == null) prefs[decoderDetailsKey] else null
         // A backup carries the lyrics switch, text size and opacity (each only once it was added): what it lacks is left as it is,
         // and so are the extra lyrics folders, which belong to this phone's storage
@@ -286,6 +300,7 @@ class Preferences(private val context: Context) {
         }
         sheetFollowBefore?.let { prefs[sheetFollowKey] = it }
         formatLabelOpacityBefore?.let { prefs[formatLabelOpacityKey] = it }
+        appIconBefore?.let { prefs[appIconKey] = it }
         decoderDetailsBefore?.let { prefs[decoderDetailsKey] = it }
         backup.appearance?.let { appearance ->
             appearance.theme?.takeIf { name -> AppBase.entries.any { it.name == name } }?.let { prefs[appearanceBaseKey] = it }
@@ -293,6 +308,7 @@ class Preferences(private val context: Context) {
             colorOf(appearance.inMusicColor)?.let { prefs[appearanceAccent2Key] = it }
             appearance.codecLabel?.takeIf { name -> FormatLabelPosition.entries.any { it.name == name } }?.let { prefs[formatLabelPositionKey] = it }
             appearance.sheetFollow?.takeIf { it in SHEET_FOLLOW_STEPS }?.let { prefs[sheetFollowKey] = it }
+            appearance.appIcon?.takeIf { name -> LauncherIcon.entries.any { it.name == name } }?.let { prefs[appIconKey] = it }
             appearance.codecLabelOpacity?.takeIf { it in FORMAT_LABEL_OPACITY_RANGE }?.let { prefs[formatLabelOpacityKey] = it }
             appearance.decoderDetails?.let { prefs[decoderDetailsKey] = it }
         }

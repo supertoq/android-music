@@ -51,8 +51,9 @@ class MainActivity : ComponentActivity() {
         val preferences = (application as MusicApplication).preferences
         val initialAppearance = runBlocking { preferences.appearance.first() }
         applySystemBars(initialAppearance.base)
-        // Also after a reset or a restored backup, which change the base without this page being open
-        AppIcon.apply(this, initialAppearance.base)
+        // The chosen launcher icon, also after a restored backup; none chosen: the launcher keeps the one it has
+        val initialIcon = runBlocking { preferences.appIcon.first() }
+        initialIcon?.let { AppIcon.apply(this, it) }
         super.onCreate(savedInstanceState)
         // Picks up files added or changed since the last start; not again on rotation.
         if (savedInstanceState == null) {
@@ -62,11 +63,10 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             val appearance by preferences.appearance.collectAsStateWithLifecycle(initialAppearance)
-            // Also the icon: a restored backup can change the base while the app is open
-            LaunchedEffect(appearance.base) {
-                applySystemBars(appearance.base)
-                AppIcon.apply(this@MainActivity, appearance.base)
-            }
+            LaunchedEffect(appearance.base) { applySystemBars(appearance.base) }
+            // Chosen in Settings › Theming or restored from a backup while the app is open
+            val appIcon by preferences.appIcon.collectAsStateWithLifecycle(initialIcon)
+            LaunchedEffect(appIcon) { appIcon?.let { AppIcon.apply(this@MainActivity, it) } }
             MusicTheme(appearance) {
                 val app = application as MusicApplication
                 // The first-run wizard while there is nothing at all; decided once, kept on rotation
