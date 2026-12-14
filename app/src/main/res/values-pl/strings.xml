@@ -460,7 +460,7 @@
     <string name="desc_lyrics_add_folder">Jeszcze niedostępne</string>
     <string name="desc_lyrics_files">Umieść plik .lrc w folderze albumu lub w folderze o nazwie LRC wewnątrz niego.\nNazwij plik „Wykonawca-Tytuł.lrc”. W folderze LRC działa też numer utworu: 01.lrc, albo 02-03.lrc dla płyty 2, utworu 3.</string>
     <string name="label_lyrics_enabled">Pokaż teksty piosenek</string>
-    <string name="title_lyrics_display">Wyświetlanie</string>
+    <string name="title_lyrics_display">Tekst na okładce</string>
     <string name="label_lyrics_text_size">Rozmiar tekstu</string>
     <string name="label_lyrics_opacity">Krycie tła</string>
     <string name="desc_lyrics_opacity">Tło nad okładką zależy od motywu: białe w jasnym, czarne w ciemnym.</string>
