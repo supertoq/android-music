@@ -750,7 +750,7 @@
     <string name="title_protection">Protections</string>
     <string name="label_soft_pause">Soft pause and play</string>
     <string name="desc_soft_pause">Play fades in over 100 ms, Pause fades out over 150 ms</string>
-    <string name="msg_soft_pause">With bit-perfect output active, play and pause take effect without fading, so the signal reaches the DAC unchanged.</string>
+    <string name="msg_soft_pause">With bit-perfect output active, soft pause and play is skipped, so the signal reaches the DAC unchanged.</string>
     <string name="label_count_plays">Count plays</string>
     <string name="desc_count_plays">A play is counted when at least half of the track has played</string>
     <string name="msg_play_counts">The Most played sort order and each artist’s most played tracks rely on these counts. Turning counting off keeps the existing counts; they can be reset in Settings › Reset.</string>
