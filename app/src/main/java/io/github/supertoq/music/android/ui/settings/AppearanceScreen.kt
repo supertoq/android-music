@@ -112,6 +112,7 @@ fun AppearanceScreen(onBack: () -> Unit) {
     val preferences = (context.applicationContext as MusicApplication).preferences
     val scope = rememberCoroutineScope()
     val appearance by preferences.appearance.collectAsStateWithLifecycle(AppearanceSettings())
+    val formatOpacity by preferences.formatLabelOpacity.collectAsStateWithLifecycle(FORMAT_LABEL_OPACITY_DEFAULT)
     SettingsPage(title = stringResource(R.string.title_settings_appearance), onBack = onBack) {
         Column(Modifier.selectableGroup()) {
             SettingsGroup(stringResource(R.string.title_appearance_base)) {
@@ -137,7 +138,7 @@ fun AppearanceScreen(onBack: () -> Unit) {
             }
             SettingsNote(stringResource(R.string.desc_appearance_icon), modifier = Modifier.padding(top = 8.dp))
         }
-        Preview()
+        Preview(formatOpacity)
         Column(Modifier.padding(top = 16.dp, bottom = 24.dp)) {
             SettingsGroupHeader(stringResource(R.string.title_color_customization))
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -306,7 +307,7 @@ private fun CardRadioRow(label: String, selected: Boolean, onSelect: () -> Unit)
 
 /** Samples of what the accents color: the format label over a cover, a progress bar, a stage that changes the sound. */
 @Composable
-private fun Preview() {
+private fun Preview(formatOpacity: Int) {
     // A thin outline around title and card: the card itself is part of the preview
     Column(
         Modifier
@@ -318,8 +319,8 @@ private fun Preview() {
     SettingsGroupHeader(stringResource(R.string.title_appearance_preview))
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            // Over a cover the label always sits on black at 50 %
-            Box(Modifier.clip(RoundedCornerShape(4.dp)).background(Color.Black.copy(alpha = 0.85f)).padding(horizontal = 6.dp, vertical = 2.dp)) {
+            // On black as opaque as set in UI and behavior, as over the cover
+            Box(Modifier.clip(RoundedCornerShape(4.dp)).background(Color.Black.copy(alpha = formatOpacity / 100f)).padding(horizontal = 6.dp, vertical = 2.dp)) {
                 Text(stringResource(R.string.label_preview_format), color = LocalAccentOnCover.current, style = MaterialTheme.typography.labelLarge)
             }
             LinearProgressIndicator(
