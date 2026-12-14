@@ -89,8 +89,8 @@ private val SWATCHES = listOf(AccentColor) + listOf(
     0xFF4DB6AC, 0xFF4DD0E1, 0xFF64B5F6, 0xFFE0E0E0,
 ).map { Color(it) }
 
-/** The few colors on offer for "Output view accent": yellow, white, turquoise, blue and pink (on the light base the yellow darker, the white as black). */
-private val IN_MUSIC_SWATCHES = listOf(SecondAccentColor) + listOf(0xFFFFFFFF, 0xFF4DD0E1, 0xFF64B5F6).map { Color(it) } + SecondAccentColorLight
+/** The few colors on offer for "Output view accent": white, yellow, turquoise, blue and pink (on the light base the yellow darker, the white as black). */
+private val IN_MUSIC_SWATCHES = listOf(Color(0xFFFFFFFF), SecondAccentColor) + listOf(0xFF4DD0E1, 0xFF64B5F6).map { Color(it) } + SecondAccentColorLight
 
 /**
  * Settings › Theming: the base (dark or light), the two accents with a preview, and a way back to their defaults.
