@@ -421,8 +421,8 @@
     <string name="title_appearance_base">Theme</string>
     <string name="title_appearance_preview">Preview</string>
     <string name="title_format_label">Codec label</string>
-    <string name="title_sheet_follow">Now playing sheet</string>
-    <string name="desc_sheet_follow">How closely it follows your finger</string>
+    <string name="title_sheet_follow">Now playing swipe</string>
+    <string name="desc_sheet_follow">How closely the sheet follows your finger</string>
     <string name="label_sheet_follow_soft">Soft</string>
     <string name="label_sheet_follow_exact">Exact</string>
     <string name="label_format_on_cover">On the cover</string>
