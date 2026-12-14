@@ -3,29 +3,53 @@ package io.github.supertoq.music.android.ui.theme
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.ui.graphics.Color
+import io.github.supertoq.music.android.R
 
 /**
- * The launcher icon follows the base: a dark icon on the dark base, a light one on the light base. They are two
- * aliases of the main activity in the manifest; exactly one is enabled. The launcher may take a moment to show the change.
+ * The launcher icons to choose from in Settings › Theming, in the order shown there: each one an alias of the main
+ * activity in the manifest ([alias]), drawn in the picker from its [background] and [foreground].
+ */
+enum class LauncherIcon(val alias: String, val background: Color, @DrawableRes val foreground: Int, @StringRes val label: Int) {
+    WHITE_ORANGE("LauncherLight", Color.White, R.drawable.ic_launcher_foreground, R.string.label_icon_white_orange),
+    BLACK_ORANGE("LauncherDark", Color.Black, R.drawable.ic_launcher_foreground, R.string.label_icon_black_orange),
+    BLACK_RED("LauncherRed", Color.Black, R.drawable.ic_launcher_foreground_red, R.string.label_icon_black_red),
+}
+
+/**
+ * The launcher icon is chosen by hand (Settings › Theming › App icon), not with the base. Exactly one alias is enabled;
+ * a new install starts with [DEFAULT], the one the manifest enables. The launcher may take a moment to show the change,
+ * and switching closes the app's screen (its alias changes).
  */
 object AppIcon {
-    private const val DARK = "io.github.supertoq.music.android.LauncherDark"
-    private const val LIGHT = "io.github.supertoq.music.android.LauncherLight"
+    val DEFAULT = LauncherIcon.BLACK_ORANGE
 
-    fun apply(context: Context, base: AppBase) {
+    fun apply(context: Context, icon: LauncherIcon) {
         val packages = context.packageManager
-        val (on, off) = if (base == AppBase.LIGHT) LIGHT to DARK else DARK to LIGHT
         // Enable the new one first: there is never a moment without a launcher entry
-        set(context, packages, on, enabled = true)
-        set(context, packages, off, enabled = false)
+        set(context, packages, icon, enabled = true)
+        LauncherIcon.entries.filter { it != icon }.forEach { set(context, packages, it, enabled = false) }
     }
 
-    private fun set(context: Context, packages: PackageManager, name: String, enabled: Boolean) {
-        val component = ComponentName(context.packageName, name)
-        val wanted = if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-        // The manifest's own default counts as "enabled" for the dark one; only change what differs
+    /** The icon the launcher shows now: the enabled alias ([DEFAULT] as long as none was switched). */
+    fun current(context: Context): LauncherIcon =
+        LauncherIcon.entries.firstOrNull { isOn(context.packageManager, component(context, it), it) } ?: DEFAULT
+
+    // The aliases' class names come from the namespace, not the application ID
+    private fun component(context: Context, icon: LauncherIcon) = ComponentName(context.packageName, "io.github.supertoq.music.android.${icon.alias}")
+
+    // The manifest's own default counts as "enabled" for the default icon only
+    private fun isOn(packages: PackageManager, component: ComponentName, icon: LauncherIcon): Boolean {
         val now = packages.getComponentEnabledSetting(component)
-        val isOn = now == PackageManager.COMPONENT_ENABLED_STATE_ENABLED || (now == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && name == DARK)
-        if (isOn != enabled) packages.setComponentEnabledSetting(component, wanted, PackageManager.DONT_KILL_APP)
+        return now == PackageManager.COMPONENT_ENABLED_STATE_ENABLED || (now == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && icon == DEFAULT)
+    }
+
+    // Only change what differs
+    private fun set(context: Context, packages: PackageManager, icon: LauncherIcon, enabled: Boolean) {
+        val component = component(context, icon)
+        val wanted = if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        if (isOn(packages, component, icon) != enabled) packages.setComponentEnabledSetting(component, wanted, PackageManager.DONT_KILL_APP)
     }
 }
