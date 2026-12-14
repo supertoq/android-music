@@ -469,8 +469,8 @@
     <string name="title_appearance_base">Motyw</string>
     <string name="title_appearance_preview">Podgląd</string>
     <string name="title_format_label">Etykieta kodeka</string>
-    <string name="title_sheet_follow">Arkusz „Teraz gra”</string>
-    <string name="desc_sheet_follow">Jak dokładnie podąża za palcem</string>
+    <string name="title_sheet_follow">Przesuwanie „Teraz gra”</string>
+    <string name="desc_sheet_follow">Jak dokładnie arkusz podąża za palcem</string>
     <string name="label_sheet_follow_soft">Płynnie</string>
     <string name="label_sheet_follow_exact">Dokładnie</string>
     <string name="label_format_on_cover">Na okładce</string>
