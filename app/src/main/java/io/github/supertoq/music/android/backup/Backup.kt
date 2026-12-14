@@ -70,7 +70,7 @@ data class BackupSettings(
     data class Lyrics(val enabled: Boolean? = null, val textScale: Float? = null, val opacity: Float? = null)
 
     /**
-     * [theme] "DARK" or "LIGHT"; the colors "#RRGGBB"; [inMusicColor] absent while it is automatic (yellow on dark, pink on
+     * [theme] "DARK" or "LIGHT"; the colors "#RRGGBB"; [inMusicColor] absent while it is the default (white, black on
      * light); [codecLabel] "COVER" or "ABOVE_TITLE". Anything else (from a later version) is the default on restore.
      */
     @Serializable

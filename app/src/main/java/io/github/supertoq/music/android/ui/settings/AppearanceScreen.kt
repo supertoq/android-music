@@ -71,6 +71,7 @@ import io.github.supertoq.music.android.ui.theme.LocalAccent
 import io.github.supertoq.music.android.ui.theme.LocalAccentOnCover
 import io.github.supertoq.music.android.ui.theme.SecondAccentColor
 import io.github.supertoq.music.android.ui.theme.SecondAccentColorLight
+import io.github.supertoq.music.android.ui.theme.SecondAccentDefault
 import io.github.supertoq.music.android.ui.theme.secondAccentOn
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Slider
@@ -90,7 +91,7 @@ private val SWATCHES = listOf(AccentColor) + listOf(
 ).map { Color(it) }
 
 /** The few colors on offer for "Output view accent": white, yellow, turquoise, blue and pink (on the light base the yellow darker, the white as black). */
-private val IN_MUSIC_SWATCHES = listOf(Color(0xFFFFFFFF), SecondAccentColor) + listOf(0xFF4DD0E1, 0xFF64B5F6).map { Color(it) } + SecondAccentColorLight
+private val IN_MUSIC_SWATCHES = listOf(SecondAccentDefault, SecondAccentColor) + listOf(0xFF4DD0E1, 0xFF64B5F6).map { Color(it) } + SecondAccentColorLight
 
 /**
  * Settings › Theming: the base (dark or light), the two accents with a preview, and a way back to their defaults.
@@ -132,10 +133,10 @@ fun AppearanceScreen(onBack: () -> Unit) {
                     )
                 }
                 ColorSection(stringResource(R.string.title_accent_2), stringResource(R.string.desc_accent_2)) {
-                    // Until one is chosen the base's own color is in force, and its swatch shows it
+                    // Until one is chosen the default (white, black on the light base) is in force, and its swatch shows it
                     AccentPicker(
                         swatches = IN_MUSIC_SWATCHES,
-                        chosen = appearance.accent2 ?: if (appearance.base == AppBase.LIGHT) SecondAccentColorLight else SecondAccentColor,
+                        chosen = appearance.accent2 ?: SecondAccentDefault,
                         withHexField = false,
                         // On the light base the yellow and the white show as they are drawn there: darker yellow, black
                         shown = { secondAccentOn(appearance.base, it) },
