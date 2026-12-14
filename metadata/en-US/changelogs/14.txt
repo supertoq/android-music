@@ -1,15 +1,17 @@
-v0.6.0
+v0.6.1
 
 Changes since v0.5.6
 
 New:
 
 - App icon choice added, with a new black and red icon.
+- About shows the chosen app icon, which shrinks as you scroll.
 - Player text size adjustable for small screens.
 - The opacity of the codec label's backdrop can be adjusted in UI and behavior.
 
 Changes:
 
+- Several texts reworded for clarity.
 - Accent colours reworked.
 - The codec label's backdrop has an even margin on all sides.
 - Previous, play and next keep rounder corners while pressed.
