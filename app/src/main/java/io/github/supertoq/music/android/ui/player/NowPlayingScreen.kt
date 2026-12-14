@@ -74,6 +74,7 @@ import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.res.painterResource
@@ -98,11 +99,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import io.github.supertoq.music.android.FORMAT_LABEL_OPACITY_DEFAULT
+import io.github.supertoq.music.android.PLAYER_TEXT_SCALE_RANGE
 import io.github.supertoq.music.android.LYRICS_OPACITY_DEFAULT
 import io.github.supertoq.music.android.LYRICS_TEXT_SCALE_DEFAULT
 import io.github.supertoq.music.android.MusicApplication
@@ -154,6 +157,23 @@ fun NowPlayingScreen(
     val preferences = (context.applicationContext as MusicApplication).preferences
     val formatPosition by preferences.formatLabelPosition.collectAsStateWithLifecycle(FormatLabelPosition.ABOVE_TITLE)
     val formatOpacity by preferences.formatLabelOpacity.collectAsStateWithLifecycle(FORMAT_LABEL_OPACITY_DEFAULT)
+    // The text block's size: as chosen, but only as far as the room below the cover goes (measured here, see roomPercent)
+    val textChosen by preferences.playerTextScale.collectAsStateWithLifecycle(PLAYER_TEXT_SCALE_RANGE.first)
+    val textRoomStored by preferences.playerTextRoom.collectAsStateWithLifecycle(null)
+    var coverAreaSpare by remember { mutableStateOf<Int?>(null) }
+    var titleBlock by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    val density = LocalDensity.current
+    val textRoom = titleBlock?.let { (height, at) ->
+        coverAreaSpare?.let { spare ->
+            val spacer = if (formatPosition == FormatLabelPosition.ABOVE_TITLE) with(density) { (COVER_TO_TITLE * (at / 100f)).roundToPx() } else 0
+            roomPercent(spare, height + spacer, at)
+        }
+    }
+    val textPercent = minOf(textChosen, textRoom ?: textRoomStored ?: PLAYER_TEXT_SCALE_RANGE.first)
+        .coerceIn(PLAYER_TEXT_SCALE_RANGE)
+    val textScale = textPercent / 100f
+    // For Settings › UI and behavior, which shows the slider only as far as it goes
+    LaunchedEffect(textRoom) { textRoom?.let { if (it != textRoomStored) preferences.setPlayerTextRoom(it) } }
     val appearance by preferences.appearance.collectAsStateWithLifecycle(AppearanceSettings())
     val lyricsOpacity by preferences.lyricsOpacity.collectAsStateWithLifecycle(LYRICS_OPACITY_DEFAULT)
     val lyricsScale by preferences.lyricsTextScale.collectAsStateWithLifecycle(LYRICS_TEXT_SCALE_DEFAULT)
@@ -178,7 +198,8 @@ fun NowPlayingScreen(
             .navigationBarsPadding(),
     ) {
         BoxWithConstraints(
-            Modifier.weight(1f).fillMaxWidth().heightIn(min = 200.dp).then(dragArea),
+            // What it has beyond the square cover is the room the text block can grow into
+            Modifier.weight(1f).fillMaxWidth().heightIn(min = 200.dp).onSizeChanged { coverAreaSpare = it.height - it.width }.then(dragArea),
             contentAlignment = Alignment.TopCenter,
         ) {
             // From the very top, full width and square; if the space is shorter than wide, as tall as it allows (cropped), so the controls below always fit
@@ -201,16 +222,17 @@ fun NowPlayingScreen(
                         label = "formatOverLyrics",
                     )
                     Box(Modifier.weight(1f).graphicsLayer { alpha = formatAlpha }) {
-                        if (details != null && formatPosition == FormatLabelPosition.COVER && formatAlpha > 0f) FormatLabel(details, formatOpacity)
+                        if (details != null && formatPosition == FormatLabelPosition.COVER && formatAlpha > 0f) FormatLabel(details, formatOpacity, scale = 1f)
                     }
                     if (track != null) StarButton(track)
                 }
             }
         }
-        Spacer(Modifier.height(COVER_TO_TITLE))
+        // Part of the text block when the format stands in it, and grows with it then
+        Spacer(Modifier.height(if (formatPosition == FormatLabelPosition.ABOVE_TITLE) COVER_TO_TITLE * textScale else COVER_TO_TITLE))
         // The generous bottom margin keeps a thumb on pause away from the system's navigation buttons
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 48.dp)) {
-            Controls(track, details, gain, state, player, volumeBar, formatPosition, formatOpacity, lyricsEnabled, lyrics is LyricsState.Found, onGoToArtist, onGoToAlbum, onDetails, onQueue, onOutputSettings, onOutput)
+            Controls(track, details, gain, state, player, volumeBar, formatPosition, formatOpacity, textScale, { height -> titleBlock = height to textPercent }, lyricsEnabled, lyrics is LyricsState.Found, onGoToArtist, onGoToAlbum, onDetails, onQueue, onOutputSettings, onOutput)
         }
     }
     }
@@ -226,6 +248,8 @@ private fun ColumnScope.Controls(
     volumeBar: VolumeBarState,
     formatPosition: FormatLabelPosition,
     formatOpacity: Int,
+    textScale: Float,
+    onTitleBlockHeight: (Int) -> Unit,
     lyricsEnabled: Boolean,
     hasLyrics: Boolean,
     onGoToArtist: (String) -> Unit,
@@ -242,15 +266,17 @@ private fun ColumnScope.Controls(
         FormatLabel(
             details,
             formatOpacity,
-            Modifier.layout { measurable, constraints ->
+            scale = textScale,
+            modifier = Modifier.layout { measurable, constraints ->
                 val placeable = measurable.measure(constraints)
-                layout(placeable.width, 0) { placeable.place(0, -(COVER_TO_TITLE - FORMAT_BELOW_COVER).roundToPx()) }
+                layout(placeable.width, 0) { placeable.place(0, -(COVER_TO_TITLE * textScale - FORMAT_BELOW_COVER).roundToPx()) }
             },
         )
     }
     // Title block and the track's actions: the actions button sits a little lower, below the title's line, so the
     // title can run to the right edge; artist and album stop before the button. The block keeps its height
-    Box(Modifier.fillMaxWidth().heightIn(min = 76.dp)) {
+    // Grown by textScale (Settings › UI and behavior) upward from its bottom: it lies on what follows
+    Box(Modifier.fillMaxWidth().heightIn(min = 76.dp * textScale).onSizeChanged { onTitleBlockHeight(it.height) }) {
         Column(Modifier.fillMaxWidth()) {
             // A title too long for the line scrolls after a moment, pauses at its start and goes again; a new
             // track starts from the beginning
@@ -258,21 +284,25 @@ private fun ColumnScope.Controls(
             key(title) {
                 Text(
                     title,
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.headlineSmall.scaledBy(textScale),
                     maxLines = 1,
                     modifier = Modifier.titleMarquee(),
                 )
             }
             track?.artists?.joinToString(", ")?.ifEmpty { null }?.let {
-                Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 48.dp))
+                Text(it, style = MaterialTheme.typography.bodyLarge.scaledBy(textScale), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 48.dp))
             }
             track?.album?.ifBlank { null }?.let {
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 48.dp))
+                Text(it, style = MaterialTheme.typography.bodyMedium.scaledBy(textScale), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 48.dp))
             }
         }
         // The star lies over the cover now. 4 dp to the right: the button's 48 dp touch area leaves 4 dp beside its 40 dp,
         // so its dots stand right over the volume button's symbol
-        if (track != null) Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = 28.dp)) { TrackActions(track, lyricsEnabled, hasLyrics, onGoToArtist, onGoToAlbum, onDetails) }
+        // With a larger text the button moves down as much as the title's line grew; it keeps its own size
+        val titleGrowth = if (textScale == 1f) 0.dp else with(LocalDensity.current) {
+            (MaterialTheme.typography.headlineSmall.lineHeight * (textScale - 1f)).toDp()
+        }
+        if (track != null) Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = 28.dp + titleGrowth)) { TrackActions(track, lyricsEnabled, hasLyrics, onGoToArtist, onGoToAlbum, onDetails) }
     }
     Spacer(Modifier.height(8.dp))
     val bitPerfect by (LocalContext.current.applicationContext as MusicApplication).bitPerfect.active.collectAsStateWithLifecycle()
@@ -378,9 +408,9 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDuratio
 
 /** The file's format as text on black at [opacity] % (Settings › UI and behavior), in the first accent color; no button (the details are in the track's menu). */
 @Composable
-private fun FormatLabel(details: Track, opacity: Int, modifier: Modifier = Modifier) {
+private fun FormatLabel(details: Track, opacity: Int, scale: Float, modifier: Modifier = Modifier) {
     // The backdrop is as wide as the text and only a little more: it grows and shrinks with it
-    val style = MaterialTheme.typography.labelLarge
+    val style = MaterialTheme.typography.labelLarge.scaledBy(scale)
     val label = techLabel(details)
     val ink = rememberInk(label, style)
     Text(
@@ -630,3 +660,20 @@ private val COVER_TO_TITLE = 20.dp
 
 /** How far below the cover's edge the format starts when it stands between cover and title. */
 private val FORMAT_BELOW_COVER = 3.dp
+
+/** [this] with its sizes times [factor] (sp only); unchanged at 1, so 100 % is exactly the style itself. */
+private fun TextStyle.scaledBy(factor: Float): TextStyle = if (factor == 1f) this else copy(
+    fontSize = if (fontSize.isSp) fontSize * factor else fontSize,
+    lineHeight = if (lineHeight.isSp) lineHeight * factor else lineHeight,
+    letterSpacing = if (letterSpacing.isSp) letterSpacing * factor else letterSpacing,
+)
+
+/**
+ * How large the text block could get, in percent, measured while it is drawn at [at] percent: [spare] px left beside the
+ * square cover, [block] px the part that grows. The block grows at most in proportion to its size (a larger font gets a
+ * little less from Android's own font scaling, never more), so this never asks for more room than there is; a cover
+ * already cut short ([spare] below zero) brings it down. Below 100 nothing grows.
+ */
+private fun roomPercent(spare: Int, block: Int, at: Int): Int =
+    if (block <= 0) PLAYER_TEXT_SCALE_RANGE.first
+    else floor(at * (1f + spare.toFloat() / block)).toInt().coerceAtLeast(PLAYER_TEXT_SCALE_RANGE.first)
