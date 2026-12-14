@@ -88,6 +88,7 @@ import androidx.compose.material3.SliderState
 import kotlin.math.roundToInt
 import io.github.supertoq.music.android.FORMAT_LABEL_OPACITY_DEFAULT
 import io.github.supertoq.music.android.FORMAT_LABEL_OPACITY_RANGE
+import io.github.supertoq.music.android.PLAYER_TEXT_SCALE_RANGE
 import io.github.supertoq.music.android.SHEET_FOLLOW_DEFAULT
 import io.github.supertoq.music.android.SHEET_FOLLOW_STEPS
 import io.github.supertoq.music.android.ui.components.RingThumb
@@ -185,6 +186,8 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
     val formatPosition by preferences.formatLabelPosition.collectAsStateWithLifecycle(FormatLabelPosition.ABOVE_TITLE)
     val sheetFollow by preferences.sheetFollow.collectAsStateWithLifecycle(SHEET_FOLLOW_DEFAULT)
     val formatOpacity by preferences.formatLabelOpacity.collectAsStateWithLifecycle(FORMAT_LABEL_OPACITY_DEFAULT)
+    val textScale by preferences.playerTextScale.collectAsStateWithLifecycle(PLAYER_TEXT_SCALE_RANGE.first)
+    val textRoom by preferences.playerTextRoom.collectAsStateWithLifecycle(null)
     val decoderDetails by preferences.decoderDetails.collectAsStateWithLifecycle(false)
     SettingsPage(title = stringResource(R.string.title_settings_display_behavior), onBack = onBack) {
         // The title stands above its card, like a group's
@@ -198,9 +201,31 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                         })
                     }
                 }
-                OpacitySlider(formatOpacity, label = stringResource(R.string.label_format_opacity), onChange = {
-                    scope.launch { preferences.setFormatLabelOpacity(it) }
-                })
+                PercentSlider(
+                    formatOpacity, FORMAT_LABEL_OPACITY_RANGE, label = stringResource(R.string.label_format_opacity),
+                    onChange = { scope.launch { preferences.setFormatLabelOpacity(it) } },
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+        }
+        // Title, artist, album and codec label together, only as far as the player measured room below the cover
+        Column(Modifier.padding(top = 16.dp)) {
+            SettingsGroupHeader(stringResource(R.string.title_player_text_size))
+            ColorSection(title = null, description = stringResource(R.string.desc_player_text_size)) {
+                val top = textRoom?.coerceAtMost(PLAYER_TEXT_SCALE_RANGE.last)
+                if (top != null && top > PLAYER_TEXT_SCALE_RANGE.first) {
+                    PercentSlider(
+                        minOf(textScale, top), PLAYER_TEXT_SCALE_RANGE.first..top, label = stringResource(R.string.label_player_text_size),
+                        onChange = { scope.launch { preferences.setPlayerTextScale(it) } },
+                    )
+                } else {
+                    PercentSlider(PLAYER_TEXT_SCALE_RANGE.first, PLAYER_TEXT_SCALE_RANGE, label = stringResource(R.string.label_player_text_size), onChange = {}, enabled = false)
+                    Text(
+                        stringResource(if (top == null) R.string.msg_player_text_unknown else R.string.msg_player_text_no_room),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
         // How closely now playing follows the finger when it is swiped up out of the mini player or down to close
@@ -257,25 +282,38 @@ private fun SheetFollowSlider(saved: Int, label: String, onChange: (Int) -> Unit
     }
 }
 
-/** The codec label's backdrop opacity, 0 to 100 % in whole percent with no stops on the track; saved when the finger lets go. */
+/**
+ * A percentage over [range] in whole percent with no stops on the track (the codec label's backdrop opacity, the
+ * player text size); saved when the finger lets go. Switched off ([enabled] false) it stands at the start, greyed.
+ */
 @Composable
-private fun OpacitySlider(saved: Int, label: String, onChange: (Int) -> Unit) {
-    val range = FORMAT_LABEL_OPACITY_RANGE.first.toFloat()..FORMAT_LABEL_OPACITY_RANGE.last.toFloat()
-    val slider = remember(saved) { SliderState(value = saved.toFloat(), trackRange = range) }
-    Column(Modifier.padding(top = 8.dp)) {
+private fun PercentSlider(
+    saved: Int,
+    range: IntRange,
+    label: String,
+    onChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val track = range.first.toFloat()..range.last.toFloat()
+    val slider = remember(saved, range) { SliderState(value = saved.coerceIn(range).toFloat(), trackRange = track) }
+    val textColor = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+    Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(label, style = MaterialTheme.typography.bodyLarge, color = textColor, modifier = Modifier.weight(1f))
             Text(
                 stringResource(R.string.label_percent, slider.value.roundToInt()),
                 style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
+                color = textColor,
             )
         }
         Slider(
             state = slider,
+            enabled = enabled,
             onValueChange = { slider.value = it.roundToInt().toFloat() },
             onValueChangeFinished = { onChange(slider.value.roundToInt()) },
-            thumb = { RingThumb() },
-            track = { ThickTrack(it, range) },
+            thumb = { RingThumb(enabled = enabled) },
+            track = { ThickTrack(it, track, enabled = enabled) },
             modifier = Modifier.semantics { contentDescription = label },
         )
     }

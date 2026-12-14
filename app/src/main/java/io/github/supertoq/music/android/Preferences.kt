@@ -52,6 +52,12 @@ const val SHEET_FOLLOW_DEFAULT = 3
 val FORMAT_LABEL_OPACITY_RANGE = 0..100
 const val FORMAT_LABEL_OPACITY_DEFAULT = 72
 
+/**
+ * Settings › UI and behavior › Player text size, in percent: title, artist, album and codec label together, only as far
+ * as there is room below the cover (the player measures it) and never beyond the end of this range.
+ */
+val PLAYER_TEXT_SCALE_RANGE = 100..130
+
 /** How many folders besides the album's own can be searched for .lrc files (prepared, not offered yet). */
 const val MAX_LYRICS_FOLDERS = 2
 
@@ -73,6 +79,25 @@ class Preferences(private val context: Context) {
     suspend fun setSheetFollow(step: Int) = context.settings.edit { it[sheetFollowKey] = step.coerceIn(SHEET_FOLLOW_STEPS) }
 
     private val formatLabelOpacityKey = intPreferencesKey("format_label_opacity")
+
+    // This device's own: neither in a backup nor touched by a restore
+    private val playerTextScaleKey = intPreferencesKey("player_text_scale")
+    private val playerTextRoomKey = intPreferencesKey("player_text_room")
+
+    /** The player text size chosen, in percent (PLAYER_TEXT_SCALE_RANGE); 100 by default. */
+    val playerTextScale: Flow<Int> = context.settings.data.map {
+        (it[playerTextScaleKey] ?: PLAYER_TEXT_SCALE_RANGE.first).coerceIn(PLAYER_TEXT_SCALE_RANGE)
+    }
+
+    suspend fun setPlayerTextScale(percent: Int) = context.settings.edit { it[playerTextScaleKey] = percent.coerceIn(PLAYER_TEXT_SCALE_RANGE) }
+
+    /**
+     * How far the player's text could grow on this device, in percent, as the player last measured it (null until it was
+     * open once): 100 when there is no room below the cover. Not a setting; kept by Restore defaults.
+     */
+    val playerTextRoom: Flow<Int?> = context.settings.data.map { it[playerTextRoomKey] }
+
+    suspend fun setPlayerTextRoom(percent: Int) = context.settings.edit { it[playerTextRoomKey] = percent }
 
     /** How opaque the codec label's black backdrop is, in percent (FORMAT_LABEL_OPACITY_RANGE). */
     val formatLabelOpacity: Flow<Int> = context.settings.data.map {
@@ -217,8 +242,11 @@ class Preferences(private val context: Context) {
      */
     suspend fun restoreDefaults() = context.settings.edit { prefs ->
         val lastView = prefs[lastViewKey]
+        // A measurement, not a setting
+        val playerTextRoom = prefs[playerTextRoomKey]
         prefs.clear()
         lastView?.let { prefs[lastViewKey] = it }
+        playerTextRoom?.let { prefs[playerTextRoomKey] = it }
     }
 
     /** The settings a backup carries (SPEC-settings-v2 §7.2): everything in this store but the last used view. */
@@ -272,6 +300,8 @@ class Preferences(private val context: Context) {
      */
     suspend fun restoreSettings(backup: BackupSettings) = context.settings.edit { prefs ->
         val lastView = prefs[lastViewKey]
+        // The player text size and the room measured for it belong to this device: a backup doesn't carry them
+        val playerTextBefore = prefs[playerTextScaleKey] to prefs[playerTextRoomKey]
         // A backup from before the Albums list option doesn't touch it
         val albumsAsListBefore = if (backup.albumsAsList == null) prefs[albumsAsListKey] else null
         // A backup from before Appearance doesn't touch it
@@ -287,6 +317,8 @@ class Preferences(private val context: Context) {
         val lyricsBefore = listOf(prefs[lyricsTextScaleKey], prefs[lyricsOpacityKey], prefs[lyricsFoldersKey], prefs[lyricsEnabledKey])
         prefs.clear()
         lastView?.let { prefs[lastViewKey] = it }
+        playerTextBefore.first?.let { prefs[playerTextScaleKey] = it }
+        playerTextBefore.second?.let { prefs[playerTextRoomKey] = it }
         (backup.lyrics?.textScale?.let { lyricsStep(it, LYRICS_TEXT_SCALE_RANGE) } ?: lyricsBefore[0] as Float?)?.let { prefs[lyricsTextScaleKey] = it }
         (backup.lyrics?.opacity?.let { lyricsStep(it, LYRICS_OPACITY_RANGE) } ?: lyricsBefore[1] as Float?)?.let { prefs[lyricsOpacityKey] = it }
         (lyricsBefore[2] as String?)?.let { prefs[lyricsFoldersKey] = it }
