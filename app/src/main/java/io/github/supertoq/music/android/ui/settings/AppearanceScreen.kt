@@ -6,6 +6,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,11 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
@@ -341,6 +347,8 @@ private fun Preview() {
  * and isn't one of the swatches, an extra swatch after the last one shows it, and only tapping that swatch chooses it.
  * Tapping one of the other swatches puts its value in the field, and the extra swatch, bound to the typed value, goes.
  * A chosen color of one's own (typed earlier, or brought back by a restore) shows as the extra swatch, ticked.
+ * Until there is one, a dashed ring with "#" holds its place, so it shows that a color of one's own is possible;
+ * tapping it goes to the hex field.
  */
 @Composable
 private fun AccentPicker(swatches: List<Color>, chosen: Color, withHexField: Boolean, shown: (Color) -> Color = { it }, onChoose: (Color) -> Unit) {
@@ -348,6 +356,7 @@ private fun AccentPicker(swatches: List<Color>, chosen: Color, withHexField: Boo
     var text by remember(chosen) { mutableStateOf(hex(chosen).removePrefix("#")) }
     var typed by remember(chosen) { mutableStateOf<Color?>(null) }
     val focus = LocalFocusManager.current
+    val hexField = remember { FocusRequester() }
     fun isSwatch(color: Color) = swatches.any { it.toArgb() == color.toArgb() }
     // With a hex field: the typed color, or else the chosen one when it is none of the swatches
     val extra = if (withHexField) (typed ?: chosen).takeUnless { isSwatch(it) } else null
@@ -367,6 +376,8 @@ private fun AccentPicker(swatches: List<Color>, chosen: Color, withHexField: Boo
                     focus.clearFocus()
                     onChoose(extra)
                 })
+            } else if (withHexField) {
+                CustomSwatchPlaceholder(onClick = { hexField.requestFocus() })
             }
         }
         if (withHexField) {
@@ -377,7 +388,7 @@ private fun AccentPicker(swatches: List<Color>, chosen: Color, withHexField: Boo
                     typed = if (cleaned.length == 6) Color(0xFF000000L or cleaned.toLong(16)) else null
                 },
                 onDone = { focus.clearFocus() },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(hexField),
             )
         }
     }
@@ -409,6 +420,31 @@ private fun AppIconPicker(chosen: LauncherIcon, onChoose: (LauncherIcon) -> Unit
 
 /** An icon in the App icon picker. */
 private val APP_ICON_SIZE = 48.dp
+
+/** The place of a color of one's own while there is none: a dashed ring with "#", the size of a swatch. */
+@Composable
+private fun CustomSwatchPlaceholder(onClick: () -> Unit) {
+    val ring = MaterialTheme.colorScheme.outline
+    val description = stringResource(R.string.content_description_accent_custom)
+    Box(
+        Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description }
+            .drawBehind {
+                val stroke = 1.5.dp.toPx()
+                drawCircle(
+                    color = ring,
+                    radius = (size.minDimension - stroke) / 2,
+                    style = Stroke(width = stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
+                )
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("#", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
 
 @Composable
 private fun Swatch(color: Color, selected: Boolean, description: String, onClick: () -> Unit) {
