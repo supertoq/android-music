@@ -163,7 +163,8 @@ fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd:
             }
         }
         SettingsNote(stringResource(R.string.msg_dsd_native))
-        SettingsGroup(stringResource(R.string.title_pause_play)) {
+        // Soft pause spares the ears a hard cut; the guard spares them invalid audio
+        SettingsGroup(stringResource(R.string.title_protection)) {
             row { shapes ->
                 SegmentedListItem(
                     checked = softPause,
@@ -176,9 +177,6 @@ fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd:
                     Text(stringResource(R.string.label_soft_pause))
                 }
             }
-        }
-        SettingsNote(stringResource(R.string.msg_soft_pause))
-        SettingsGroup(stringResource(R.string.title_protection)) {
             row { shapes ->
                 SegmentedListItem(
                     checked = sampleGuard,
@@ -192,6 +190,7 @@ fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd:
                 }
             }
         }
+        SettingsNote(stringResource(R.string.msg_soft_pause))
         SettingsGroup(stringResource(R.string.title_play_counts)) {
             row { shapes ->
                 SegmentedListItem(
