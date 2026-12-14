@@ -229,11 +229,11 @@ fun settingsRowColors(): ListItemColors {
     )
 }
 
-/** The leading icon of a row as M3's list "leading avatar" (the owner, 27 Nov 2026: instead of the family's 12 dp square on secondaryContainer, which hardly stood out from the row): a 40 dp circle on primaryContainer; [error] for a row reporting a problem. */
+/** The leading icon of a row as M3's list "leading avatar" (the owner, 27 Nov 2026: instead of the family's 12 dp square on secondaryContainer, which hardly stood out from the row): a 40 dp circle on primaryContainer; [error] for a row reporting a problem; [tint] for a symbol in another colour (Scan now: the accent). */
 @Composable
-fun RowIcon(@DrawableRes icon: Int, error: Boolean = false) {
+fun RowIcon(@DrawableRes icon: Int, error: Boolean = false, tint: Color? = null) {
     RowIconCircle(error) {
-        Icon(painterResource(icon), contentDescription = null, tint = if (error) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer)
+        Icon(painterResource(icon), contentDescription = null, tint = tint ?: if (error) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer)
     }
 }
 

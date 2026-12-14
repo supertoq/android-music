@@ -143,7 +143,8 @@ private fun ScanNowRow(shapes: ListItemShapes, scan: ScanStatus?, lastScan: Long
         shapes = shapes,
         colors = settingsRowColors(),
         leadingContent = {
-            if (scan == null) RowIcon(R.drawable.ic_refresh)
+            // The symbol in the accent, like the indicator that takes its place while scanning
+            if (scan == null) RowIcon(R.drawable.ic_refresh, tint = LocalAccent.current)
             else Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(40.dp), color = LocalAccent.current, strokeWidth = 4.dp) }
         },
         supportingContent = {
