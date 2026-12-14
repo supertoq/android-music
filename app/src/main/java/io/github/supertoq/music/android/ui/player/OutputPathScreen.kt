@@ -192,7 +192,7 @@ fun OutputPathScreen(
                 val meterColors = MeterColors(
                     empty = MaterialTheme.colorScheme.outlineVariant,
                     fill = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color.White else MaterialTheme.colorScheme.onSurface,
-                    over = LocalAccent.current,
+                    over = METER_OVER_COLOR,
                 )
                 Step(outputIcon(output.kind), stringResource(R.string.title_step_to_device), NodeLook.END, last = true) {
                     SettingsGroup {
@@ -384,6 +384,9 @@ private const val METER_RELEASE_DB_PER_S = 60f
 
 private class MeterColors(val empty: Color, val fill: Color, val over: Color)
 
+/** The meter above 0 dBFS: a fixed red on either base, whatever the accent. */
+private val METER_OVER_COLOR = Color(0xFFEF3350)
+
 /**
  * The level the meter shows, 0 (floor or nothing) to 1 (+6 dBFS): measured while this page is on screen (started), not
  * otherwise. Rises with a peak at once, falls back slowly; checks only now and then while there is nothing to show.
@@ -431,7 +434,7 @@ private val METER_HEIGHT = 40.dp
 
 /**
  * A bar with round ends filling this box (4 dp wide): empty in the timeline's grey, filled from below up to [level],
- * plain up to 0 dBFS and in the accent above it.
+ * plain up to 0 dBFS and in red above it ([METER_OVER_COLOR]).
  */
 private fun DrawScope.drawLevelMeter(level: Float, colors: MeterColors) {
     val width = size.width
