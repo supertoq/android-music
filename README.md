@@ -101,6 +101,14 @@ The release APK carries the following signing certificate fingerprint (SHA-256):
 ```
 The current version is available under [Releases](https://github.com/supertoq/android-music/releases/latest).
 
+## Security warnings
+
+Music is signed with my own key, which app stores and security apps don't know yet. Because of that, Android or Google Play Protect may warn about an unknown developer when you install it, and some virus scanners (for example Avira) may flag the app as 'suspicious'.
+
+These warnings come from the unknown signature, not from anything the app does. Music has no Internet permission, collects no data, and its full source code is available in this repository.
+
+You can check that your APK is the one I released by comparing its signing certificate with the SHA-256 fingerprint under Releases above. (apksigner.jar verify)
+
 ## Contributing
 
 If you’d like to contribute to the original project, please see https://git.hnet.sh/hkr/music.
