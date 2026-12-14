@@ -123,7 +123,7 @@ class Preferences(private val context: Context) {
     private val appearanceAccent1Key = intPreferencesKey("appearance_accent1")
     private val appearanceAccent2Key = intPreferencesKey("appearance_accent2")
 
-    /** Settings › Theming: the base (black or light) and the two accents; black and orange by default, the second accent yellow on black and pink on light. */
+    /** Settings › Theming: the base (black or light) and the two accents; black and orange by default, the second accent white (black on light). */
     val appearance: Flow<AppearanceSettings> = context.settings.data.map { prefs ->
         val default = AppearanceSettings()
         AppearanceSettings(

@@ -119,7 +119,7 @@ enum class AppBase { DARK, LIGHT }
 data class AppearanceSettings(
     val base: AppBase = AppBase.DARK,
     val accent1: Color = AccentColor,
-    /** Null until chosen: then the base's own default (yellow on black, pink on light). */
+    /** Null until chosen: then [SecondAccentDefault], white (drawn as black on the light base). */
     val accent2: Color? = null,
 )
 
@@ -143,7 +143,7 @@ fun secondAccentOn(base: AppBase, color: Color): Color = when {
 
 private fun schemeFor(settings: AppearanceSettings): ColorScheme {
     val light = settings.base == AppBase.LIGHT
-    val chosen = settings.accent2 ?: if (light) SecondAccentColorLight else SecondAccentColor
+    val chosen = settings.accent2 ?: SecondAccentDefault
     val second = secondAccentOn(settings.base, chosen)
     // The second accent's round icon backgrounds: a faint tint of it on the base
     val container = if (light) lerp(Color.White, second, 0.18f) else lerp(Color.Black, second, 0.25f)
@@ -155,7 +155,7 @@ private fun schemeFor(settings: AppearanceSettings): ColorScheme {
     )
 }
 
-/** The base and accents from Settings › Theming (black, orange and yellow by default; pink instead of yellow on the light base), independent of the system's colors. */
+/** The base and accents from Settings › Theming (black, orange and white by default; black instead of white on the light base), independent of the system's colors. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MusicTheme(settings: AppearanceSettings = AppearanceSettings(), content: @Composable () -> Unit) {
