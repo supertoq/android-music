@@ -85,8 +85,8 @@ import io.github.supertoq.music.android.ui.components.ThickTrack
 
 /** The colors on offer for Accent Color, drawn as they are on either base. */
 private val SWATCHES = listOf(AccentColor) + listOf(
-    0xFFFFD54F, 0xFFF2E394, 0xFFAED581, 0xFF4DB6AC, 0xFF4DD0E1,
-    0xFF64B5F6, 0xFF9575CD, 0xFFF06292, 0xFFEF3350, 0xFFEF5350, 0xFFE0E0E0,
+    0xFFFFD54F, 0xFFF2E394, 0xFF4DB6AC, 0xFF4DD0E1,
+    0xFF64B5F6, 0xFFEF3350, 0xFFEF5350, 0xFFE0E0E0,
 ).map { Color(it) }
 
 /** The few colors on offer for "Output view accent": yellow, white, turquoise, blue and pink (on the light base the yellow darker, the white as black). */
