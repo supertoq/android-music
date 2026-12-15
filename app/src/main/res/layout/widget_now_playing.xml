@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Now playing, at every size from 2×1 to 4×2, floating: no widget background. The album's cover as a record sleeve
+     with the record sticking out on the right, a little while paused, further while playing – one picture, drawn by
+     the app (WidgetBitmaps.sleeve), as large as the widget allows and centred. Over it two tap zones weighted as the
+     picture's parts: the sleeve opens Now playing, the record plays or pauses. The label with title and artist lies
+     on the sleeve, never beyond it, from two rows up (NowPlayingWidgetProvider). No buttons. -->
+<!-- The outer frame is there for the launcher: a widget that names its background and clips to it is left
+     alone, where otherwise the whole widget is cut to the system's rounded corners. The frame draws nothing. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_floating_frame"
+    android:clipToOutline="true">
+
+    <RelativeLayout
+        android:id="@+id/widget_root"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        tools:ignore="UselessParent">
+
+        <!-- As large as the widget allows in the picture's proportions, centred: the zones below cover it exactly -->
+        <ImageView
+            android:id="@+id/widget_sleeve"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:adjustViewBounds="true"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:src="@drawable/widget_sleeve_preview" />
+
+        <!-- Weights as WidgetBitmaps.SLEEVE_ZONE and RECORD_ZONE -->
+        <LinearLayout
+            android:id="@+id/widget_zones"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignStart="@id/widget_sleeve"
+            android:layout_alignTop="@id/widget_sleeve"
+            android:layout_alignEnd="@id/widget_sleeve"
+            android:layout_alignBottom="@id/widget_sleeve"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:id="@+id/widget_sleeve_zone"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="104">
+
+                <LinearLayout
+                    android:id="@+id/widget_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|start"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_marginBottom="11dp"
+                    android:background="@drawable/widget_label"
+                    android:orientation="vertical"
+                    android:paddingStart="6dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="6dp"
+                    android:paddingBottom="3dp">
+
+                    <TextView
+                        android:id="@+id/widget_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:fontFamily="sans-serif-medium"
+                        android:maxLines="1"
+                        android:text="@string/label_widget_nothing_playing"
+                        android:textColor="@color/widget_label_title"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/widget_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/desc_widget_tap_to_open"
+                        android:textColor="@color/widget_label_text"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/widget_record_zone"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="46" />
+        </LinearLayout>
+    </RelativeLayout>
+</FrameLayout>

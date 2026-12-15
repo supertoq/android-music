@@ -86,8 +86,8 @@
             </intent-filter>
         </service>
 
-        <!-- Home screen widgets (SPEC-widgets). Their broadcasts come from the system and from our
-             own pending intents, so nothing is exported. -->
+        <!-- The home screen widgets, Now playing and Playlist. Their broadcasts come from the system and from our own
+             pending intents, so nothing is exported. -->
         <receiver
             android:name=".widget.NowPlayingWidgetProvider"
             android:exported="false"
@@ -100,17 +100,6 @@
                 android:resource="@xml/widget_now_playing" />
         </receiver>
         <receiver
-            android:name=".widget.NowPlayingWideWidgetProvider"
-            android:exported="false"
-            android:label="@string/label_widget_now_playing_wide">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_now_playing_wide" />
-        </receiver>
-        <receiver
             android:name=".widget.PlaylistWidgetProvider"
             android:exported="false"
             android:label="@string/label_widget_playlist">
@@ -120,17 +109,6 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_playlist" />
-        </receiver>
-        <receiver
-            android:name=".widget.PlaylistWideWidgetProvider"
-            android:exported="false"
-            android:label="@string/label_widget_playlist_wide">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_playlist_wide" />
         </receiver>
         <!-- Opened by the launcher through the system when a Playlist widget is placed or its settings are asked for. -->
         <activity
@@ -142,17 +120,6 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
-        <receiver
-            android:name=".widget.AlbumsWidgetProvider"
-            android:exported="false"
-            android:label="@string/label_widget_most_played">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_albums" />
-        </receiver>
         <receiver
             android:name=".widget.WidgetActionReceiver"
             android:exported="false" />

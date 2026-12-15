@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Now playing (SPEC-widgets §3): two cells wide, 2×2 by default and 2×1; the width is fixed, as three cells
-     by two rows look wrong (owner's decision) – the wide form is a widget of its own (widget_now_playing_wide).
-     Updated on events only; nothing to set up. -->
+<!-- Now playing: a record sleeve at every size, 2×2 when placed, resizable from 2×1 to 4×2 in both directions (whether
+     the launcher offers handles is its own choice). Updated on events only; nothing to set up. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/desc_widget_now_playing"
-    android:initialLayout="@layout/widget_now_playing_square"
-    android:maxResizeHeight="150dp"
-    android:minWidth="150dp"
-    android:minHeight="150dp"
+    android:initialLayout="@layout/widget_now_playing"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
     android:minResizeWidth="110dp"
     android:minResizeHeight="50dp"
-    android:previewLayout="@layout/widget_now_playing_square"
-    android:resizeMode="vertical"
+    android:maxResizeWidth="420dp"
+    android:maxResizeHeight="250dp"
+    android:previewLayout="@layout/widget_now_playing"
+    android:resizeMode="horizontal|vertical"
     android:targetCellWidth="2"
     android:targetCellHeight="2"
     android:updatePeriodMillis="0"

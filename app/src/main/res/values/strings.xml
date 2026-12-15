@@ -261,6 +261,7 @@
     <string name="label_licenses">Open-source licenses</string>
     <string name="desc_licenses">Open-source components used by Music</string>
     <string name="label_apache_license">Apache License 2.0</string>
+    <string name="label_ofl_license">SIL Open Font License 1.1</string>
     <string name="button_close">Close</string>
     <!-- Playlists, stage 1 -->
     <string name="label_view_playlists">Playlists</string>
@@ -757,30 +758,21 @@
     <string name="desc_reset_play_counts">Every track’s play count returns to zero. The library and playlists stay as they are.</string>
     <string name="button_reset_play_counts">Reset play counts</string>
     <string name="msg_play_counts_reset">Play counts reset</string>
-    <!-- Widgets (SPEC-widgets) -->
+    <!-- The home screen widgets -->
     <string name="label_widget_now_playing">Now playing</string>
-    <string name="label_widget_now_playing_wide">Now playing, wide</string>
-    <string name="desc_widget_now_playing">The current track with play controls</string>
+    <string name="desc_widget_now_playing">The current track as a record sleeve. Tap the record to play or pause</string>
     <string name="label_widget_nothing_playing">Nothing playing</string>
     <string name="desc_widget_tap_to_open">Tap to open Music</string>
     <string name="content_description_widget_now_playing">%1$s, %2$s. Opens Now playing</string>
     <string name="label_widget_playlist">Playlist</string>
-    <string name="label_widget_playlist_wide">Playlist, wide</string>
-    <string name="desc_widget_playlist">Play a playlist from the home screen</string>
-    <!-- In the launcher's list of widgets only: a sample second line for the wide Playlist widget's preview -->
-    <string name="label_widget_preview_playlist_length">12 tracks (48 min)</string>
+    <string name="desc_widget_playlist">A playlist on a cassette. Tap left for the previous track, the middle to play or pause, right for the next</string>
     <string name="label_widget_playlist_deleted">Playlist deleted</string>
-    <string name="desc_widget_choose_another">Tap to choose another</string>
     <string name="title_playlist_widget">Playlist widget</string>
-    <string name="label_widget_deleted_short">Deleted</string>
     <string name="button_add_widget">Add widget</string>
-    <string name="content_description_widget_play_playlist">Play %s</string>
-    <string name="content_description_widget_shuffle_playlist">Shuffle %s</string>
-    <string name="content_description_widget_playlist">%1$s, %2$s. Opens the playlist</string>
-    <string name="label_widget_most_played">Most played albums</string>
-    <string name="desc_widget_most_played">Covers of your most played albums</string>
-    <string name="content_description_widget_most_played">Most played albums: %s</string>
-    <string name="content_description_widget_no_albums">Most played albums. Opens Music</string>
+    <string name="label_widget_start">Play starts</string>
+    <string name="label_widget_from_start">From the first track</string>
+    <string name="label_widget_shuffled">Shuffled</string>
+    <string name="content_description_widget_cassette">%1$s: play or pause</string>
     <!-- A track the player couldn't play and skipped (or stopped at); %1$s the track's title, %2$s the format's name (ALAC, MP2) -->
     <string name="error_play_no_decoder"><![CDATA[Couldn’t play <b>%1$s</b>: %2$s isn’t supported on this device.]]></string>
     <string name="error_play_no_decoder_unknown"><![CDATA[Couldn’t play <b>%1$s</b>: its format isn’t supported on this device.]]></string>

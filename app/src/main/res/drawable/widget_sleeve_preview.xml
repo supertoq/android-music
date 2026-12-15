@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Now playing widget in the launcher's list, and until the app draws the real one (WidgetBitmaps.sleeve): a
+     dark sleeve with the record out as while playing. Proportions and size as the drawn picture's. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="300dp"
+    android:height="216dp"
+    android:viewportWidth="150"
+    android:viewportHeight="108">
+    <!-- The record, its label and hole -->
+    <path
+        android:fillColor="#FF3A3A3A"
+        android:pathData="M99,54m-47,0a47,47 0,1 1,94 0a47,47 0,1 1,-94 0" />
+    <path
+        android:fillColor="#FFFFA243"
+        android:pathData="M99,54m-14,0a14,14 0,1 1,28 0a14,14 0,1 1,-28 0" />
+    <path
+        android:fillColor="#FF1C1C1C"
+        android:pathData="M99,54m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
+    <!-- The sleeve -->
+    <path
+        android:fillColor="#FF1C1C1C"
+        android:pathData="M4,4h100v100h-100z" />
+    <path
+        android:fillColor="#FFFFA243"
+        android:pathData="M58,27h10v6h-7v22h-3z M54,55m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0" />
+</vector>

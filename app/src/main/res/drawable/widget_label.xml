@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The label of a floating widget (SPEC-widgets rev. 2 §2.1): the text's own small surface, straight on the wallpaper. -->
+<!-- The label on the Now playing widget's sleeve, as if printed on it: white with a faintly darker edge, so it stands
+     apart on a white cover too; corners only just softened; no shadow. The same in a dark and a light theme. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <corners android:radius="18dp" />
-    <solid android:color="@color/widget_surface" />
+    <corners android:radius="2dp" />
+    <solid android:color="@color/widget_label" />
+    <stroke android:width="1dp" android:color="@color/widget_label_edge" />
 </shape>

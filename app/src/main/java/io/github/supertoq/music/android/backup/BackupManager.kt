@@ -16,8 +16,8 @@ import io.github.supertoq.music.android.data.Documents
 import io.github.supertoq.music.android.data.Playlist
 import io.github.supertoq.music.android.data.PlaylistEntry
 import io.github.supertoq.music.android.library.PlaylistRepository
-import io.github.supertoq.music.android.playback.OutputKind
 import io.github.supertoq.music.android.widget.PlaylistWidgetProvider
+import io.github.supertoq.music.android.playback.OutputKind
 
 /**
  * Backup and restore (SPEC-settings-v2 §7): writes the settings, all playlists and the equalizer

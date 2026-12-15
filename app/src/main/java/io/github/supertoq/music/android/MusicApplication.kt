@@ -46,11 +46,13 @@ class MusicApplication : Application() {
     val preferences: Preferences by lazy { Preferences(this) }
 
     val widgets: Widgets by lazy { Widgets(this) }
-    val playlistWidgets: PlaylistWidgetStore by lazy { PlaylistWidgetStore(getSharedPreferences("widgets", MODE_PRIVATE)) }
+
+    /** Which playlist each Playlist widget holds; a file of its own ("widgets" was the earlier widgets'). */
+    val playlistWidgets: PlaylistWidgetStore by lazy { PlaylistWidgetStore(getSharedPreferences("playlist_widgets", MODE_PRIVATE)) }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        // Dark theme, wallpaper colors, language: the widgets' pictures and texts are made here, so they are made again
+        // Dark theme, language: the widget's picture and texts are made here, so they are made again
         widgets.start(redraw = true)
     }
 
@@ -59,7 +61,7 @@ class MusicApplication : Application() {
         // Placed widgets are kept up to date from the start of the process, whatever started it; the player
         // itself isn't started for them
         widgets.start()
-        // What earlier versions kept about the widgets' looks with a background
-        appScope.launch(Dispatchers.IO) { playlistWidgets.forgetLooks() }
+        // What the Playlist widgets of earlier versions kept: their playlists, their looks
+        appScope.launch(Dispatchers.IO) { deleteSharedPreferences("widgets") }
     }
 }
