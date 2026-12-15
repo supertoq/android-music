@@ -150,7 +150,7 @@ private fun PlaylistChoice(summary: PlaylistSummary, count: String, selected: Bo
 
 /** Cancel and the confirming button ([confirm]: Add widget, or Save for a placed one), at the end of the page. */
 @Composable
-private fun WidgetConfigActions(confirm: String, enabled: Boolean, onCancel: () -> Unit, onConfirm: () -> Unit) {
+internal fun WidgetConfigActions(confirm: String, enabled: Boolean, onCancel: () -> Unit, onConfirm: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
         // Outlined and filled, as a dialog's pair
         OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.button_cancel)) }

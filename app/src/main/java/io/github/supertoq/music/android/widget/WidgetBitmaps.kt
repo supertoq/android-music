@@ -204,6 +204,28 @@ object WidgetBitmaps {
         return result
     }
 
+    /**
+     * The Player widget's cover: [cover] cut square from its middle, [side] pixels, square-cornered as the player's.
+     * Without a cover, dark with the launcher icon's [note], as the Now playing widget's empty sleeve.
+     */
+    fun cover(cover: Bitmap?, side: Int, note: Drawable?): Bitmap {
+        val result = createBitmap(side, side)
+        val canvas = Canvas(result)
+        if (cover != null) {
+            val crop = minOf(cover.width, cover.height)
+            val left = (cover.width - crop) / 2
+            val top = (cover.height - crop) / 2
+            canvas.drawBitmap(cover, Rect(left, top, left + crop, top + crop), Rect(0, 0, side, side), Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+        } else {
+            canvas.drawColor(SLEEVE_EMPTY)
+            note?.run {
+                setBounds(0, 0, side, side)
+                draw(canvas)
+            }
+        }
+        return result
+    }
+
     /** Around the picture, for the sleeve's shadow; a share of the sleeve's side. */
     private const val SLEEVE_MARGIN = 0.04f
 

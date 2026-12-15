@@ -16,7 +16,8 @@ import io.github.supertoq.music.android.MusicApplication
 /**
  * The widgets' taps go to the player through the app's own controller, without opening the app: the Now playing
  * widget's record plays or pauses; the Playlist widget's cassette plays its playlist (or pauses it), and goes to the
- * previous or next track while that playlist plays. Not exported: only our pending intents reach it.
+ * previous or next track while that playlist plays; the Player widget's buttons do what the player's do, and its
+ * star stars the track. Not exported: only our pending intents reach it.
  */
 class WidgetActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -32,6 +33,16 @@ class WidgetActionReceiver : BroadcastReceiver() {
             // restoring its kept queue), Play stands and starts it
             ACTION_PLAY -> app.player.play()
             ACTION_PAUSE -> app.player.pause()
+            ACTION_PREVIOUS -> app.player.previous()
+            ACTION_NEXT -> app.player.next()
+            // To the state the widget showed the other way, not a toggle: two quick taps leave it as the second asks
+            ACTION_SHUFFLE -> app.player.setShuffle(intent.getBooleanExtra(EXTRA_ON, false))
+            ACTION_REPEAT -> app.player.cycleRepeat()
+            ACTION_STAR -> {
+                star(app, intent, finish)
+                Handler(Looper.getMainLooper()).postDelayed(finish, TIMEOUT_MS)
+                return
+            }
             ACTION_CASSETTE_PLAY, ACTION_CASSETTE_PREVIOUS, ACTION_CASSETTE_NEXT -> {
                 cassette(app, intent, finish)
                 Handler(Looper.getMainLooper()).postDelayed(finish, TIMEOUT_MS)
@@ -74,13 +85,33 @@ class WidgetActionReceiver : BroadcastReceiver() {
         }
     }
 
+    /** The Player widget's star: stars the track (it must be in the library) or unstars it, as the player's does. */
+    private fun star(app: MusicApplication, intent: Intent, finish: () -> Unit) {
+        val uri = intent.getStringExtra(EXTRA_URI) ?: return finish()
+        val on = intent.getBooleanExtra(EXTRA_ON, true)
+        app.appScope.launch(Dispatchers.Main) {
+            runCatching {
+                if (!on) app.playlists.unstar(uri)
+                else withTimeoutOrNull(LOAD_MS) { app.library.playableByUri.mapNotNull { it[uri] }.first() }?.let { app.playlists.star(it) }
+            }
+            finish()
+        }
+    }
+
     companion object {
         const val ACTION_PLAY = "io.github.supertoq.music.android.widget.PLAY"
         const val ACTION_PAUSE = "io.github.supertoq.music.android.widget.PAUSE"
         const val ACTION_CASSETTE_PLAY = "io.github.supertoq.music.android.widget.CASSETTE_PLAY"
         const val ACTION_CASSETTE_PREVIOUS = "io.github.supertoq.music.android.widget.CASSETTE_PREVIOUS"
         const val ACTION_CASSETTE_NEXT = "io.github.supertoq.music.android.widget.CASSETTE_NEXT"
+        const val ACTION_PREVIOUS = "io.github.supertoq.music.android.widget.PREVIOUS"
+        const val ACTION_NEXT = "io.github.supertoq.music.android.widget.NEXT"
+        const val ACTION_SHUFFLE = "io.github.supertoq.music.android.widget.SHUFFLE"
+        const val ACTION_REPEAT = "io.github.supertoq.music.android.widget.REPEAT"
+        const val ACTION_STAR = "io.github.supertoq.music.android.widget.STAR"
         const val EXTRA_PLAYLIST = "playlist"
+        const val EXTRA_URI = "uri"
+        const val EXTRA_ON = "on"
         const val EXTRA_SHUFFLE = "shuffle"
 
         fun intent(context: Context, action: String): PendingIntent =

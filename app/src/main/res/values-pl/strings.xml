@@ -825,6 +825,12 @@
     <string name="label_widget_from_start">Od pierwszego utworu</string>
     <string name="label_widget_shuffled">Losowo</string>
     <string name="content_description_widget_cassette">%1$s: odtwórz lub wstrzymaj</string>
+    <string name="label_widget_player">Odtwarzacz</string>
+    <string name="desc_widget_player">Odtwarzacz na ekranie głównym, szeroki na cztery pola. Pociągnij go wyżej, aby zobaczyć więcej: od mini odtwarzacza po cały odtwarzacz</string>
+    <string name="title_player_widget">Widżet odtwarzacza</string>
+    <string name="label_widget_background">Tło</string>
+    <string name="label_widget_opacity">Krycie</string>
+    <string name="desc_widget_opacity">Jak mocno czarne tło zakrywa tapetę</string>
     <!-- A track the player couldn't play and skipped (or stopped at); %1$s the track's title, %2$s the format's name (ALAC, MP2) -->
     <string name="error_play_no_decoder"><![CDATA[Nie udało się odtworzyć utworu <b>%1$s</b>: ten telefon nie obsługuje formatu %2$s.]]></string>
     <string name="error_play_no_decoder_unknown"><![CDATA[Nie udało się odtworzyć utworu <b>%1$s</b>: ten telefon nie obsługuje formatu tego pliku.]]></string>

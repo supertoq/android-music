@@ -18,6 +18,7 @@ import io.github.supertoq.music.android.library.PlaylistTransfer
 import io.github.supertoq.music.android.output.Outputs
 import io.github.supertoq.music.android.playback.BitPerfectController
 import io.github.supertoq.music.android.playback.PlayerConnection
+import io.github.supertoq.music.android.widget.PlayerWidgetStore
 import io.github.supertoq.music.android.widget.PlaylistWidgetStore
 import io.github.supertoq.music.android.widget.Widgets
 
@@ -49,6 +50,7 @@ class MusicApplication : Application() {
 
     /** Which playlist each Playlist widget holds; a file of its own ("widgets" was the earlier widgets'). */
     val playlistWidgets: PlaylistWidgetStore by lazy { PlaylistWidgetStore(getSharedPreferences("playlist_widgets", MODE_PRIVATE)) }
+    val playerWidgets: PlayerWidgetStore by lazy { PlayerWidgetStore(getSharedPreferences("player_widgets", MODE_PRIVATE)) }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
