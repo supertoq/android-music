@@ -14,12 +14,14 @@ import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.IdRes
 import androidx.annotation.LayoutRes
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.media3.common.Player
 import io.github.supertoq.music.android.MusicApplication
 import io.github.supertoq.music.android.R
 import io.github.supertoq.music.android.ui.components.formatDuration
+import io.github.supertoq.music.android.ui.theme.AppIcon
 
 /** How opaque each Player widget's black surface is, by widget id. In preferences of its own and in no backup. */
 class PlayerWidgetStore(private val preferences: SharedPreferences) {
@@ -117,8 +119,13 @@ class PlayerWidgetProvider : AppWidgetProvider() {
         fun ids(context: Context): IntArray =
             AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, PlayerWidgetProvider::class.java))
 
+        /** What the widgets were last given, for the settings page's preview; in memory, so none in a new process. */
+        @Volatile
+        private var last: Content? = null
+
         /** Every placed widget shows [content], in the form its cells take and with its own surface. */
         fun update(context: Context, content: Content) {
+            last = content
             val app = context.applicationContext as MusicApplication
             val manager = AppWidgetManager.getInstance(context)
             for (id in ids(context)) {
@@ -129,6 +136,19 @@ class PlayerWidgetProvider : AppWidgetProvider() {
                 val corner = form == Form.FULL && size.height in 1 until FIVE_ROWS_DP
                 manager.updateAppWidget(id, views(context, content, form, corner, app.playerWidgets.opacity(id)).apply { align(context, form, size) })
             }
+        }
+
+        /**
+         * For the settings page: the widget itself as at 2×4, [widthDp] × [heightDp], showing what it shows now (with
+         * nothing yet: as an empty widget, the note on a dark cover), its surface fully opaque – the page sets that.
+         */
+        fun preview(context: Context, widthDp: Int, heightDp: Int): RemoteViews {
+            val content = last ?: run {
+                val side = (PREVIEW_COVER_DP * context.resources.displayMetrics.density).toInt()
+                val cover = WidgetBitmaps.cover(null, side, ContextCompat.getDrawable(context, AppIcon.current(context).foreground))
+                Content(null, null, null, null, cover, cover, null, false, false, Player.REPEAT_MODE_OFF, false, 0, 0, 0)
+            }
+            return views(context, content, Form.SIDE_WIDE, corner = false, opacity = 100).apply { align(context, Form.SIDE_WIDE, Size(widthDp, heightDp)) }
         }
 
         /** The time on every placed widget, and nothing else: while a track plays, each second. */
@@ -268,6 +288,9 @@ class PlayerWidgetProvider : AppWidgetProvider() {
         private const val THREE_ROWS_DP = 245
         private const val FULL_ROWS_DP = 350
         private const val FIVE_ROWS_DP = 455
+
+        /** The empty preview's cover, as drawn: the two-row form's. */
+        private const val PREVIEW_COVER_DP = 160
 
         /** The cover's greatest share of the width beside the texts (the layouts' weights, 45 to 55). */
         private const val COVER_SHARE = 0.45f

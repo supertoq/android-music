@@ -24,9 +24,13 @@ class PlaylistWidgetStore(private val preferences: SharedPreferences) {
     /** Whether the widget starts its playlist shuffled rather than from the first track. */
     fun shuffle(widgetId: Int): Boolean = preferences.getBoolean("shuffle_$widgetId", false)
 
-    fun put(widgetId: Int, playlistId: Long, shuffle: Boolean) = preferences.edit {
+    /** The colour of the cassette's label band (CassetteBands). */
+    fun band(widgetId: Int): Int = preferences.getInt("band_$widgetId", CassetteBands.DEFAULT)
+
+    fun put(widgetId: Int, playlistId: Long, shuffle: Boolean, band: Int) = preferences.edit {
         putLong("playlist_$widgetId", playlistId)
         putBoolean("shuffle_$widgetId", shuffle)
+        putInt("band_$widgetId", band)
     }
 
     /** After playlists got new ids (a backup was restored): each of [widgetIds] goes on with the playlist its old one became, by [moved]. */
@@ -40,6 +44,7 @@ class PlaylistWidgetStore(private val preferences: SharedPreferences) {
     fun remove(widgetId: Int) = preferences.edit {
         remove("playlist_$widgetId")
         remove("shuffle_$widgetId")
+        remove("band_$widgetId")
     }
 }
 
@@ -49,7 +54,7 @@ class PlaylistWidgetStore(private val preferences: SharedPreferences) {
  * previous, play or pause, next. Play starts the playlist (from its first track or shuffled, as chosen when placed)
  * unless it is what plays already; then it pauses or goes on. Previous and Next act only while it plays. The playlist
  * is chosen when the widget is placed (PlaylistWidgetConfigActivity); a deleted or empty one: every zone asks again.
- * 3×2 when placed, resizable from 2×1 to 4×2; the picture as large as the widget allows, centred.
+ * 2×2 when placed, resizable from 2×1 to 4×2; the picture as large as the widget allows, centred.
  */
 class PlaylistWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {

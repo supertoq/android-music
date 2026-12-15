@@ -152,11 +152,12 @@ class Widgets(private val app: MusicApplication) {
                     val name = summary?.playlist?.name ?: app.getString(R.string.label_widget_playlist_deleted)
                     val tapeAt = if (ours) progress else 0f
                     // Drawn again only when what it shows is different
-                    val key = listOf(name, summary?.tracks?.isNotEmpty(), (tapeAt * 100).toInt())
+                    val band = app.playlistWidgets.band(id)
+                    val key = listOf(name, summary?.tracks?.isNotEmpty(), (tapeAt * 100).toInt(), band)
                     if (drawn[id] == key) continue
                     val shuffle = app.playlistWidgets.shuffle(id)
                     val cassette = withContext(Dispatchers.Default) {
-                        WidgetBitmaps.cassette(name, tapeAt, (CASSETTE_DP * app.resources.displayMetrics.density).toInt(), hand)
+                        WidgetBitmaps.cassette(name, tapeAt, (CASSETTE_DP * app.resources.displayMetrics.density).toInt(), hand, band)
                     }
                     PlaylistWidgetProvider.update(app, id, cassette, name, summary?.takeIf { it.tracks.isNotEmpty() }?.playlist?.id, shuffle)
                     drawn[id] = key

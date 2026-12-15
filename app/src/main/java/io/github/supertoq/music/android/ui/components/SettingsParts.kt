@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -63,6 +64,9 @@ import io.github.supertoq.music.android.R
  * opens a small bar with Back; under it a scrolling column of groups.
  *
  * @param onBack Null on the root (a tab has no Back)
+ * @param close An X in place of the Back arrow: a page that sets something up and is confirmed by [actions] (a
+ *  full-screen dialog, as Material has it), which the X leaves unsaved
+ * @param actions At the bar's end: a full-screen dialog's confirming button
  */
 @Composable
 fun SettingsPage(
@@ -75,6 +79,8 @@ fun SettingsPage(
     pinned: (@Composable () -> Unit)? = null,
     /** For a page that opens scrolled to a group (Playback at DSD, from the output's page). */
     scrollState: ScrollState = rememberScrollState(),
+    close: Boolean = false,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scrollBehavior = if (onBack == null) TopAppBarDefaults.exitUntilCollapsedScrollBehavior() else TopAppBarDefaults.pinnedScrollBehavior()
@@ -94,7 +100,11 @@ fun SettingsPage(
                         }
                     }
                 },
-                navigationIcon = { TooltipIconButton(R.drawable.ic_arrow_back, stringResource(R.string.content_description_back), onBack) },
+                navigationIcon = {
+                    if (close) TooltipIconButton(R.drawable.ic_close, stringResource(R.string.button_cancel), onBack)
+                    else TooltipIconButton(R.drawable.ic_arrow_back, stringResource(R.string.content_description_back), onBack)
+                },
+                actions = actions,
                 windowInsets = if (topInsets) TopAppBarDefaults.windowInsets else WindowInsets(0),
                 scrollBehavior = scrollBehavior,
             )
