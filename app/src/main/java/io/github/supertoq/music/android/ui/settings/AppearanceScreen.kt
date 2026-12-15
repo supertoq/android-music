@@ -208,8 +208,24 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                 )
             }
         }
-        // Title, artist, album and codec label together, only as far as the player measured room below the cover
+        // What Track details (TrackDetailsScreen) shows beyond the file, its format, tags and ReplayGain
         Column(Modifier.padding(top = 16.dp)) {
+            SettingsGroupHeader(stringResource(R.string.title_track_details))
+            ColorSection(title = null, description = null) {
+                CardSwitchRow(stringResource(R.string.desc_decoder_details), checked = decoderDetails, onChange = { on -> scope.launch { preferences.setDecoderDetails(on) } })
+            }
+            SettingsNote(stringResource(R.string.msg_track_details_where), modifier = Modifier.padding(top = 8.dp))
+        }
+        // How closely now playing follows the finger when it is swiped up out of the mini player or down to close
+        Column(Modifier.padding(top = 16.dp)) {
+            SettingsGroupHeader(stringResource(R.string.title_sheet_follow))
+            ColorSection(title = null, description = stringResource(R.string.desc_sheet_follow)) {
+                SheetFollowSlider(sheetFollow, label = stringResource(R.string.title_sheet_follow), onChange = { scope.launch { preferences.setSheetFollow(it) } })
+            }
+        }
+        // Title, artist, album and codec label together, only as far as the player measured room below the cover.
+        // Kept last on this page (owner's decision): what comes later goes above it
+        Column(Modifier.padding(top = 16.dp, bottom = 24.dp)) {
             SettingsGroupHeader(stringResource(R.string.title_player_text_size))
             ColorSection(title = null, description = stringResource(R.string.desc_player_text_size)) {
                 val top = textRoom?.coerceAtMost(PLAYER_TEXT_SCALE_RANGE.last)
@@ -227,21 +243,6 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                     )
                 }
             }
-        }
-        // How closely now playing follows the finger when it is swiped up out of the mini player or down to close
-        Column(Modifier.padding(top = 16.dp)) {
-            SettingsGroupHeader(stringResource(R.string.title_sheet_follow))
-            ColorSection(title = null, description = stringResource(R.string.desc_sheet_follow)) {
-                SheetFollowSlider(sheetFollow, label = stringResource(R.string.title_sheet_follow), onChange = { scope.launch { preferences.setSheetFollow(it) } })
-            }
-        }
-        // What Track details (TrackDetailsScreen) shows beyond the file, its format, tags and ReplayGain
-        Column(Modifier.padding(top = 16.dp, bottom = 24.dp)) {
-            SettingsGroupHeader(stringResource(R.string.title_track_details))
-            ColorSection(title = null, description = null) {
-                CardSwitchRow(stringResource(R.string.desc_decoder_details), checked = decoderDetails, onChange = { on -> scope.launch { preferences.setDecoderDetails(on) } })
-            }
-            SettingsNote(stringResource(R.string.msg_track_details_where), modifier = Modifier.padding(top = 8.dp))
         }
     }
 }
