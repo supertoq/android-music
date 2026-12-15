@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Playlist: a cassette, 3×2 when placed, resizable from 2×1 to 4×2 in both directions, as Now playing (whether the
+<!-- Playlist: a cassette, 2×2 when placed, resizable from 2×1 to 4×2 in both directions, as Now playing (whether the
      launcher offers handles is its own choice). One playlist per widget, chosen when it is placed and changeable later. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:configure="io.github.supertoq.music.android.widget.PlaylistWidgetConfigActivity"
     android:description="@string/desc_widget_playlist"
     android:initialLayout="@layout/widget_playlist"
-    android:minWidth="180dp"
+    android:minWidth="110dp"
     android:minHeight="110dp"
     android:minResizeWidth="110dp"
     android:minResizeHeight="50dp"
@@ -13,7 +13,7 @@
     android:maxResizeHeight="250dp"
     android:previewLayout="@layout/widget_playlist"
     android:resizeMode="horizontal|vertical"
-    android:targetCellWidth="3"
+    android:targetCellWidth="2"
     android:targetCellHeight="2"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen"

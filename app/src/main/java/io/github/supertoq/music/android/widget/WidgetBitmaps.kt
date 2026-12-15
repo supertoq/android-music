@@ -26,10 +26,11 @@ object WidgetBitmaps {
     /**
      * The Playlist widget's picture: a compact cassette of the classic kind, with no maker's name – a smoky shell
      * the wallpaper shows through, screws, a white label with [name] written on it by hand ([hand], the Caveat
-     * font), a red band with the window and the two reels, LOW NOISE and 60 printed on it. [progress] (0 to 1) is how far the playlist has played:
+     * font), a band in [band] (CassetteBands) with the window and the two reels, LOW NOISE and 60 printed on it – the
+     * 60 white on a dark band, dark on a light one. [progress] (0 to 1) is how far the playlist has played:
      * the tape goes from the left reel to the right one. Drawn on a canvas of 1000 × 640 units, [width] pixels wide.
      */
-    fun cassette(name: String, progress: Float, width: Int, hand: Typeface?): Bitmap {
+    fun cassette(name: String, progress: Float, width: Int, hand: Typeface?, band: Int = CassetteBands.DEFAULT): Bitmap {
         val scale = width / CASSETTE_W
         val result = createBitmap(width, (CASSETTE_H * scale).toInt())
         val canvas = Canvas(result)
@@ -57,12 +58,12 @@ object WidgetBitmaps {
             canvas.drawCircle(x, y, 15f, line.apply { color = Color.rgb(89, 92, 102); strokeWidth = 2f })
             canvas.drawLine(x - 9f, y - 4f, x + 9f, y + 4f, line.apply { strokeWidth = 3f })
         }
-        // The label: white above, the red band below, two ruled lines to write on
+        // The label: white above, the coloured band below, two ruled lines to write on
         val label = RectF(55f, 50f, 945f, 442f)
         canvas.drawRoundRect(label, 8f, 8f, fill.apply { color = Color.rgb(244, 242, 237) })
         canvas.save()
         canvas.clipRect(label.left, 203f, label.right, label.bottom)
-        canvas.drawRoundRect(label, 8f, 8f, fill.apply { color = Color.rgb(230, 56, 48) })
+        canvas.drawRoundRect(label, 8f, 8f, fill.apply { color = band })
         canvas.restore()
         for (y in floatArrayOf(108f, 165f)) canvas.drawLine(78f, y, 922f, y, line.apply { color = Color.rgb(184, 191, 209); strokeWidth = 2f })
         // The window, smoky as the shell; the black tape wound on each reel as far as the playlist has played
@@ -104,13 +105,13 @@ object WidgetBitmaps {
         }
         // The band's print, as cassettes had it: the tape's kind small on the left, its length in minutes on the right
         val print = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(43, 23, 23)
+            color = PRINT_DARK
             typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
             textSize = 30f
         }
         canvas.drawText(PRINT_KIND, 84f, 420f, print)
         print.apply {
-            color = Color.WHITE
+            color = if (CassetteBands.light(band)) PRINT_DARK else Color.WHITE
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
             textSize = 80f
             textAlign = Paint.Align.RIGHT
@@ -131,6 +132,7 @@ object WidgetBitmaps {
     /** Printed on the band: words of the tape, not of the app, so in English in every language. */
     private const val PRINT_KIND = "LOW NOISE"
     private const val PRINT_LENGTH = "60"
+    private val PRINT_DARK = Color.rgb(43, 23, 23)
 
     private const val CASSETTE_W = 1000f
     private const val CASSETTE_H = 640f

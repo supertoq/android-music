@@ -5,6 +5,8 @@ import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.widget.FrameLayout
+import android.widget.ImageView
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -12,19 +14,14 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -32,19 +29,21 @@ import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color as ComposeColor
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import io.github.supertoq.music.android.MusicApplication
 import io.github.supertoq.music.android.R
 import io.github.supertoq.music.android.ui.components.RingThumb
@@ -104,7 +103,13 @@ private fun PlayerWidgetConfig(saved: Int, changing: Boolean, onCancel: () -> Un
     val opacity = slider.value.roundToInt()
     val label = stringResource(R.string.label_widget_opacity)
     Box(Modifier.fillMaxSize().navigationBarsPadding()) {
-        SettingsPage(title = stringResource(R.string.title_player_widget), onBack = onCancel) {
+        // A full-screen dialog: X leaves it unsaved, Add widget (Save, for a placed one) at the bar's end
+        SettingsPage(
+            title = stringResource(R.string.title_player_widget),
+            onBack = onCancel,
+            close = true,
+            actions = { WidgetConfirm(stringResource(if (changing) R.string.button_save else R.string.button_add_widget), enabled = true) { onDone(opacity) } },
+        ) {
             WidgetPreview(opacity)
             Column(Modifier.padding(top = 16.dp)) {
                 SettingsGroupHeader(stringResource(R.string.label_widget_background))
@@ -129,62 +134,42 @@ private fun PlayerWidgetConfig(saved: Int, changing: Boolean, onCancel: () -> Un
                     }
                 }
             }
-            WidgetConfigActions(stringResource(if (changing) R.string.button_save else R.string.button_add_widget), enabled = true, onCancel = onCancel) {
-                onDone(opacity)
-            }
         }
     }
 }
 
 /**
- * The widget in its two-row form over a checked ground, standing for the wallpaper: how much shows through the black.
- * A sketch of it – grey blocks for the cover and the texts – not the widget itself.
+ * The widget itself as at 2×4 – what it shows now, its real layout – over a colourful ground standing for a wallpaper,
+ * its black as opaque as the slider says. Only to look at: taps don't reach it.
  */
 @Composable
 private fun WidgetPreview(opacity: Int) {
-    val shape = RoundedCornerShape(8.dp)
+    val context = LocalContext.current
     Box(
-        // Large, for judging how much shows through: wider than any of the widget's forms on the home screen
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).checks().padding(horizontal = 12.dp, vertical = 40.dp),
-        contentAlignment = Alignment.Center,
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(Brush.linearGradient(WALLPAPER))
+            .padding(horizontal = 12.dp, vertical = 32.dp)
+            .clearAndSetSemantics {},
     ) {
-        Box(
-            Modifier.fillMaxWidth().aspectRatio(1.8f).clip(shape).background(ComposeColor.Black.copy(alpha = opacity / 100f)).padding(14.dp),
-        ) {
-            Row(Modifier.fillMaxSize()) {
-                Box(Modifier.fillMaxHeight().aspectRatio(1f).background(ComposeColor(0xFF2A2A2A)))
-                Column(Modifier.padding(start = 16.dp).weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Bottom) {
-                    Bar(0.35f, 8.dp, ComposeColor(0xFFFFA243))
-                    Bar(0.8f, 14.dp, ComposeColor(0xFFF2F2F2))
-                    Bar(0.55f, 10.dp, ComposeColor(0xFF9A9A9A))
-                    Bar(0.3f, 8.dp, ComposeColor(0xFF9A9A9A))
-                    Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(36.dp).background(ComposeColor(0xFF1C1C1C), CircleShape))
-                        Spacer(Modifier.width(12.dp))
-                        Box(Modifier.size(48.dp).background(ComposeColor(0xFFF2F2F2), CircleShape))
-                        Spacer(Modifier.width(12.dp))
-                        Box(Modifier.size(36.dp).background(ComposeColor(0xFF1C1C1C), CircleShape))
-                    }
-                }
+        BoxWithConstraints(Modifier.fillMaxWidth().height(PREVIEW_HEIGHT)) {
+            val width = maxWidth.value.toInt()
+            val views = remember(width) { PlayerWidgetProvider.preview(context, width, PREVIEW_HEIGHT.value.toInt()) }
+            key(views) {
+                AndroidView(
+                    factory = { inside -> views.apply(inside, FrameLayout(inside)) },
+                    update = { widget -> widget.findViewById<ImageView>(R.id.widget_bg)?.imageAlpha = opacity * 255 / 100 },
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
+            // Over it, taking every touch: its buttons would play, its cover open the app
+            Box(Modifier.matchParentSize().pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } })
         }
     }
 }
 
-@Composable
-private fun Bar(width: Float, height: Dp, color: ComposeColor) {
-    Box(Modifier.padding(top = 6.dp).fillMaxWidth(width).height(height).clip(RoundedCornerShape(height / 2)).background(color))
-}
+/** Two rows on the HyperOS launcher of a Xiaomi 15. */
+private val PREVIEW_HEIGHT = 192.dp
 
-/** A light and grey checked ground, as image editors show what is clear. */
-private fun Modifier.checks(): Modifier = drawBehind {
-    drawRect(ComposeColor(0xFFE6E6E6))
-    val cell = CHECK.toPx()
-    val columns = (size.width / cell).toInt() + 1
-    val rows = (size.height / cell).toInt() + 1
-    for (row in 0 until rows) for (column in 0 until columns) {
-        if ((row + column) % 2 == 1) drawRect(ComposeColor(0xFFBDBDBD), Offset(column * cell, row * cell), Size(cell, cell))
-    }
-}
-
-private val CHECK = 16.dp
+/** A soft wallpaper of warm and cool colours: the black's opacity shows against light and dark alike. */
+private val WALLPAPER = listOf(ComposeColor(0xFF3A2F6B), ComposeColor(0xFFB8503A), ComposeColor(0xFFE2A546), ComposeColor(0xFF3F7F8C))
