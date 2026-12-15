@@ -68,6 +68,7 @@ Under the hood, Music uses Media3 ExoPlayer for decoding, gapless playback, the 
 ### Interface
 
 - **Custom look** instead of the original Material 3 Expressive design. A plain, flat style with a dark or light theme, an accent colour you can choose, square covers and small rounded corners throughout. The app icon follows the theme.
+- **Home-screen widgets**: designed from scratch, Now playing as a record sleeve and a playlist on a cassette.
 
 ### Settings
 
