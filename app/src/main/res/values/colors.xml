@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Widgets: the system's own color roles (dynamic colors), as the launcher resolves them. No colors of our own. -->
-    <color name="widget_surface">@android:color/system_surface_container_low_light</color>
-    <color name="widget_on_surface">@android:color/system_on_surface_light</color>
-    <color name="widget_on_surface_variant">@android:color/system_on_surface_variant_light</color>
-    <color name="widget_primary">@android:color/system_primary_light</color>
-    <color name="widget_on_primary">@android:color/system_on_primary_light</color>
-    <color name="widget_secondary_container">@android:color/system_secondary_container_light</color>
-    <!-- The placeholder cookie of the floating widgets (SPEC-widgets rev. 2 §2.2) -->
-    <color name="widget_placeholder">@android:color/system_surface_container_low_light</color>
+    <!-- The Now playing widget's label, as printed on the sleeve: fixed, not the system's colors (no night version) -->
+    <color name="widget_label">#FFFFFFFF</color>
+    <color name="widget_label_edge">#FFD2D2D2</color>
+    <color name="widget_label_title">#FF333333</color>
+    <color name="widget_label_text">#FF5C5C5C</color>
 </resources>

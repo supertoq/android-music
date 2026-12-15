@@ -4,137 +4,218 @@ import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.RadialGradient
+import android.graphics.RectF
+import android.graphics.Typeface
 import android.graphics.Rect
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
-import androidx.core.graphics.PathParser
+import android.text.TextPaint
+import android.text.TextUtils
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withRotation
-import kotlin.math.abs
 
-/** Pictures the widgets are handed ready-made: a widget can't clip a view to a shape (SPEC-widgets §2.2). */
+/** The widgets' pictures, handed to them ready-made: a widget can't draw one itself. */
 object WidgetBitmaps {
     /**
-     * The shape the Playlist widgets cut mosaics into, in a unit square: MaterialShapes.Slanted as the
-     * library draws it, dumped once (owner's choice after trying the handoff's 9-sided cookie and a
-     * rounded square). The same path is res/drawable/widget_shape.xml, for the placeholders. The Now
-     * playing widget's cover is a circle.
+     * The Playlist widget's picture: a compact cassette of the classic kind, with no maker's name – a smoky shell
+     * the wallpaper shows through, screws, a white label with [name] written on it by hand ([hand], the Caveat
+     * font), a red band with the window and the two reels, LOW NOISE and 60 printed on it. [progress] (0 to 1) is how far the playlist has played:
+     * the tape goes from the left reel to the right one. Drawn on a canvas of 1000 × 640 units, [width] pixels wide.
      */
-    private const val SHAPE = "M0.8755,0.9140 C0.8677,0.9211 0.8593,0.9274 0.8504,0.9331 C0.8046,0.9620 0.7410,0.9618 0.6138,0.9614 C0.4765,0.9609 0.3392,0.9605 0.2020,0.9601 C0.1924,0.9600 0.1877,0.9600 0.1850,0.9599 C0.0806,0.9566 0.0000,0.8671 0.0075,0.7629 C0.0077,0.7602 0.0082,0.7555 0.0091,0.7460 C0.0228,0.6111 0.0365,0.4762 0.0501,0.3414 C0.0630,0.2148 0.0694,0.1515 0.1029,0.1090 C0.1160,0.0924 0.1318,0.0782 0.1496,0.0669 C0.1954,0.0380 0.2590,0.0382 0.3862,0.0386 C0.5235,0.0391 0.6608,0.0395 0.7980,0.0399 C0.8076,0.0400 0.8123,0.0400 0.8150,0.0401 C0.9194,0.0434 1.0000,0.1329 0.9925,0.2371 C0.9923,0.2398 0.9918,0.2445 0.9909,0.2540 C0.9772,0.3889 0.9635,0.5238 0.9499,0.6586 C0.9370,0.7852 0.9306,0.8485 0.8971,0.8910 C0.8905,0.8993 0.8833,0.9070 0.8755,0.9140 Z"
-
-    /** The shape covers are cut into, [size] pixels across. */
-    fun shapePath(size: Int): Path = PathParser.createPathFromPathData(SHAPE).apply {
-        transform(Matrix().apply { setScale(size.toFloat(), size.toFloat()) })
-    }
-
-    /** [source] filling the shape (cropped to a square around its middle), transparent outside; [size] pixels across. */
-    fun shaped(source: Bitmap, size: Int): Bitmap {
-        val result = createBitmap(size, size)
-        val scale = size.toFloat() / minOf(source.width, source.height)
-        val shader = BitmapShader(source, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
-        shader.setLocalMatrix(
-            Matrix().apply {
-                setScale(scale, scale)
-                postTranslate((size - source.width * scale) / 2f, (size - source.height * scale) / 2f)
-            },
-        )
-        Canvas(result).drawPath(shapePath(size), Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { this.shader = shader })
-        return result
-    }
-
-    /** [source] filling a circle [size] pixels across (the Now playing widget's cover). */
-    fun circle(source: Bitmap, size: Int): Bitmap {
-        val result = createBitmap(size, size)
-        val shader = BitmapShader(source, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
-        val scale = size.toFloat() / minOf(source.width, source.height)
-        shader.setLocalMatrix(
-            Matrix().apply {
-                setScale(scale, scale)
-                // The middle of a picture that isn't square
-                postTranslate((size - source.width * scale) / 2f, (size - source.height * scale) / 2f)
-            },
-        )
-        Canvas(result).drawCircle(size / 2f, size / 2f, size / 2f, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { this.shader = shader })
-        return result
-    }
-
-    /**
-     * A playlist's picture as the Library shows it (SPEC-playlists §4.2): four covers as a 2 × 2 mosaic,
-     * or one filling it; a tile whose track has no cover is plain [tile]. Square, [size] pixels across.
-     */
-    fun mosaic(covers: List<Bitmap?>, size: Int, tile: Int): Bitmap {
-        val result = createBitmap(size, size)
+    fun cassette(name: String, progress: Float, width: Int, hand: Typeface?): Bitmap {
+        val scale = width / CASSETTE_W
+        val result = createBitmap(width, (CASSETTE_H * scale).toInt())
         val canvas = Canvas(result)
-        val paint = Paint(Paint.FILTER_BITMAP_FLAG)
-        canvas.drawColor(tile)
-        fun draw(cover: Bitmap?, left: Int, top: Int, side: Int) {
-            cover ?: return
-            // The middle square of the cover
-            val crop = minOf(cover.width, cover.height)
-            val x = (cover.width - crop) / 2
-            val y = (cover.height - crop) / 2
-            canvas.drawBitmap(cover, Rect(x, y, x + crop, y + crop), Rect(left, top, left + side, top + side), paint)
+        canvas.scale(scale, scale)
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        fun round(left: Float, top: Float, w: Float, h: Float, r: Float, paint: Paint) =
+            canvas.drawRoundRect(RectF(left, top, left + w, top + h), r, r, paint)
+        // The shell: see-through, with a lighter inner edge
+        round(4f, 4f, 992f, 632f, 34f, fill.apply { color = Color.argb(196, 46, 48, 66) })
+        round(4f, 4f, 992f, 632f, 34f, line.apply { color = Color.argb(230, 14, 14, 20); strokeWidth = 5f })
+        round(14f, 14f, 972f, 612f, 28f, line.apply { color = Color.argb(28, 255, 255, 255); strokeWidth = 3f })
+        // Below the label: the bevel of the tape's opening, the guide rollers, the holes
+        val bevel = Path().apply { moveTo(185f, 462f); lineTo(815f, 462f); lineTo(872f, 636f); lineTo(128f, 636f); close() }
+        canvas.drawPath(bevel, fill.apply { color = Color.argb(140, 26, 28, 40) })
+        canvas.drawPath(bevel, line.apply { color = Color.argb(30, 255, 255, 255); strokeWidth = 3f })
+        for (x in floatArrayOf(111f, 889f)) {
+            canvas.drawCircle(x, 560f, 40f, fill.apply { color = Color.argb(140, 216, 219, 230) })
+            canvas.drawCircle(x, 560f, 18f, fill.apply { color = Color.argb(230, 50, 51, 66) })
         }
-        if (covers.size == 4) {
-            val half = size / 2
-            covers.forEachIndexed { i, cover -> draw(cover, i % 2 * half, i / 2 * half, size - half) }
-        } else {
-            draw(covers.firstOrNull(), 0, 0, size)
+        for (x in floatArrayOf(330f, 420f, 580f, 670f)) round(x - 14f, 575f, 28f, 36f, 6f, fill.apply { color = Color.argb(190, 15, 15, 23) })
+        // Five screws, as in the shell's corners and below the label
+        for ((x, y) in listOf(34f to 30f, 966f to 30f, 34f to 610f, 966f to 610f, 500f to 512f)) {
+            canvas.drawCircle(x, y, 15f, fill.apply { color = Color.rgb(178, 181, 189) })
+            canvas.drawCircle(x, y, 15f, line.apply { color = Color.rgb(89, 92, 102); strokeWidth = 2f })
+            canvas.drawLine(x - 9f, y - 4f, x + 9f, y + 4f, line.apply { strokeWidth = 3f })
         }
-        return result
-    }
-
-    /** How a fan is drawn (SPEC-widgets §4.1), in pixels. */
-    class Fan(val width: Int, val height: Int, val card: Float, val step: Float, val radius: Float, val drop: Float, val shadowBlur: Float, val shadowOffset: Float, val shadowAlpha: Int)
-
-    /**
-     * Covers fanned out, transparent around them: the first of [cards] in the middle and on top, the
-     * next ones alternately to its right and left, each a step further out, 9° more tilted outwards,
-     * a little lower and under the one before; the whole fan in the middle of the picture. A card
-     * without a cover is plain [placeholder], and [note], if given, is drawn on the first of them.
-     */
-    fun fan(cards: List<Bitmap?>, fan: Fan, placeholder: Int, note: Drawable?): Bitmap {
-        val result = createBitmap(fan.width, fan.height)
-        val canvas = Canvas(result)
-        // Places counted from the middle: 0, +1, −1, +2, −2
-        val places = cards.indices.map { i -> if (i == 0) 0 else if (i % 2 == 1) (i + 1) / 2 else -(i / 2) }
-        // With an even number of cards the fan leans to one side: brought back to the middle
-        val shift = -(places.minOrNull() ?: 0).plus(places.maxOrNull() ?: 0) / 2f * fan.step
-        val top = (fan.height - fan.card - fan.drop * (places.maxOfOrNull { abs(it) } ?: 0)) / 2f
-        for (i in cards.indices.reversed()) {
-            val place = places[i]
-            val left = fan.width / 2f - fan.card / 2f + place * fan.step + shift
-            val y = top + abs(place) * fan.drop
-            canvas.withRotation(place * FAN_TILT, left + fan.card / 2f, y + fan.card / 2f) {
-                val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-                paint.setShadowLayer(fan.shadowBlur, 0f, fan.shadowOffset, Color.argb(fan.shadowAlpha, 0, 0, 0))
-                val cover = cards[i]
-                if (cover != null) {
-                    val scale = fan.card / minOf(cover.width, cover.height)
-                    paint.shader = BitmapShader(cover, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
-                        setLocalMatrix(
-                            Matrix().apply {
-                                setScale(scale, scale)
-                                postTranslate(left + (fan.card - cover.width * scale) / 2f, y + (fan.card - cover.height * scale) / 2f)
-                            },
-                        )
-                    }
-                } else {
-                    paint.color = placeholder
-                }
-                drawRoundRect(left, y, left + fan.card, y + fan.card, fan.radius, fan.radius, paint)
-                if (cover == null && note != null && i == 0) {
-                    val inset = (fan.card * 0.32f).toInt()
-                    note.setBounds(left.toInt() + inset, y.toInt() + inset, (left + fan.card).toInt() - inset, (y + fan.card).toInt() - inset)
-                    note.draw(this)
-                }
+        // The label: white above, the red band below, two ruled lines to write on
+        val label = RectF(55f, 50f, 945f, 442f)
+        canvas.drawRoundRect(label, 8f, 8f, fill.apply { color = Color.rgb(244, 242, 237) })
+        canvas.save()
+        canvas.clipRect(label.left, 203f, label.right, label.bottom)
+        canvas.drawRoundRect(label, 8f, 8f, fill.apply { color = Color.rgb(230, 56, 48) })
+        canvas.restore()
+        for (y in floatArrayOf(108f, 165f)) canvas.drawLine(78f, y, 922f, y, line.apply { color = Color.rgb(184, 191, 209); strokeWidth = 2f })
+        // The window, smoky as the shell; the black tape wound on each reel as far as the playlist has played
+        val window = RectF(211f, 206f, 797f, 368f)
+        canvas.drawRoundRect(window, 81f, 81f, fill.apply { color = Color.rgb(61, 64, 74) })
+        canvas.save()
+        canvas.clipPath(Path().apply { addRoundRect(window, 81f, 81f, Path.Direction.CW) })
+        val played = progress.coerceIn(0f, 1f)
+        for ((x, wound) in listOf(REEL_LEFT to 1f - played, REEL_RIGHT to played)) {
+            val radius = REEL + 2f + 64f * wound
+            canvas.drawCircle(x, REEL_Y, radius, fill.apply { color = Color.rgb(18, 18, 20) })
+            // A faint sheen on the wound tape's edge
+            canvas.drawCircle(x, REEL_Y, radius, line.apply { color = Color.argb(26, 255, 255, 255); strokeWidth = 2f })
+        }
+        canvas.drawRect(392f, 222f, 608f, 350f, fill.apply { color = Color.argb(56, 153, 161, 179) })
+        canvas.restore()
+        for (x in floatArrayOf(REEL_LEFT, REEL_RIGHT)) canvas.drawCircle(x, REEL_Y, REEL, fill.apply { color = Color.rgb(235, 235, 237) })
+        // All of it seen through the smoky shell: darker, with a gloss on its upper part
+        canvas.save()
+        canvas.clipPath(Path().apply { addRoundRect(window, 81f, 81f, Path.Direction.CW) })
+        canvas.drawColor(Color.argb(107, 33, 36, 51))
+        canvas.drawRect(window, Paint().apply {
+            shader = LinearGradient(0f, window.top, 0f, window.top + 73f, Color.argb(36, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        })
+        canvas.restore()
+        for (x in floatArrayOf(REEL_LEFT, REEL_RIGHT)) {
+            // The shell's round opening over the reel: a raised rim
+            canvas.drawCircle(x, REEL_Y, REEL + 5f, line.apply { color = Color.argb(115, 0, 0, 0); strokeWidth = 7f })
+            canvas.drawCircle(x, REEL_Y, REEL + 1f, line.apply { color = Color.argb(56, 255, 255, 255); strokeWidth = 2f })
+            // The hole: see-through to the wallpaper, the shell's soft shadow at its edge
+            canvas.drawCircle(x, REEL_Y, HOLE, Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
+            canvas.drawCircle(x, REEL_Y, HOLE, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = RadialGradient(x + 4f, REEL_Y + 6f, HOLE + 2f, intArrayOf(Color.TRANSPARENT, Color.TRANSPARENT, Color.argb(140, 0, 0, 0)), floatArrayOf(0f, 0.54f, 1f), Shader.TileMode.CLAMP)
+            })
+            // The hub's six teeth, as grey as the reel behind the shell
+            for (k in 0 until 6) canvas.withRotation(k * 60f, x, REEL_Y) {
+                drawRect(x + HOLE - 10f, REEL_Y - 7f, x + HOLE + 6f, REEL_Y + 7f, fill.apply { color = Color.rgb(158, 161, 171) })
             }
         }
+        // The band's print, as cassettes had it: the tape's kind small on the left, its length in minutes on the right
+        val print = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(43, 23, 23)
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            textSize = 30f
+        }
+        canvas.drawText(PRINT_KIND, 84f, 420f, print)
+        print.apply {
+            color = Color.WHITE
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+            textSize = 80f
+            textAlign = Paint.Align.RIGHT
+        }
+        canvas.drawText(PRINT_LENGTH, 916f, 430f, print)
+        // The name, written by hand above the second line: as large as fits, smaller for a long one, cut short at last
+        val ink = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(31, 43, 122)
+            typeface = hand
+            textSize = HAND_SIZE
+        }
+        while (ink.measureText(name) > HAND_ROOM && ink.textSize > HAND_SMALLEST) ink.textSize -= 2f
+        val text = TextUtils.ellipsize(name, ink, HAND_ROOM, TextUtils.TruncateAt.END).toString()
+        canvas.withRotation(-1.2f, 84f, 156f) { drawText(text, 84f, 156f, ink) }
         return result
     }
 
-    private const val FAN_TILT = 9f
+    /** Printed on the band: words of the tape, not of the app, so in English in every language. */
+    private const val PRINT_KIND = "LOW NOISE"
+    private const val PRINT_LENGTH = "60"
+
+    private const val CASSETTE_W = 1000f
+    private const val CASSETTE_H = 640f
+    private const val REEL_LEFT = 287f
+    private const val REEL_RIGHT = 713f
+    private const val REEL_Y = 287f
+
+    /** A reel as the shell's opening shows it, nearly as high as the window (as on a real cassette), and its hole. */
+    private const val REEL = 70f
+    private const val HOLE = 46f
+
+    /** The handwriting's size in units, the smallest it gets for a long name, and the width it may take. */
+    private const val HAND_SIZE = 78f
+    private const val HAND_SMALLEST = 56f
+    private const val HAND_ROOM = 840f
+
+    /**
+     * The Now playing widget's picture: the album's cover as a record sleeve, the record (the app's own grey one, its
+     * label in the accent) sticking out on the right – a little while paused, further while [playing]. The picture
+     * keeps one size in both states, the sleeve [side] pixels square at the same place; only the record moves.
+     * Without a [cover] the sleeve is dark with the launcher icon's [note]. Its parts' proportions are those the
+     * layout's two tap zones are weighted by (widget_now_playing: [SLEEVE_ZONE] and [RECORD_ZONE]).
+     */
+    fun sleeve(cover: Bitmap?, record: Bitmap, playing: Boolean, side: Int, note: Drawable?): Bitmap {
+        val margin = side * SLEEVE_MARGIN
+        val width = (side * (2 * SLEEVE_MARGIN + 1f + RECORD_OUT_PLAYING)).toInt()
+        val height = (side * (2 * SLEEVE_MARGIN + 1f)).toInt()
+        val result = createBitmap(width, height)
+        val canvas = Canvas(result)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        // The record: VinylCover's disc is 0.94 of its picture across
+        val disc = side * RECORD_DIAMETER
+        val drawn = disc / 0.94f
+        val centerX = margin + side * (1f + if (playing) RECORD_OUT_PLAYING else RECORD_OUT_PAUSED) - disc / 2f
+        val centerY = margin + side / 2f
+        canvas.drawBitmap(
+            record,
+            Rect(0, 0, record.width, record.height),
+            android.graphics.RectF(centerX - drawn / 2f, centerY - drawn / 2f, centerX + drawn / 2f, centerY + drawn / 2f),
+            paint,
+        )
+        // The sleeve, its shadow falling on the record
+        val sleeve = android.graphics.RectF(margin, margin, margin + side, margin + side)
+        val corner = side * 0.015f
+        canvas.drawRoundRect(sleeve, corner, corner, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = SLEEVE_EMPTY
+            setShadowLayer(side * 0.025f, side * 0.012f, side * 0.006f, Color.argb(150, 0, 0, 0))
+        })
+        if (cover != null) {
+            val shader = BitmapShader(cover, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+            val scale = side / minOf(cover.width, cover.height).toFloat()
+            shader.setLocalMatrix(
+                Matrix().apply {
+                    setScale(scale, scale)
+                    // The middle of a picture that isn't square
+                    postTranslate(margin + (side - cover.width * scale) / 2f, margin + (side - cover.height * scale) / 2f)
+                },
+            )
+            canvas.drawRoundRect(sleeve, corner, corner, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { this.shader = shader })
+        } else if (note != null) {
+            // The launcher icon's 108 dp layer, of which the note takes the middle: as large as the sleeve
+            note.setBounds(sleeve.left.toInt(), sleeve.top.toInt(), sleeve.right.toInt(), sleeve.bottom.toInt())
+            note.draw(canvas)
+        }
+        // A fine edge, so a dark cover still stands apart from the record
+        canvas.drawRoundRect(sleeve, corner, corner, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = side * 0.004f
+            color = Color.argb(70, 0, 0, 0)
+        })
+        return result
+    }
+
+    /** Around the picture, for the sleeve's shadow; a share of the sleeve's side. */
+    private const val SLEEVE_MARGIN = 0.04f
+
+    /** The record across, and how far it sticks out beyond the sleeve, as shares of the sleeve's side. */
+    private const val RECORD_DIAMETER = 0.94f
+    private const val RECORD_OUT_PAUSED = 0.2f
+    private const val RECORD_OUT_PLAYING = 0.42f
+
+    /** The sleeve without a cover: dark, with the note. */
+    private val SLEEVE_EMPTY = Color.rgb(0x1C, 0x1C, 0x1C)
+
+    /** The layout's tap zones, as weights: the sleeve with its margin, and the rest – the record's side. */
+    const val SLEEVE_ZONE = 104
+    const val RECORD_ZONE = 46
 }

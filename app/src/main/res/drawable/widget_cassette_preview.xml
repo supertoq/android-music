@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Playlist widget in the launcher's list, and until the app draws the real one (WidgetBitmaps.cassette): the
+     cassette without a name, on the same 1000 × 640 units and at the size of the drawn picture. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="300dp"
+    android:height="192dp"
+    android:viewportWidth="1000"
+    android:viewportHeight="640">
+    <path
+        android:fillColor="#C42E3042"
+        android:pathData="M38,4h924a34,34 0 0,1 34,34v564a34,34 0 0,1 -34,34h-924a34,34 0 0,1 -34,-34v-564a34,34 0 0,1 34,-34z" />
+    <path
+        android:fillColor="#8C1A1C28"
+        android:pathData="M185,462L815,462L872,636L128,636z" />
+    <path
+        android:fillColor="#FFB2B5BD"
+        android:pathData="M19,30a15,15 0 1,1 30,0a15,15 0 1,1 -30,0zM951,30a15,15 0 1,1 30,0a15,15 0 1,1 -30,0zM19,610a15,15 0 1,1 30,0a15,15 0 1,1 -30,0zM951,610a15,15 0 1,1 30,0a15,15 0 1,1 -30,0zM485,512a15,15 0 1,1 30,0a15,15 0 1,1 -30,0z" />
+    <path
+        android:fillColor="#8CD8DBE6"
+        android:pathData="M71,560a40,40 0 1,1 80,0a40,40 0 1,1 -80,0zM849,560a40,40 0 1,1 80,0a40,40 0 1,1 -80,0z" />
+    <path
+        android:fillColor="#FFF4F2ED"
+        android:pathData="M63,50h874a8,8 0 0,1 8,8v376a8,8 0 0,1 -8,8h-874a8,8 0 0,1 -8,-8v-376a8,8 0 0,1 8,-8z" />
+    <path
+        android:fillColor="#FFE63830"
+        android:pathData="M55,203h890v231a8,8 0 0,1 -8,8h-874a8,8 0 0,1 -8,-8z" />
+    <path
+        android:fillColor="#FFB8BFD1"
+        android:pathData="M78,107h844v2h-844z M78,164h844v2h-844z" />
+    <path
+        android:fillColor="#FF3D404A"
+        android:pathData="M292,206h424a81,81 0 0,1 81,81v0a81,81 0 0,1 -81,81h-424a81,81 0 0,1 -81,-81v-0a81,81 0 0,1 81,-81z" />
+    <path
+        android:fillColor="#FF121214"
+        android:pathData="M187,287a100,100 0 1,1 200,0a100,100 0 1,1 -200,0z" />
+    <path
+        android:fillColor="#FFEBEBED"
+        android:pathData="M217,287a70,70 0 1,1 140,0a70,70 0 1,1 -140,0zM643,287a70,70 0 1,1 140,0a70,70 0 1,1 -140,0z" />
+    <path
+        android:fillColor="#FF1F1F24"
+        android:pathData="M241,287a46,46 0 1,1 92,0a46,46 0 1,1 -92,0zM667,287a46,46 0 1,1 92,0a46,46 0 1,1 -92,0z" />
+</vector>

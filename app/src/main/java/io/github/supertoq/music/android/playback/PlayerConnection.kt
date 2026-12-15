@@ -206,6 +206,12 @@ class PlayerConnection(private val context: Context) {
 
     fun togglePlayPause() = withController { c -> if (c.isPlaying) c.pause() else resume(c) }
 
+    /**
+     * What plays now, asked of the player itself once connected (a widget's tap may come before this connection's
+     * state has caught up): the playlist entry the current item was started from, and whether it plays.
+     */
+    fun current(block: (entryId: Long?, playing: Boolean) -> Unit) = withController { block(it.currentMediaItem?.playlistEntryId, it.isPlaying) }
+
     /** Plays, whatever the state (a widget's Play: what it shows may be older than the player's state). */
     fun play() = withController(::resume)
 
