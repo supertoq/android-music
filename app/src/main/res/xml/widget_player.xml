@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Player: modelled on the app's player, always four cells across; placed one row high and resizable in its height only,
+     up to four rows, as Now playing (whether the launcher offers handles is its own choice); its form follows its rows.
+     Not across: launchers limit width and height each on its own, so three cells would be open to every height. How
+     opaque its black surface is gets chosen when it is placed and can be changed later.
+
+     Launchers turn these dp into cells in two ways. The HyperOS launcher counts as Android's table does (n × 70 − 30 dp:
+     four cells 250 dp); Launcher3 and those built on it (Sony's) measure their own cells, which on a wide phone are about
+     100 dp, so there 250 dp are three cells. The width therefore has no greatest size (it would hold the widget to three
+     cells there): the four cells come from targetCellWidth, which Launcher3 takes when it lies between the least and
+     the greatest, and as it isn't resizable across it stays so. The greatest height lets four rows through on HyperOS,
+     not five (320 dp). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="io.github.supertoq.music.android.widget.PlayerWidgetConfigActivity"
+    android:description="@string/desc_widget_player"
+    android:initialLayout="@layout/widget_player_bar"
+    android:minWidth="250dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="250dp"
+    android:minResizeHeight="40dp"
+    android:maxResizeHeight="250dp"
+    android:previewLayout="@layout/widget_player_bar"
+    android:resizeMode="vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable" />

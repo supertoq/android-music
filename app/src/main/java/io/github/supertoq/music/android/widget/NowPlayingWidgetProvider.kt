@@ -82,7 +82,7 @@ class NowPlayingWidgetProvider : AppWidgetProvider() {
         }
 
         /** Opens Music: on Now playing, or wherever it is (the Library, or the first run) when nothing plays. */
-        private fun open(context: Context, nowPlaying: Boolean): PendingIntent {
+        fun open(context: Context, nowPlaying: Boolean): PendingIntent {
             val intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 // Told apart by its address: two pending intents that differ only in extras are one, and this
                 // one would trade extras with the notification's

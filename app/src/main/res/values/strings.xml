@@ -775,6 +775,12 @@
     <string name="label_widget_from_start">From the first track</string>
     <string name="label_widget_shuffled">Shuffled</string>
     <string name="content_description_widget_cassette">%1$s: play or pause</string>
+    <string name="label_widget_player">Player</string>
+    <string name="desc_widget_player">The player on your home screen, four cells wide. Pull it taller for more: from a mini player to the whole player</string>
+    <string name="title_player_widget">Player widget</string>
+    <string name="label_widget_background">Background</string>
+    <string name="label_widget_opacity">Opacity</string>
+    <string name="desc_widget_opacity">How much of the black shows over the wallpaper</string>
     <!-- A track the player couldn't play and skipped (or stopped at); %1$s the track's title, %2$s the format's name (ALAC, MP2) -->
     <string name="error_play_no_decoder"><![CDATA[Couldn’t play <b>%1$s</b>: %2$s isn’t supported on this device.]]></string>
     <string name="error_play_no_decoder_unknown"><![CDATA[Couldn’t play <b>%1$s</b>: its format isn’t supported on this device.]]></string>

@@ -86,7 +86,7 @@
             </intent-filter>
         </service>
 
-        <!-- The home screen widgets, Now playing and Playlist. Their broadcasts come from the system and from our own
+        <!-- The home screen widgets, Now playing, Playlist and Player. Their broadcasts come from the system and from our own
              pending intents, so nothing is exported. -->
         <receiver
             android:name=".widget.NowPlayingWidgetProvider"
@@ -110,9 +110,30 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_playlist" />
         </receiver>
+        <receiver
+            android:name=".widget.PlayerWidgetProvider"
+            android:exported="false"
+            android:label="@string/label_widget_player">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_player" />
+        </receiver>
         <!-- Opened by the launcher through the system when a Playlist widget is placed or its settings are asked for. -->
         <activity
             android:name=".widget.PlaylistWidgetConfigActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+        <!-- The same for a Player widget: how opaque its surface is. -->
+        <activity
+            android:name=".widget.PlayerWidgetConfigActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             tools:ignore="DiscouragedApi,LockedOrientationActivity">

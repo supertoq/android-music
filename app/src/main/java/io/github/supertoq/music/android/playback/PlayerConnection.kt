@@ -69,6 +69,11 @@ class PlayerConnection(private val context: Context) {
     private val _queue = MutableStateFlow(QueueSnapshot())
     val queue: StateFlow<QueueSnapshot> = _queue.asStateFlow()
 
+    private val _jumps = MutableStateFlow(0)
+
+    /** Counts the position's jumps (seeks, a track starting over): a running time shown elsewhere is set again. */
+    val jumps: StateFlow<Int> = _jumps.asStateFlow()
+
     private val _problems = MutableSharedFlow<PlaybackProblem>(extraBufferCapacity = 8)
     /** Tracks the service couldn't play; only while someone collects (the app on screen), nothing is kept for later. */
     val problems: SharedFlow<PlaybackProblem> = _problems.asSharedFlow()
@@ -84,6 +89,8 @@ class PlayerConnection(private val context: Context) {
     private val listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
             sync(player)
+            // A jump in the position – a seek, a track starting again – for what shows a running time (the Player widget)
+            if (events.contains(Player.EVENT_POSITION_DISCONTINUITY)) _jumps.value++
             if (events.containsAny(
                     Player.EVENT_TIMELINE_CHANGED,
                     Player.EVENT_MEDIA_ITEM_TRANSITION,

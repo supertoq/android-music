@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Player widget, three and four rows high and four cells wide: the cover on the left, on the right the codec
+     label, title, artist, album and the time, the star in the top right corner level with the cover's top, under both
+     the buttons as in the full form – shuffle, previous, play or pause, next, repeat. The buttons stand as in the full
+     form, as far above the edge as in the narrower forms; cover and texts end on one line and stand in the middle of the height above them
+     (PlayerWidgetProvider). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_player_frame"
+    android:clipToOutline="true">
+
+    <!-- The black surface; its opacity set per widget (setImageAlpha) -->
+    <ImageView
+        android:id="@+id/widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_player_background" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Cover and texts in the middle of the height the buttons leave -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:paddingStart="14dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="14dp">
+
+            <!-- The cover square, as high as there is room but never wider than this share: the texts keep room; the
+                 texts as high as the cover, at its foot -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="45">
+
+                    <ImageView
+                        android:id="@+id/widget_cover"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="start|bottom"
+                        android:adjustViewBounds="true"
+                        android:contentDescription="@null"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/widget_player_cover_preview" />
+                </FrameLayout>
+
+                <!-- The texts at the foot, ending with the cover; the star in the top corner, level with the cover -->
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="55">
+
+                    <LinearLayout
+                        android:id="@+id/widget_open"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="bottom"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/widget_codec"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:fontFamily="sans-serif-medium"
+                            android:maxLines="1"
+                            android:textColor="#FFFFA243"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:id="@+id/widget_title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:fontFamily="sans-serif-medium"
+                            android:maxLines="1"
+                            android:text="@string/label_widget_nothing_playing"
+                            android:textColor="#FFF2F2F2"
+                            android:textSize="17sp" />
+
+                        <TextView
+                            android:id="@+id/widget_artist"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/desc_widget_tap_to_open"
+                            android:textColor="#FF9A9A9A"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/widget_album"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="#FF9A9A9A"
+                            android:textSize="12sp" />
+
+                        <LinearLayout
+                            android:id="@+id/widget_times"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:orientation="horizontal">
+
+                            <!-- Set by the app every second while it plays -->
+                            <TextView
+                                android:id="@+id/widget_time"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFeatureSettings="tnum"
+                                android:textColor="#FF9A9A9A"
+                                android:textSize="10sp" />
+
+                            <TextView
+                                android:id="@+id/widget_duration"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFeatureSettings="tnum"
+                                android:textColor="#FF9A9A9A"
+                                android:textSize="10sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Last: on top of the texts' tap area -->
+                    <ImageButton
+                        android:id="@+id/widget_star"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_gravity="top|end"
+                        android:background="@android:color/transparent"
+                        android:contentDescription="@string/content_description_star"
+                        android:padding="7dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_star"
+                        android:tint="#FFF2F2F2" />
+                </FrameLayout>
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- 20 dp below: the play button's bottom as far from the edge as in one and two rows (about 20 dp there) -->
+        <LinearLayout
+            android:id="@+id/widget_buttons"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingBottom="20dp"
+            android:paddingEnd="8dp"
+            android:paddingStart="8dp"
+            android:paddingTop="12dp">
+
+            <ImageButton
+                android:id="@+id/widget_shuffle"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/content_description_shuffle"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_shuffle"
+                android:tint="#FFF2F2F2" />
+
+            <ImageButton
+                android:id="@+id/widget_prev"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/widget_button_round"
+                android:contentDescription="@string/content_description_previous"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_skip_previous"
+                android:tint="#FFF2F2F2" />
+
+            <ImageButton
+                android:id="@+id/widget_play"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:layout_marginEnd="12dp"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/widget_button_play"
+                android:contentDescription="@string/content_description_play"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_play_arrow"
+                android:tint="#FF0B0B0B" />
+
+            <ImageButton
+                android:id="@+id/widget_next"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/widget_button_round"
+                android:contentDescription="@string/content_description_next"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_skip_next"
+                android:tint="#FFF2F2F2" />
+
+            <ImageButton
+                android:id="@+id/widget_repeat"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/content_description_repeat"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_repeat"
+                android:tint="#FFF2F2F2" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
