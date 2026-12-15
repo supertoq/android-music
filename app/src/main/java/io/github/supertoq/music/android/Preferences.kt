@@ -282,6 +282,7 @@ class Preferences(private val context: Context) {
                 codecLabelOpacity = prefs[formatLabelOpacityKey],
                 sheetFollow = prefs[sheetFollowKey],
                 decoderDetails = prefs[decoderDetailsKey],
+                seekBarAccent = prefs[seekBarAccentKey],
             ),
             lyrics = BackupSettings.Lyrics(enabled = prefs[lyricsEnabledKey], textScale = prefs[lyricsTextScaleKey], opacity = prefs[lyricsOpacityKey]),
         )
@@ -312,6 +313,7 @@ class Preferences(private val context: Context) {
         val formatLabelOpacityBefore = if (backup.appearance == null) prefs[formatLabelOpacityKey] else null
         val appIconBefore = if (backup.appearance?.appIcon == null) prefs[appIconKey] else null
         val decoderDetailsBefore = if (backup.appearance == null) prefs[decoderDetailsKey] else null
+        val seekBarAccentBefore = if (backup.appearance == null) prefs[seekBarAccentKey] else null
         // A backup carries the lyrics switch, text size and opacity (each only once it was added): what it lacks is left as it is,
         // and so are the extra lyrics folders, which belong to this phone's storage
         val lyricsBefore = listOf(prefs[lyricsTextScaleKey], prefs[lyricsOpacityKey], prefs[lyricsFoldersKey], prefs[lyricsEnabledKey])
@@ -334,6 +336,7 @@ class Preferences(private val context: Context) {
         formatLabelOpacityBefore?.let { prefs[formatLabelOpacityKey] = it }
         appIconBefore?.let { prefs[appIconKey] = it }
         decoderDetailsBefore?.let { prefs[decoderDetailsKey] = it }
+        seekBarAccentBefore?.let { prefs[seekBarAccentKey] = it }
         backup.appearance?.let { appearance ->
             appearance.theme?.takeIf { name -> AppBase.entries.any { it.name == name } }?.let { prefs[appearanceBaseKey] = it }
             colorOf(appearance.accentColor)?.let { prefs[appearanceAccent1Key] = it }
@@ -343,6 +346,7 @@ class Preferences(private val context: Context) {
             appearance.appIcon?.takeIf { name -> LauncherIcon.entries.any { it.name == name } }?.let { prefs[appIconKey] = it }
             appearance.codecLabelOpacity?.takeIf { it in FORMAT_LABEL_OPACITY_RANGE }?.let { prefs[formatLabelOpacityKey] = it }
             appearance.decoderDetails?.let { prefs[decoderDetailsKey] = it }
+            appearance.seekBarAccent?.let { prefs[seekBarAccentKey] = it }
         }
         backup.sorts.albums?.let { prefs[albumSortKey] = it }
         backup.sorts.tracks?.let { prefs[trackSortKey] = it }
@@ -481,4 +485,11 @@ class Preferences(private val context: Context) {
     val decoderDetails: Flow<Boolean> = context.settings.data.map { prefs -> prefs[decoderDetailsKey] ?: false }
 
     suspend fun setDecoderDetails(on: Boolean) = context.settings.edit { it[decoderDetailsKey] = on }
+
+    private val seekBarAccentKey = booleanPreferencesKey("seek_bar_accent")
+
+    /** Settings › UI and behavior › Seek bar (off by default): the played part of the player's seek bar in the accent. */
+    val seekBarAccent: Flow<Boolean> = context.settings.data.map { prefs -> prefs[seekBarAccentKey] ?: false }
+
+    suspend fun setSeekBarAccent(on: Boolean) = context.settings.edit { it[seekBarAccentKey] = on }
 }

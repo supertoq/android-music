@@ -189,6 +189,7 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
     val textScale by preferences.playerTextScale.collectAsStateWithLifecycle(PLAYER_TEXT_SCALE_RANGE.first)
     val textRoom by preferences.playerTextRoom.collectAsStateWithLifecycle(null)
     val decoderDetails by preferences.decoderDetails.collectAsStateWithLifecycle(false)
+    val seekBarAccent by preferences.seekBarAccent.collectAsStateWithLifecycle(false)
     SettingsPage(title = stringResource(R.string.title_settings_display_behavior), onBack = onBack) {
         // The title stands above its card, like a group's
         Column {
@@ -215,6 +216,13 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                 CardSwitchRow(stringResource(R.string.desc_decoder_details), checked = decoderDetails, onChange = { on -> scope.launch { preferences.setDecoderDetails(on) } })
             }
             SettingsNote(stringResource(R.string.msg_track_details_where), modifier = Modifier.padding(top = 8.dp))
+        }
+        // The player's seek bar
+        Column(Modifier.padding(top = 16.dp)) {
+            SettingsGroupHeader(stringResource(R.string.title_seek_bar))
+            ColorSection(title = null, description = null) {
+                CardSwitchRow(stringResource(R.string.label_seek_bar_accent), checked = seekBarAccent, onChange = { on -> scope.launch { preferences.setSeekBarAccent(on) } })
+            }
         }
         // How closely now playing follows the finger when it is swiped up out of the mini player or down to close
         Column(Modifier.padding(top = 16.dp)) {

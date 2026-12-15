@@ -445,6 +445,8 @@
     <string name="title_settings_group_data">Dane</string>
     <string name="label_sample_guard">Wstrzymaj przy nieprawidłowym dźwięku</string>
     <string name="desc_decoder_details">Pokaż, który dekoder jest używany</string>
+    <string name="title_seek_bar">Pasek przewijania</string>
+    <string name="label_seek_bar_accent">Odtworzona część w kolorze akcentu</string>
     <string name="msg_track_details_where">Szczegóły utworu otwiera się z menu z trzema kropkami w odtwarzaczu; pokazują plik, jego format, tagi i ReplayGain.</string>
     <string name="desc_sample_guard">Wstrzymuje, zanim nieprawidłowy dźwięk zamieni się w głośny szum</string>
     <string name="title_settings_appearance">Motyw</string>

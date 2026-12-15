@@ -397,6 +397,8 @@
     <string name="title_settings_group_data">Data</string>
     <string name="label_sample_guard">Pause on invalid audio</string>
     <string name="desc_decoder_details">Show which decoder is used</string>
+    <string name="title_seek_bar">Seek bar</string>
+    <string name="label_seek_bar_accent">Played part in accent color</string>
     <string name="msg_track_details_where">Track details opens from the three-dot menu in the player and shows the file, its format, tags and ReplayGain.</string>
     <string name="desc_sample_guard">Pauses before invalid audio turns into loud noise</string>
     <string name="title_settings_appearance">Theming</string>

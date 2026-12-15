@@ -125,6 +125,7 @@ import io.github.supertoq.music.android.ui.library.AddRequest
 import io.github.supertoq.music.android.ui.library.LocalAddToPlaylist
 import io.github.supertoq.music.android.ui.library.LocalStarring
 import io.github.supertoq.music.android.ui.theme.AppearanceSettings
+import io.github.supertoq.music.android.ui.theme.LocalAccent
 import io.github.supertoq.music.android.ui.theme.LocalAccentOnCover
 
 /**
@@ -330,6 +331,10 @@ private fun ColumnScope.Controls(
 /** Slider with elapsed and total time; the label follows a drag, the seek happens on release. */
 @Composable
 private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDurationMs: Long?, gainText: String?) {
+    // The played part in the accent where Settings › UI and behavior › Seek bar says so, else as the theme has it
+    val context = LocalContext.current
+    val accentPlayed by remember(context) { (context.applicationContext as MusicApplication).preferences.seekBarAccent }.collectAsStateWithLifecycle(false)
+    val playedColor = if (accentPlayed) LocalAccent.current else MaterialTheme.colorScheme.secondary
     // Read again for a new track: the previous track's position must not be drawn against the new
     // track's length
     var position by remember(state.currentId) { mutableLongStateOf(player.positionMs()) }
@@ -381,7 +386,7 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDuratio
                 sliderState = current,
                 modifier = Modifier.height(4.dp),
                 colors = SliderDefaults.colors(
-                    activeTrackColor = MaterialTheme.colorScheme.secondary,
+                    activeTrackColor = playedColor,
                     inactiveTrackColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
                 ),
                 drawStopIndicator = null,
