@@ -86,6 +86,8 @@ data class BackupSettings(
         val sheetFollow: Int? = null,
         /** Track details shows the decoder; absent in backups from before the switch. */
         val decoderDetails: Boolean? = null,
+        /** The seek bar's played part in the accent; absent in backups from before the switch. */
+        val seekBarAccent: Boolean? = null,
     )
 
     @Serializable
