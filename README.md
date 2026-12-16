@@ -17,7 +17,7 @@
 <h4 align="center">Offline music player for audiophiles who value privacy and a plain design</h4>
    
 
-This repository is my personal further development of HKr’s [Music](https://git.hnet.sh/hkr/music/releases/tag/v0.3.5) Player Version 0.3.5 with changes and features tailored to my preferences. The artist screen has been redesigned, with artist images and separate screens for the most-played and recently played tracks. It also adds visual customizations, displays lyrics from .lrc files over the album cover in the player, and includes a few other visual improvements.
+This repository is my personal further development of HKr’s [Music](https://git.hnet.sh/hkr/music/releases/tag/v0.3.5) player Version 0.3.5 with changes and features tailored to my preferences. The artist screen has been redesigned, with artist images and separate screens for the most-played and recently played tracks. It also adds visual customizations, displays lyrics from .lrc files over the album cover in the player, and includes a few other visual improvements.
 
 Changes in this repository are my own; they are not part of the original project and are not endorsed by its author.
 
