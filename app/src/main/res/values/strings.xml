@@ -439,6 +439,7 @@
     <string name="title_app_icon">App icon</string>
     <string name="label_icon_white_orange">White, orange note</string>
     <string name="label_icon_black_orange">Black, orange note</string>
+    <string name="label_icon_black_amber">Black, amber note</string>
     <string name="label_icon_black_red">Black, red note</string>
     <string name="desc_appearance_icon">The app’s screen will close when you switch.</string>
     <string name="title_color_customization">Color customization</string>

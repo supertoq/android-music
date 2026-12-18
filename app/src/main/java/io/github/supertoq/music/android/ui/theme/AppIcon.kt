@@ -15,6 +15,7 @@ import io.github.supertoq.music.android.R
 enum class LauncherIcon(val alias: String, val background: Color, @DrawableRes val foreground: Int, @StringRes val label: Int) {
     WHITE_ORANGE("LauncherLight", Color.White, R.drawable.ic_launcher_foreground, R.string.label_icon_white_orange),
     BLACK_ORANGE("LauncherDark", Color.Black, R.drawable.ic_launcher_foreground, R.string.label_icon_black_orange),
+    BLACK_AMBER("LauncherAmber", Color.Black, R.drawable.ic_launcher_foreground_amber, R.string.label_icon_black_amber),
     BLACK_RED("LauncherRed", Color.Black, R.drawable.ic_launcher_foreground_red, R.string.label_icon_black_red),
 }
 

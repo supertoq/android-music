@@ -487,6 +487,7 @@
     <string name="title_app_icon">Ikona aplikacji</string>
     <string name="label_icon_white_orange">Biała, pomarańczowa nuta</string>
     <string name="label_icon_black_orange">Czarna, pomarańczowa nuta</string>
+    <string name="label_icon_black_amber">Czarna, bursztynowa nuta</string>
     <string name="label_icon_black_red">Czarna, czerwona nuta</string>
     <string name="desc_appearance_icon">Przy zmianie ekran aplikacji zostanie zamknięty.</string>
     <string name="title_color_customization">Dostosowanie kolorów</string>

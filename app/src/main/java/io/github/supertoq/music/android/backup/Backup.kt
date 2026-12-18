@@ -79,7 +79,7 @@ data class BackupSettings(
         val accentColor: String? = null,
         val inMusicColor: String? = null,
         val codecLabel: String? = null,
-        /** The launcher icon: "WHITE_ORANGE", "BLACK_ORANGE" or "BLACK_RED"; absent in backups from before the choice. */
+        /** The launcher icon: "WHITE_ORANGE", "BLACK_ORANGE", "BLACK_AMBER" or "BLACK_RED"; absent in backups from before the choice. */
         val appIcon: String? = null,
         /** The codec label's backdrop opacity in percent, 0 to 100; absent in backups from before the slider. */
         val codecLabelOpacity: Int? = null,
