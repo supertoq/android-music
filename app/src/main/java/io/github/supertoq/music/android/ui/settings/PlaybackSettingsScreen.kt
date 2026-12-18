@@ -118,8 +118,9 @@ fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd:
                 }
             }
         }
-        if (settings.mode != ReplayGainMode.OFF) {
-            SettingsGroup(stringResource(R.string.title_volume)) {
+        // Preamp and clipping only with ReplayGain on; soft pause and the guard always
+        SettingsGroup(stringResource(R.string.title_volume)) {
+            if (settings.mode != ReplayGainMode.OFF) {
                 row { shapes -> PreampRow(shapes, settings.preampDb) { db -> scope.launch { preferences.setPreamp(db) } } }
                 row { shapes ->
                     SegmentedListItem(
@@ -134,7 +135,32 @@ fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd:
                     }
                 }
             }
+            row { shapes ->
+                SegmentedListItem(
+                    checked = softPause,
+                    onCheckedChange = { on -> scope.launch { preferences.setSoftPause(on) } },
+                    shapes = shapes,
+                    colors = settingsRowColors(),
+                    trailingContent = { Switch(checked = softPause, onCheckedChange = null) },
+                    supportingContent = { Text(stringResource(R.string.desc_soft_pause)) },
+                ) {
+                    Text(stringResource(R.string.label_soft_pause))
+                }
+            }
+            row { shapes ->
+                SegmentedListItem(
+                    checked = sampleGuard,
+                    onCheckedChange = { on -> scope.launch { preferences.setSampleGuard(on) } },
+                    shapes = shapes,
+                    colors = settingsRowColors(),
+                    trailingContent = { Switch(checked = sampleGuard, onCheckedChange = null) },
+                    supportingContent = { Text(stringResource(R.string.desc_sample_guard)) },
+                ) {
+                    Text(stringResource(R.string.label_sample_guard))
+                }
+            }
         }
+        SettingsNote(stringResource(R.string.msg_soft_pause))
         // DSD is played as PCM; the rate it is converted to. The group's top within the page's padding: scrolled there, it sits under the bar as the first group does
         Column(Modifier.onGloballyPositioned { dsdTop = it.positionInParent().y.roundToInt() }) {
             SettingsGroup(stringResource(R.string.title_dsd)) {
@@ -163,34 +189,6 @@ fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd:
             }
         }
         SettingsNote(stringResource(R.string.msg_dsd_native))
-        // Soft pause spares the ears a hard cut; the guard spares them invalid audio
-        SettingsGroup(stringResource(R.string.title_protection)) {
-            row { shapes ->
-                SegmentedListItem(
-                    checked = softPause,
-                    onCheckedChange = { on -> scope.launch { preferences.setSoftPause(on) } },
-                    shapes = shapes,
-                    colors = settingsRowColors(),
-                    trailingContent = { Switch(checked = softPause, onCheckedChange = null) },
-                    supportingContent = { Text(stringResource(R.string.desc_soft_pause)) },
-                ) {
-                    Text(stringResource(R.string.label_soft_pause))
-                }
-            }
-            row { shapes ->
-                SegmentedListItem(
-                    checked = sampleGuard,
-                    onCheckedChange = { on -> scope.launch { preferences.setSampleGuard(on) } },
-                    shapes = shapes,
-                    colors = settingsRowColors(),
-                    trailingContent = { Switch(checked = sampleGuard, onCheckedChange = null) },
-                    supportingContent = { Text(stringResource(R.string.desc_sample_guard)) },
-                ) {
-                    Text(stringResource(R.string.label_sample_guard))
-                }
-            }
-        }
-        SettingsNote(stringResource(R.string.msg_soft_pause))
         SettingsGroup(stringResource(R.string.title_play_counts)) {
             row { shapes ->
                 SegmentedListItem(

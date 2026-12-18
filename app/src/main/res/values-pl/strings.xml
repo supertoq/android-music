@@ -801,7 +801,6 @@
     <string name="desc_dsd_boost">Wzmocnienie o 6 dB przy konwersji DSD na PCM</string>
     <string name="msg_dsd_native">Przy aktywnym wyjściu bit-perfect dźwięk DSD trafia do przetwornika bez konwersji (DoP), jeśli urządzenie obsługuje wymaganą częstotliwość próbkowania. Te ustawienia są wtedy pomijane.</string>
     <string name="title_play_counts">Licznik odtworzeń</string>
-    <string name="title_protection">Zabezpieczenia</string>
     <string name="label_soft_pause">Łagodna pauza i odtwarzanie</string>
     <string name="desc_soft_pause">Odtwarzanie narasta przez 100 ms, pauza wycisza przez 150 ms</string>
     <string name="msg_soft_pause">Przy aktywnym wyjściu bit-perfect łagodna pauza i odtwarzanie są pomijane, aby sygnał trafiał do przetwornika bez zmian.</string>
