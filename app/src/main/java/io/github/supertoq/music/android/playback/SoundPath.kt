@@ -30,6 +30,8 @@ object SoundPath {
         /** Settings › Playback › DSD: the preferred PCM rate and +6 dB. */
         val dsdPcmRate: Int,
         val dsdBoost: Boolean,
+        /** The crossfeed of the device playing now. */
+        val crossfeed: Crossfeed = Crossfeed.OFF,
     )
 
     sealed interface Dsd {
@@ -48,6 +50,9 @@ object SoundPath {
     }
 
     enum class Equalizer { OFF, SKIPPED, ON }
+
+    /** The crossfeed: off, skipped for bit-perfect output, not for a stream that isn't stereo, or heard. */
+    enum class CrossfeedStage { OFF, SKIPPED, STEREO_ONLY, ON }
 
     enum class Volume { SYSTEM, DEVICE }
 
@@ -76,6 +81,7 @@ object SoundPath {
         val why: Why?,
         /** The equalizer is heard and its values do something. */
         val equalizerChanges: Boolean,
+        val crossfeed: CrossfeedStage = CrossfeedStage.OFF,
     ) {
         /** Whether a stage of "In Music" changes the sound, for the step's color (§A5.2). */
         val gainChanges: Boolean get() = when (gain) {
@@ -86,9 +92,10 @@ object SoundPath {
 
         val dsdChanges: Boolean get() = dsd is Dsd.ToPcm
         val volumeChanges: Boolean get() = volume == Volume.SYSTEM
+        val crossfeedChanges: Boolean get() = crossfeed == CrossfeedStage.ON
 
         /** Whether In Music changes the sound at all: its node's color. */
-        val changes: Boolean get() = dsdChanges || gainChanges || equalizerChanges || volumeChanges
+        val changes: Boolean get() = dsdChanges || gainChanges || equalizerChanges || crossfeedChanges || volumeChanges
     }
 
     fun of(input: Input): Path {
@@ -145,6 +152,12 @@ object SoundPath {
             route = route,
             why = why,
             equalizerChanges = equalizer == Equalizer.ON && input.equalizerChanges,
+            crossfeed = when {
+                input.crossfeed == Crossfeed.OFF -> CrossfeedStage.OFF
+                bitPerfect -> CrossfeedStage.SKIPPED
+                input.channels != 2 -> CrossfeedStage.STEREO_ONLY
+                else -> CrossfeedStage.ON
+            },
         )
     }
 

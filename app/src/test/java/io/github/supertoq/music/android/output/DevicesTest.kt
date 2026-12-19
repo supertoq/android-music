@@ -6,6 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import io.github.supertoq.music.android.playback.AudioOutput
+import io.github.supertoq.music.android.playback.Crossfeed
 import io.github.supertoq.music.android.playback.OutputKind
 
 class DevicesTest {
@@ -54,5 +55,17 @@ class DevicesTest {
         val state = DevicesState().played(speaker, 1).played(dac, 2).played(buds, 3)
         assertEquals(listOf(speaker.key, buds.key, dac.key), state.ordered(setOf(speaker.key)).map { it.key })
         assertEquals(listOf(buds.key, dac.key, speaker.key), state.ordered(emptySet()).map { it.key })
+    }
+
+    @Test
+    fun `crossfeed is only set and heard on headphones`() {
+        val state = DevicesState().withCrossfeed(buds, Crossfeed.MEDIUM).withCrossfeed(speaker, Crossfeed.STRONG)
+        assertEquals(Crossfeed.MEDIUM, state.crossfeedFor(buds))
+        assertEquals(Crossfeed.OFF, state.crossfeedFor(speaker))
+        assertNull(state.byKey(speaker.key))
+        // One stored for the speaker before (a backup, an older version) is never heard
+        val stored = DevicesState(listOf(Device(OutputKind.SPEAKER, "", crossfeed = Crossfeed.STRONG)))
+        assertEquals(Crossfeed.OFF, stored.crossfeedFor(speaker))
+        assertEquals(Crossfeed.OFF, stored.crossfeedFor(null))
     }
 }

@@ -43,4 +43,6 @@ sealed interface Screen : NavKey {
     @Serializable data object SettingsDeviceEqualizer : Screen
     @Serializable data object SettingsOutput : Screen
     @Serializable data class SettingsDevice(val key: String) : Screen
+    /** A device's crossfeed, opened from its page. */
+    @Serializable data class SettingsDeviceCrossfeed(val key: String) : Screen
 }

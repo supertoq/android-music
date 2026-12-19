@@ -10,6 +10,7 @@ import io.github.supertoq.music.android.library.PlaylistRepository
 import io.github.supertoq.music.android.output.Device
 import io.github.supertoq.music.android.output.DevicesState
 import io.github.supertoq.music.android.playback.AudioOutput
+import io.github.supertoq.music.android.playback.Crossfeed
 import io.github.supertoq.music.android.playback.EqFilter
 import io.github.supertoq.music.android.playback.EqSettings
 import io.github.supertoq.music.android.playback.Equalizer
@@ -37,7 +38,8 @@ data class BackupOutput(val devices: List<BackupDevice> = emptyList())
 
 /**
  * A remembered device: [kind] an OutputKind's name, [bitPerfect] for a USB device, [presetRef] its
- * own equalizer preset – absent when it uses the Other devices one. [address] is never written (a
+ * own equalizer preset – absent when it uses the Other devices one, [crossfeed] a Crossfeed's name –
+ * absent when off, and in backups from before it. [address] is never written (a
  * Bluetooth address needs a permission Music doesn't ask for); the field is the format's.
  */
 @Serializable
@@ -48,6 +50,7 @@ data class BackupDevice(
     val bitPerfect: Boolean = false,
     val presetRef: BackupPresetRef? = null,
     val lastPlayedAt: String? = null,
+    val crossfeed: String? = null,
 )
 
 @Serializable
@@ -81,6 +84,7 @@ object EqualizerBackup {
                 bitPerfect = device.bitPerfect,
                 presetRef = state.assigned[device.key]?.takeUnless { it.isUnsaved }?.let { BackupPresetRef(it.builtIn, it.own) },
                 lastPlayedAt = Instant.ofEpochMilli(device.lastPlayedAt).toString(),
+                crossfeed = device.crossfeed.takeIf { it != Crossfeed.OFF }?.name,
             )
         },
     )
@@ -89,7 +93,13 @@ object EqualizerBackup {
     fun restoreDevices(output: BackupOutput): DevicesState = DevicesState(
         output.devices.mapNotNull { stored ->
             val kind = OutputKind.entries.firstOrNull { it.name == stored.kind } ?: return@mapNotNull null
-            Device(kind, stored.name, stored.lastPlayedAt.toMillis() ?: 0, bitPerfect = stored.bitPerfect && kind == OutputKind.USB)
+            Device(
+                kind,
+                stored.name,
+                stored.lastPlayedAt.toMillis() ?: 0,
+                bitPerfect = stored.bitPerfect && kind == OutputKind.USB,
+                crossfeed = Crossfeed.entries.firstOrNull { it.name == stored.crossfeed && Crossfeed.offeredOn(kind) } ?: Crossfeed.OFF,
+            )
         }.distinctBy { it.key },
     )
 

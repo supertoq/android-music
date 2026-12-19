@@ -67,6 +67,7 @@ import io.github.supertoq.music.android.R
 import io.github.supertoq.music.android.data.Track
 import io.github.supertoq.music.android.playback.AppliedGain
 import io.github.supertoq.music.android.playback.AudioOutput
+import io.github.supertoq.music.android.playback.Crossfeed
 import io.github.supertoq.music.android.playback.CurrentOutput
 import io.github.supertoq.music.android.playback.LevelMeter
 import io.github.supertoq.music.android.playback.OutputKind
@@ -76,6 +77,7 @@ import io.github.supertoq.music.android.tags.AudioCodec
 import io.github.supertoq.music.android.ui.components.SettingsGroup
 import io.github.supertoq.music.android.ui.components.SettingsPage
 import io.github.supertoq.music.android.ui.components.settingsRowColors
+import io.github.supertoq.music.android.ui.settings.crossfeedLabel
 import io.github.supertoq.music.android.ui.settings.equalizerSummary
 import io.github.supertoq.music.android.ui.settings.outputIcon
 import io.github.supertoq.music.android.ui.settings.outputName
@@ -105,6 +107,8 @@ fun OutputPathScreen(
     onOpenDsd: () -> Unit,
     /** The equalizer of the device playing now. */
     onOpenEqualizer: () -> Unit,
+    /** The crossfeed of a device, by its key: the one playing now. */
+    onOpenCrossfeed: (String) -> Unit,
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as MusicApplication
@@ -130,6 +134,7 @@ fun OutputPathScreen(
         // One child of the page's column: its 16 dp gaps would break the timeline's line between the steps
         Column(Modifier.fillMaxWidth()) {
             val usbSwitchOn = output?.kind == OutputKind.USB && devices.deviceFor(output).bitPerfect
+            val crossfeed = devices.crossfeedFor(output)
             val path = details?.let {
                 SoundPath.of(
                     SoundPath.Input(
@@ -148,6 +153,7 @@ fun OutputPathScreen(
                         equalizerChanges = SoundPath.changes(equalizer.current),
                         dsdPcmRate = dsdPcmRate,
                         dsdBoost = dsdBoost,
+                        crossfeed = crossfeed,
                     ),
                 )
             }
@@ -178,6 +184,18 @@ fun OutputPathScreen(
                                 SoundPath.Equalizer.ON -> equalizerSummary(equalizer)
                             }
                             Stage(shapes, R.drawable.ic_equalizer, stringResource(R.string.title_equalizer), text, path.equalizerChanges, onOpenEqualizer)
+                        }
+                        // The crossfeed, set on the device's page; only for headphones, as it is only heard there
+                        output?.takeIf { Crossfeed.offeredOn(it.kind) }?.let { device ->
+                            row { shapes ->
+                                val text = when (path.crossfeed) {
+                                    SoundPath.CrossfeedStage.OFF -> crossfeedLabel(Crossfeed.OFF)
+                                    SoundPath.CrossfeedStage.SKIPPED -> stringResource(R.string.label_skipped_bit_perfect)
+                                    SoundPath.CrossfeedStage.STEREO_ONLY -> stringResource(R.string.label_crossfeed_stereo_only)
+                                    SoundPath.CrossfeedStage.ON -> crossfeedLabel(crossfeed)
+                                }
+                                Stage(shapes, R.drawable.ic_headphones, stringResource(R.string.title_crossfeed), text, path.crossfeedChanges) { onOpenCrossfeed(device.key) }
+                            }
                         }
                         row { shapes ->
                             val text = stringResource(if (path.volume == SoundPath.Volume.DEVICE) R.string.label_volume_device else R.string.label_volume_system)

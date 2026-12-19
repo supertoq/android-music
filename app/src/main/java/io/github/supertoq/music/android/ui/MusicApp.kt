@@ -143,6 +143,7 @@ import io.github.supertoq.music.android.ui.search.SearchViewModel
 import io.github.supertoq.music.android.ui.settings.AboutScreen
 import io.github.supertoq.music.android.ui.settings.AppLicenseScreen
 import io.github.supertoq.music.android.ui.settings.BackupScreen
+import io.github.supertoq.music.android.ui.settings.CrossfeedScreen
 import io.github.supertoq.music.android.ui.settings.DeviceScreen
 import io.github.supertoq.music.android.ui.settings.EqualizerScreen
 import io.github.supertoq.music.android.ui.settings.FolderScreen
@@ -212,6 +213,8 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     var outputOpen by rememberSaveable { mutableStateOf(false) }
     // A device's page opened from the output details: Back returns there, not to the Output page
     var deviceFromPlayer by rememberSaveable { mutableStateOf(false) }
+    // A crossfeed page over the output details: opened from its device's page (Back returns there) or from the Crossfeed step
+    var crossfeedFromDevice by rememberSaveable { mutableStateOf(false) }
     // Add to playlist and Save as playlist, shown over everything (SPEC-playlists §7, §8)
     var addRequest by remember { mutableStateOf<AddRequest?>(null) }
     var queueToSave by remember { mutableStateOf<List<LibraryTrack>?>(null) }
@@ -670,9 +673,17 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                     entry<Screen.SettingsPlayback> { PlaybackSettingsScreen(onBack = back) }
                     entry<Screen.SettingsOutput> { OutputScreen(onBack = back, onOpenDevice = { currentStack.add(Screen.SettingsDevice(it)) }) }
                     entry<Screen.SettingsDevice> { key ->
-                        DeviceScreen(key.key, onBack = back, onOpenEqualizer = { currentStack.add(Screen.SettingsDeviceEqualizer) }, snackbars = snackbars, messageScope = scope)
+                        DeviceScreen(
+                            key.key,
+                            onBack = back,
+                            onOpenEqualizer = { currentStack.add(Screen.SettingsDeviceEqualizer) },
+                            onOpenCrossfeed = { currentStack.add(Screen.SettingsDeviceCrossfeed(key.key)) },
+                            snackbars = snackbars,
+                            messageScope = scope,
+                        )
                     }
                     entry<Screen.SettingsEqualizer> { EqualizerScreen(onBack = back, snackbars = snackbars, messageScope = scope) }
+                    entry<Screen.SettingsDeviceCrossfeed> { key -> CrossfeedScreen(key.key, onBack = back) }
                     entry<Screen.SettingsDeviceEqualizer> { EqualizerScreen(onBack = back, snackbars = snackbars, messageScope = scope, appliesTo = false) }
                     entry<Screen.SettingsAbout> {
                         AboutScreen(
@@ -718,7 +729,12 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
         BackHandler(enabled = outputOpen && !equalizerOpen && settingsOpen == null) { outputOpen = false }
         // A device's page goes back where it was opened from: the Output page, or now playing from the output details
         fun leaveSettings() {
-            settingsOpen = if (settingsOpen?.startsWith(DEVICE_PAGE) == true && !deviceFromPlayer) "output" else null
+            val open = settingsOpen
+            settingsOpen = when {
+                open?.startsWith(CROSSFEED_PAGE) == true -> if (crossfeedFromDevice) DEVICE_PAGE + open.removePrefix(CROSSFEED_PAGE) else null
+                open?.startsWith(DEVICE_PAGE) == true && !deviceFromPlayer -> "output"
+                else -> null
+            }
         }
         BackHandler(enabled = settingsOpen != null) { leaveSettings() }
         PredictiveBackHandler(enabled = playerOpen && !detailsOpen && !equalizerOpen && settingsOpen == null && !outputOpen) { events ->
@@ -790,6 +806,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                                 onOpenPlayback = { settingsOpen = "playback" },
                                 onOpenDsd = { settingsOpen = PLAYBACK_AT_DSD },
                                 onOpenEqualizer = { equalizerForDevice = false; equalizerOpen = true },
+                                onOpenCrossfeed = { key -> crossfeedFromDevice = false; settingsOpen = CROSSFEED_PAGE + key },
                             )
                         }
                     }
@@ -827,10 +844,12 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                                 onBack = { leaveSettings() },
                                 // The equalizer's page lies under this one; from the output page, whose Equalizer step leads there, none
                                 onOpenEqualizer = if (deviceFromPlayer) null else ({ settingsOpen = null; equalizerForDevice = true; equalizerOpen = true }),
+                                onOpenCrossfeed = { crossfeedFromDevice = true; settingsOpen = CROSSFEED_PAGE + shown.removePrefix(DEVICE_PAGE) },
                                 snackbars = snackbars,
                                 messageScope = scope,
                                 topInsets = false,
                             )
+                            else if (shown != null && shown.startsWith(CROSSFEED_PAGE)) CrossfeedScreen(shown.removePrefix(CROSSFEED_PAGE), onBack = { leaveSettings() }, topInsets = false)
                             else PlaybackSettingsScreen(onBack = { settingsOpen = null }, topInsets = false, atDsd = shown == PLAYBACK_AT_DSD)
                         }
                     }
@@ -884,6 +903,7 @@ private const val OPEN_WAIT_MS = 5_000L
 
 /** Before a device's key in the name of a settings page shown over now playing. */
 private const val DEVICE_PAGE = "device:"
+private const val CROSSFEED_PAGE = "crossfeed:"
 
 /** Settings › Playback over now playing, opened at its DSD group (the output page's DSD step). */
 private const val PLAYBACK_AT_DSD = "playback:dsd"

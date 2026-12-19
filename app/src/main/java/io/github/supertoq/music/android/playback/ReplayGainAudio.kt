@@ -113,10 +113,10 @@ internal fun trackGain(timeline: Timeline, id: MediaSource.MediaPeriodId): Track
 data class TrackGain(val tags: GainTags, val albumInOrder: Boolean)
 
 /**
- * Converts PCM to float and applies the current track's gain, then the equalizer, on the way into
- * the real sink. Input buffers are consumed through a converted copy, kept until the real sink has
+ * Converts PCM to float and applies the current track's gain, then the equalizer, then the crossfeed, on
+ * the way into the real sink. Input buffers are consumed through a converted copy, kept until the real sink has
  * taken all of it. A stream that goes out bit-perfect is converted only (exactly, for 16- and
- * 24-bit sources): neither the gain nor the equalizer touches it.
+ * 24-bit sources): neither the gain, the equalizer nor the crossfeed touches it.
  */
 class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectController? = null) : ForwardingAudioSink(sink) {
     @Volatile var settings = GainSettings()
@@ -127,6 +127,9 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
 
     /** What the equalizer applies, or null while it is off (SPEC-equalizer §11.1: after ReplayGain). */
     @Volatile var equalizer: EqSettings? = null
+
+    /** The crossfeed of the device playing now (Settings › Output › the device): after the equalizer, stereo only. */
+    @Volatile var crossfeed = Crossfeed.OFF
 
     /**
      * Settings › Playback › Protection: a float stream whose samples can't be audio (SampleGuard) is muted from
@@ -141,6 +144,7 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
     private var invalidSaid = false
 
     private val eq = EqProcessor()
+    private val cross = CrossfeedProcessor()
     private var channels = 0
 
     @Volatile private var track: TrackGain? = null
@@ -203,7 +207,10 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
         encoding = if (format.pcmEncoding in CONVERTIBLE) format.pcmEncoding else C.ENCODING_INVALID
         channels = format.channelCount
         sampleRate = format.sampleRate
-        if (encoding != C.ENCODING_INVALID) eq.configure(format.sampleRate, channels)
+        if (encoding != C.ENCODING_INVALID) {
+            eq.configure(format.sampleRate, channels)
+            cross.configure(format.sampleRate, stereo = channels == 2)
+        }
         // Decided here, per stream; the output is opened to match when this stream's first sample is due
         exact = bitPerfect?.prepare(format.sampleRate, exactBits(encoding), channels) == true
         invalid = false
@@ -233,6 +240,7 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
         ) {
             invalid = true
             eq.reset()
+            cross.reset()
             DecoderDiagnostics.invalid()
         }
         val muted = invalid && sampleGuard
@@ -241,11 +249,12 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
             onInvalidAudio?.invoke()
         }
         eq.set(if (exact) null else equalizer)
+        cross.set(if (exact || channels != 2) null else crossfeed)
         val applied = if (exact) 1f else gain
-        // Already float and nothing to do (ReplayGain off or 0 dB, equalizer off): passed on as it is, no
+        // Already float and nothing to do (ReplayGain off or 0 dB, equalizer and crossfeed off): passed on as it is, no
         // copy. A buffer the real sink has begun stays its own until it has taken all of it: the sink
         // refuses another buffer in its place, so the equalizer switched on meanwhile starts with the next
-        if (passing || (encoding == C.ENCODING_PCM_FLOAT && applied == 1f && (exact || eq.idle) && source == null && !muted)) {
+        if (passing || (encoding == C.ENCODING_PCM_FLOAT && applied == 1f && (exact || (eq.idle && cross.idle)) && source == null && !muted)) {
             // Measured once, as it comes (a buffer the sink hasn't finished comes back from where it stopped)
             if (LevelMeter.enabled && !passing && presentationTimeUs != tappedTimeUs) {
                 tappedTimeUs = presentationTimeUs
@@ -315,6 +324,8 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
                 if (++channel == channels) channel = 0
             }
         }
+        // The crossfeed over the result, frame by frame: it needs left and right together
+        if (!exact && channels == 2 && !cross.idle) cross.process(converted, samples)
     }
 
     /** Where playing has got to, for the meter's clock (it works out the moment heard at each frame from it). */
@@ -349,6 +360,7 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
         LevelMeter.clear()
         tappedTimeUs = C.TIME_UNSET
         eq.reset()
+        cross.reset()
         super.flush()
     }
 

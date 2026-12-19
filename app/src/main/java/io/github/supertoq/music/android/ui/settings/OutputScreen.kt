@@ -5,12 +5,14 @@ package io.github.supertoq.music.android.ui.settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -43,6 +45,7 @@ import io.github.supertoq.music.android.equalizer.EqualizerState
 import io.github.supertoq.music.android.output.Device
 import io.github.supertoq.music.android.playback.AudioOutput
 import io.github.supertoq.music.android.playback.BitPerfectController
+import io.github.supertoq.music.android.playback.Crossfeed
 import io.github.supertoq.music.android.playback.CurrentOutput
 import io.github.supertoq.music.android.playback.OutputDevices
 import io.github.supertoq.music.android.playback.OutputFormatGroup
@@ -70,6 +73,65 @@ fun outputName(output: AudioOutput): String = output.name.ifEmpty {
             OutputKind.OTHER -> R.string.label_output_other
         },
     )
+}
+
+/** A crossfeed level's name, as the device's page and the output page show it. */
+@Composable
+fun crossfeedLabel(level: Crossfeed): String = stringResource(
+    when (level) {
+        Crossfeed.OFF -> R.string.label_eq_off
+        Crossfeed.LIGHT -> R.string.label_crossfeed_light
+        Crossfeed.MEDIUM -> R.string.label_crossfeed_medium
+        Crossfeed.STRONG -> R.string.label_crossfeed_strong
+    },
+)
+
+/** A crossfeed level's values and whose they are ("650 Hz, 9.5 dB (Jan Meier)"); none for off. */
+@Composable
+fun crossfeedDetail(level: Crossfeed): String? {
+    if (level == Crossfeed.OFF) return null
+    val locale = LocalConfiguration.current.locales[0]
+    return stringResource(R.string.label_crossfeed_detail, level.cutHz, String.format(locale, "%.1f", level.feedDb), level.origin)
+}
+
+/**
+ * A device's crossfeed: off or one of the three levels, as the Equalizer page is a device's equalizer. Opened from the
+ * device's page and from the output page's Crossfeed step; the device's name under the title.
+ */
+@Composable
+fun CrossfeedScreen(key: String, onBack: () -> Unit, topInsets: Boolean = true) {
+    val (view, app) = rememberOutputsView()
+    val devices by app.outputs.devices.collectAsStateWithLifecycle()
+    val device = devices.byKey(key) ?: view.current?.takeIf { it.key == key }?.let { devices.deviceFor(it) }
+    // Gone, or a device crossfeed isn't offered for: nothing to set here
+    if (device == null || !Crossfeed.offeredOn(device.kind)) {
+        LaunchedEffect(Unit) { onBack() }
+        return
+    }
+    // Read here: the group's rows are built outside composition's reach of these helpers
+    val levels = Crossfeed.entries.map { level -> Triple(level, crossfeedLabel(level), crossfeedDetail(level)) }
+    val bypassed = device.kind == OutputKind.USB && device.bitPerfect
+    SettingsPage(title = stringResource(R.string.title_crossfeed), subtitle = outputName(device.output), onBack = onBack, topInsets = topInsets) {
+        Column(Modifier.selectableGroup()) {
+            SettingsGroup {
+                levels.forEach { (level, label, detail) ->
+                    row { shapes ->
+                        SegmentedListItem(
+                            selected = device.crossfeed == level,
+                            onClick = { app.outputs.update { it.withCrossfeed(device.output, level) } },
+                            shapes = shapes,
+                            colors = settingsRowColors(),
+                            leadingContent = { RadioButton(selected = device.crossfeed == level, onClick = null) },
+                            supportingContent = detail?.let { { Text(it) } },
+                        ) {
+                            Text(label)
+                        }
+                    }
+                }
+            }
+        }
+        SettingsDescription(stringResource(if (bypassed) R.string.msg_crossfeed_bit_perfect else R.string.msg_crossfeed))
+    }
 }
 
 /** SPEC-output §2.1. */
@@ -219,6 +281,8 @@ fun DeviceScreen(
     key: String,
     onBack: () -> Unit,
     onOpenEqualizer: (() -> Unit)?,
+    /** This device's Crossfeed page. */
+    onOpenCrossfeed: () -> Unit,
     snackbars: SnackbarHostState,
     messageScope: CoroutineScope,
     topInsets: Boolean = true,
@@ -301,6 +365,13 @@ fun DeviceScreen(
                 ) {
                     Text(preset)
                 }
+            }
+        }
+        // Crossfeed, for headphones only; after the equalizer, as in the sound's path. A row to its page, as the equalizer's
+        if (Crossfeed.offeredOn(device.kind)) SettingsGroup(stringResource(R.string.title_crossfeed)) {
+            row { shapes ->
+                val supporting = if (usb && device.bitPerfect) stringResource(R.string.desc_eq_not_applied_bit_perfect) else crossfeedDetail(device.crossfeed)
+                SettingsNavigationRow(shapes, R.drawable.ic_headphones, crossfeedLabel(device.crossfeed), supporting, onClick = onOpenCrossfeed)
             }
         }
         if (usb && isConnected) {

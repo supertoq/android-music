@@ -26,6 +26,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -216,6 +217,12 @@ class PlaybackService : MediaSessionService() {
         // The equalizer: heard at once, whatever changes it
         scope.launch {
             (application as MusicApplication).equalizer.state.collect { gainSink.equalizer = it.applied }
+        }
+        // The crossfeed of the device playing now: heard at once when it is set or the output changes
+        scope.launch {
+            combine(outputs.devices, outputs.system.map { it.current }) { devices, current -> devices.crossfeedFor(current) }
+                .distinctUntilChanged()
+                .collect { gainSink.crossfeed = it }
         }
         // Read by the extractor when it opens a file: a new rate applies from the next one
         scope.launch {
