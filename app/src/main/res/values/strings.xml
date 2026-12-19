@@ -685,6 +685,8 @@
     <string name="desc_rate_not_supported_bit_perfect">This format at %s kHz isn’t supported in bit-perfect mode</string>
     <string name="desc_equalizer_preset">Equalizer: %s</string>
     <string name="desc_equalizer_off">Equalizer off</string>
+    <string name="desc_crossfeed_level">Crossfeed: %s</string>
+    <string name="desc_crossfeed_off">Crossfeed off</string>
     <string name="label_output_bit_perfect">%s (bit-perfect)</string>
     <string name="msg_bit_perfect_device">Each file goes to this device unchanged, at its own sample rate. The equalizer, ReplayGain and system volume are bypassed, so set the volume on the device.</string>
     <string name="title_now">Now</string>

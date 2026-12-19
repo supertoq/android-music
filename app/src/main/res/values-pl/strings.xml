@@ -733,6 +733,8 @@
     <string name="desc_rate_not_supported_bit_perfect">Ten format przy %s kHz nie jest obsługiwany w trybie bit-perfect</string>
     <string name="desc_equalizer_preset">Korektor: %s</string>
     <string name="desc_equalizer_off">Korektor wyłączony</string>
+    <string name="desc_crossfeed_level">Crossfeed: %s</string>
+    <string name="desc_crossfeed_off">Crossfeed wyłączony</string>
     <string name="label_output_bit_perfect">%s (bit-perfect)</string>
     <string name="msg_bit_perfect_device">Każdy plik trafia do tego urządzenia bez zmian, z własną częstotliwością próbkowania. Korektor, ReplayGain i głośność systemowa są pomijane, więc głośność można regulować tylko na samym urządzeniu.</string>
     <string name="title_now">Teraz</string>

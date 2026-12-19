@@ -249,6 +249,11 @@ fun OutputScreen(onBack: () -> Unit, onOpenDevice: (String) -> Unit, topInsets: 
 private fun DeviceRow(device: Device, view: OutputsView, shapes: ListItemShapes, onClick: () -> Unit) {
     val isCurrent = device.key == view.current?.key
     val (first, second) = deviceLines(device, view)
+    // Below the equalizer, as in the sound's path: the crossfeed of a device it is offered on, unless bit-perfect skips it
+    val crossfeed = if (Crossfeed.offeredOn(device.kind) && !(device.kind == OutputKind.USB && device.bitPerfect)) {
+        if (device.crossfeed == Crossfeed.OFF) stringResource(R.string.desc_crossfeed_off)
+        else stringResource(R.string.desc_crossfeed_level, crossfeedLabel(device.crossfeed))
+    } else null
     SegmentedListItem(
         selected = isCurrent,
         onClick = onClick,
@@ -261,6 +266,7 @@ private fun DeviceRow(device: Device, view: OutputsView, shapes: ListItemShapes,
             Column {
                 Text(first)
                 second?.let { Text(it) }
+                crossfeed?.let { Text(it) }
             }
         },
     ) {
