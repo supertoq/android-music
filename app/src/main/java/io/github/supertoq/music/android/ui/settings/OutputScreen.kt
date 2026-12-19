@@ -222,7 +222,7 @@ fun OutputScreen(onBack: () -> Unit, onOpenDevice: (String) -> Unit, topInsets: 
     var switcher by remember { mutableStateOf(true) }
     val current = view.current
     val others = devices.ordered(view.connected).filter { it.key != current?.key }
-    SettingsPage(title = stringResource(R.string.title_output), onBack = onBack, topInsets = topInsets) {
+    SettingsPage(title = stringResource(R.string.title_devices), onBack = onBack, topInsets = topInsets) {
         if (current != null) {
             val device = devices.deviceFor(current)
             SettingsGroup(stringResource(R.string.title_playing_on)) {

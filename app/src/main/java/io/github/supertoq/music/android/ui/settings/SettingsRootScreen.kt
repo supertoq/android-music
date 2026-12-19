@@ -80,7 +80,7 @@ fun SettingsRootScreen(
                 val current = outputs.current ?: AudioOutput(OutputKind.SPEAKER, "")
                 val name = outputName(current)
                 val summary = if (devices.deviceFor(current).bitPerfect) stringResource(R.string.label_output_bit_perfect, name) else name
-                SettingsNavigationRow(shapes, R.drawable.ic_speaker_group, stringResource(R.string.title_output), summary, onClick = onOpenOutput)
+                SettingsNavigationRow(shapes, R.drawable.ic_speaker_group, stringResource(R.string.title_devices), summary, onClick = onOpenOutput)
             }
         }
         SettingsGroup(stringResource(R.string.title_settings_group_app)) {
