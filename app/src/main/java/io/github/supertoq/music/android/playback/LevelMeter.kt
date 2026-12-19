@@ -3,21 +3,33 @@ package io.github.supertoq.music.android.playback
 import android.os.SystemClock
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.abs
 
 /**
  * The level of what goes to the audio device, for the meter on the Output page: the sample peak after ReplayGain, the
  * pre-amp and the equalizer, before the system's volume (1 = 0 dBFS; above it the device's conversion clips). Only read,
- * never changes the sound. Measured only while [enabled] (the Output page is on screen); otherwise the sink does nothing
- * for it. DoP isn't measured (it carries DSD, not sound levels).
+ * never changes the sound. Measured only while [enabled] (a page showing it is on screen); otherwise the sink does nothing
+ * for it. Left and right are kept apart for the Level page; a mono stream has both the same, more than two channels both
+ * the peak of all. DoP isn't measured (it carries DSD, not sound levels).
  *
  * The sink notes the peaks of short slices of what it hands on, each with the time it will be heard, and now and then
  * where its playing has got to. The meter asks for the moment being heard right now, worked out from that clock at each
  * frame: so it follows the sound, also while the player leaves the sink alone for a while (its buffer full).
  */
 object LevelMeter {
-    /** Set by the Output page while it is on screen. */
-    @Volatile var enabled = false
+    /** The pages showing the level now ([watch], [unwatch]): the Output page, and the Level page over it. */
+    private val watchers = AtomicInteger()
+
+    val enabled: Boolean get() = watchers.get() > 0
+
+    fun watch() {
+        watchers.incrementAndGet()
+    }
+
+    fun unwatch() {
+        watchers.updateAndGet { maxOf(0, it - 1) }
+    }
 
     /** The sink's playing position at a moment (elapsed realtime); null while paused, stopped or not known. */
     private class Clock(val positionUs: Long, val atNs: Long)
@@ -26,22 +38,33 @@ object LevelMeter {
 
     private val lock = Any()
     private val times = LongArray(SIZE)
-    private val peaks = FloatArray(SIZE)
+    private val lefts = FloatArray(SIZE)
+    private val rights = FloatArray(SIZE)
     private var count = 0
     private var next = 0
 
     /** The peak being heard now (linear), or 0 when nothing plays or nothing is known. */
     fun current(): Float {
-        val clock = clock ?: return 0f
+        val both = FloatArray(2)
+        current(both)
+        return maxOf(both[0], both[1])
+    }
+
+    /** The peaks being heard now, left into [into]'s first and right into its second (linear), 0 when nothing plays. */
+    fun current(into: FloatArray) {
+        into[0] = 0f
+        into[1] = 0f
+        val clock = clock ?: return
         val now = clock.positionUs + (SystemClock.elapsedRealtimeNanos() - clock.atNs) / 1000
-        var peak = 0f
         synchronized(lock) {
             for (i in 0 until count) {
                 val time = times[i]
-                if (time <= now && time > now - WINDOW_US && peaks[i] > peak) peak = peaks[i]
+                if (time <= now && time > now - WINDOW_US) {
+                    if (lefts[i] > into[0]) into[0] = lefts[i]
+                    if (rights[i] > into[1]) into[1] = rights[i]
+                }
             }
         }
-        return peak
     }
 
     /** [samples]: interleaved float samples from its position to its limit (not moved), the first due at [timeUs]. */
@@ -54,17 +77,23 @@ object LevelMeter {
         var frame = 0
         while (frame < frames) {
             val end = minOf(frames, frame + slice)
-            var peak = 0f
+            var left = 0f
+            var right = 0f
             var at = start + frame * channels * 4
-            repeat((end - frame) * channels) {
-                val value = abs(source.getFloat(at))
-                if (value > peak) peak = value
-                at += 4
+            repeat(end - frame) {
+                for (channel in 0 until channels) {
+                    val value = abs(source.getFloat(at))
+                    // Channel 0 left, 1 right; more than two: every channel counts for both
+                    if ((channel != 1 || channels > 2) && value > left) left = value
+                    if ((channel != 0 || channels != 2) && value > right) right = value
+                    at += 4
+                }
             }
             val time = timeUs + frame * 1_000_000L / sampleRate
             synchronized(lock) {
                 times[next] = time
-                peaks[next] = peak
+                lefts[next] = left
+                rights[next] = right
                 next = (next + 1) % SIZE
                 if (count < SIZE) count++
             }

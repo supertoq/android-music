@@ -25,7 +25,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.getValue
@@ -47,7 +46,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -56,7 +54,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -109,6 +106,8 @@ fun OutputPathScreen(
     onOpenEqualizer: () -> Unit,
     /** The crossfeed of a device, by its key: the one playing now. */
     onOpenCrossfeed: (String) -> Unit,
+    /** The Level page; true when the meter shows the file's own level (bit-perfect). */
+    onOpenLevel: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as MusicApplication
@@ -157,6 +156,9 @@ fun OutputPathScreen(
                     ),
                 )
             }
+            // The level leaving Music, after every processing step and before the volume control (only measured while this page is seen)
+            val level = rememberOutputLevel()
+            val meterColors = meterColors()
             if (details != null && path != null) {
                 Step(R.drawable.ic_audio_file, stringResource(R.string.title_step_file), NodeLook.END) {
                     SettingsGroup {
@@ -197,6 +199,11 @@ fun OutputPathScreen(
                                 Stage(shapes, R.drawable.ic_headphones, stringResource(R.string.title_crossfeed), text, path.crossfeedChanges) { onOpenCrossfeed(device.key) }
                             }
                         }
+                        // Where the meter measures: after the last step that changes the sound, before the volume. Bit-perfect: the file's own level
+                        row { shapes ->
+                            val text = stringResource(if (path.route is SoundPath.Route.Mixer) R.string.label_level_before_volume else R.string.label_level_as_file)
+                            LevelStage(shapes, text, level.floatValue, meterColors) { onOpenLevel(path.route !is SoundPath.Route.Mixer) }
+                        }
                         row { shapes ->
                             val text = stringResource(if (path.volume == SoundPath.Volume.DEVICE) R.string.label_volume_device else R.string.label_volume_system)
                             Stage(shapes, R.drawable.ic_volume_up, stringResource(R.string.label_stage_volume), text, path.volumeChanges)
@@ -205,13 +212,6 @@ fun OutputPathScreen(
                 }
             }
             if (output != null) {
-                // The level going to the device, at the right end of the device's card (only measured while this page is seen)
-                val level = rememberOutputLevel()
-                val meterColors = MeterColors(
-                    empty = MaterialTheme.colorScheme.outlineVariant,
-                    fill = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color.White else MaterialTheme.colorScheme.onSurface,
-                    over = METER_OVER_COLOR,
-                )
                 Step(outputIcon(output.kind), stringResource(R.string.title_step_to_device), NodeLook.END, last = true) {
                     SettingsGroup {
                         // Only a USB device's page has more to show here – the bit-perfect switch and formats (owner's decision 27.11.2026)
@@ -221,18 +221,11 @@ fun OutputPathScreen(
                                 onClick = { if (usb) onOpenDevice(output.key) },
                                 shapes = shapes,
                                 colors = settingsRowColors(),
-                                trailingContent = {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        if (usb) Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
-                                        // Right at the card's end, after the chevron a USB device has
-                                        Spacer(Modifier.width(if (usb) 12.dp else 4.dp))
-                                        Box(Modifier.size(width = 4.dp, height = METER_HEIGHT).drawBehind { drawLevelMeter(level.floatValue, meterColors) })
-                                    }
-                                },
+                                trailingContent = if (usb) ({ Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) }) else null,
                                 supportingContent = path?.let { { Text(routeText(output, it.route)) } },
                             ) {
-                                // The device in the "In Music" colour, like the steps that change the sound
-                                Text(outputName(output), color = MaterialTheme.colorScheme.tertiary)
+                                // The device in the plain text colour, white on dark (owner's decision 19.12.2026)
+                                Text(outputName(output))
                             }
                         }
                     }
@@ -331,6 +324,29 @@ private fun Stage(shapes: ListItemShapes, @DrawableRes icon: Int, name: String, 
     }
 }
 
+/**
+ * The Level step: the meter itself in the circle, in place of an icon. The circle stays neutral, as it doesn't change the
+ * sound, and the moving meter tells it isn't off (owner's choice 19.12.2026). Leads to the Level page, with left and
+ * right and the peaks held.
+ */
+@Composable
+private fun LevelStage(shapes: ListItemShapes, state: String, level: Float, colors: MeterColors, onClick: () -> Unit) {
+    SegmentedListItem(
+        onClick = onClick,
+        shapes = shapes,
+        colors = settingsRowColors(),
+        leadingContent = {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(width = METER_WIDTH, height = METER_HEIGHT).drawBehind { drawLevelMeter(level, colors) })
+            }
+        },
+        trailingContent = { Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) },
+        supportingContent = { Text(state) },
+    ) {
+        Text(stringResource(R.string.label_stage_level))
+    }
+}
+
 @Composable
 private fun IconBox(@DrawableRes icon: Int, container: Color, content: Color) {
     // A circle as the rows' RowIcon (the owner, 27 Nov 2026); its colors say whether the stage changes the sound
@@ -389,21 +405,21 @@ private fun whyText(why: SoundPath.Why): String = when (why) {
 }
 
 /** The meter's scale in dBFS: from the floor up to a little over 0 dBFS, where the device's conversion clips. */
-private const val METER_FLOOR_DB = -50f
-private const val METER_TOP_DB = 6f
+internal const val METER_FLOOR_DB = -50f
+internal const val METER_TOP_DB = 6f
 
 /** A level in dBFS as a share of the bar's height, one straight scale from the floor to the top. */
-private fun meterFraction(db: Float): Float = ((db - METER_FLOOR_DB) / (METER_TOP_DB - METER_FLOOR_DB)).coerceIn(0f, 1f)
+internal fun meterFraction(db: Float): Float = ((db - METER_FLOOR_DB) / (METER_TOP_DB - METER_FLOOR_DB)).coerceIn(0f, 1f)
 
 /** Where 0 dBFS lies in the bar. */
-private val METER_ZERO_AT = meterFraction(0f)
+internal val METER_ZERO_AT = meterFraction(0f)
 
-private const val METER_RELEASE_DB_PER_S = 60f
+internal const val METER_RELEASE_DB_PER_S = 60f
 
-private class MeterColors(val empty: Color, val fill: Color, val over: Color)
+internal class MeterColors(val empty: Color, val fill: Color, val over: Color)
 
 /** The meter above 0 dBFS: a fixed red on either base, whatever the accent. */
-private val METER_OVER_COLOR = Color(0xFFEF3350)
+internal val METER_OVER_COLOR = Color(0xFFEF3350)
 
 /**
  * The level the meter shows, 0 (floor or nothing) to 1 (+6 dBFS): measured while this page is on screen (started), not
@@ -412,15 +428,8 @@ private val METER_OVER_COLOR = Color(0xFFEF3350)
 @Composable
 private fun rememberOutputLevel(): MutableFloatState {
     val level = remember { mutableFloatStateOf(0f) }
+    WatchLevel()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    DisposableEffect(lifecycle) {
-        val observer = LifecycleEventObserver { _, _ -> LevelMeter.enabled = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) }
-        lifecycle.addObserver(observer)
-        onDispose {
-            lifecycle.removeObserver(observer)
-            LevelMeter.enabled = false
-        }
-    }
     LaunchedEffect(lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             var shownDb = METER_FLOOR_DB
@@ -447,11 +456,12 @@ private fun rememberOutputLevel(): MutableFloatState {
     return level
 }
 
-/** The meter's height in the device's card: shorter than the card, so it reads as a part of it. */
-private val METER_HEIGHT = 40.dp
+/** The meter's size in the Level step's circle (40 dp): upright, clear of the round edge. */
+private val METER_WIDTH = 5.dp
+private val METER_HEIGHT = 24.dp
 
 /**
- * A bar with round ends filling this box (4 dp wide): empty in the timeline's grey, filled from below up to [level],
+ * A bar with round ends filling this box: empty in the timeline's grey, filled from below up to [level],
  * plain up to 0 dBFS and in red above it ([METER_OVER_COLOR]).
  */
 private fun DrawScope.drawLevelMeter(level: Float, colors: MeterColors) {

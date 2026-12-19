@@ -731,6 +731,25 @@
     <string name="title_step_in_music">Processing</string>
     <string name="title_step_to_device">To the device</string>
     <string name="label_stage_dsd" translatable="false">DSD</string>
+    <string name="label_stage_level">Level</string>
+    <string name="label_level_before_volume">Pre-fader, dBFS</string>
+    <string name="label_level_as_file">As in the file</string>
+    <string name="label_channel_left">L</string>
+    <string name="label_channel_right">R</string>
+    <string name="desc_channel_left">Left</string>
+    <string name="desc_channel_right">Right</string>
+    <string name="label_db_value">%1$s dBFS</string>
+    <string name="label_highest_peak">Highest peak</string>
+    <string name="label_no_peak_yet">Nothing measured yet</string>
+    <string name="label_over_zero">Over 0 dBFS</string>
+    <string name="label_overs_none">Not once</string>
+    <plurals name="label_over_count">
+        <item quantity="one">Once</item>
+        <item quantity="other">%d times</item>
+    </plurals>
+    <string name="button_reset">Reset</string>
+    <string name="msg_level">The sample peak of each channel after ReplayGain, Equalizer and Crossfeed, before the volume control. Each channel\'s peak stays for 3 seconds as a mark and a number. Above 0 dBFS the device\'s conversion clips; if it goes over often, lower the equalizer\'s pre-amp.</string>
+    <string name="msg_level_file">Bit-perfect: the level as it is in the file, nothing in Music changes it. Each channel\'s peak stays for 3 seconds as a mark and a number.</string>
     <string name="label_stage_volume">Volume</string>
     <string name="label_skipped_bit_perfect">Skipped (bit-perfect)</string>
     <string name="label_gain_album">%1$s dB (album)</string>
@@ -743,8 +762,8 @@
     <string name="label_volume_system">System volume</string>
     <string name="label_volume_device">Set on the device</string>
     <string name="label_kind_wired">Wired</string>
-    <string name="desc_path_mixer">%1$s, Android: 32 bit float, %2$s kHz</string>
-    <string name="desc_path_mixer_plain">Android: 32 bit float, %1$s kHz</string>
+    <string name="desc_path_mixer">%1$s, System: 32 bit float, %2$s kHz</string>
+    <string name="desc_path_mixer_plain">System: 32 bit float, %1$s kHz</string>
     <string name="desc_path_dop">USB, DoP: %1$s in %2$s kHz, %3$s</string>
     <string name="msg_why_not_bit_perfect">This device doesn’t support %1$s, %2$s kHz in bit-perfect mode, so the file plays through the system mixer.</string>
     <string name="msg_why_not_dop">DoP needs %1$s kHz in bit-perfect mode, which this device doesn’t support, so DSD is converted to PCM.</string>
