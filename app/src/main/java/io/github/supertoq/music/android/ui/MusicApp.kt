@@ -145,6 +145,7 @@ import io.github.supertoq.music.android.ui.settings.AboutScreen
 import io.github.supertoq.music.android.ui.settings.AppLicenseScreen
 import io.github.supertoq.music.android.ui.settings.BackupScreen
 import io.github.supertoq.music.android.ui.settings.CrossfeedScreen
+import io.github.supertoq.music.android.ui.settings.DevicePresetScreen
 import io.github.supertoq.music.android.ui.settings.DeviceScreen
 import io.github.supertoq.music.android.ui.settings.EqualizerScreen
 import io.github.supertoq.music.android.ui.settings.FolderScreen
@@ -680,12 +681,14 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                             onBack = back,
                             onOpenEqualizer = { currentStack.add(Screen.SettingsDeviceEqualizer) },
                             onOpenCrossfeed = { currentStack.add(Screen.SettingsDeviceCrossfeed(key.key)) },
+                            onOpenPreset = { currentStack.add(Screen.SettingsDevicePreset(key.key)) },
                             snackbars = snackbars,
                             messageScope = scope,
                         )
                     }
                     entry<Screen.SettingsEqualizer> { EqualizerScreen(onBack = back, snackbars = snackbars, messageScope = scope) }
                     entry<Screen.SettingsDeviceCrossfeed> { key -> CrossfeedScreen(key.key, onBack = back) }
+                    entry<Screen.SettingsDevicePreset> { key -> DevicePresetScreen(key.key, onBack = back) }
                     entry<Screen.SettingsDeviceEqualizer> { EqualizerScreen(onBack = back, snackbars = snackbars, messageScope = scope, appliesTo = false) }
                     entry<Screen.SettingsAbout> {
                         AboutScreen(
@@ -734,6 +737,8 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
             val open = settingsOpen
             settingsOpen = when {
                 open?.startsWith(CROSSFEED_PAGE) == true -> if (crossfeedFromDevice) DEVICE_PAGE + open.removePrefix(CROSSFEED_PAGE) else null
+                // Only opened from a device's page
+                open?.startsWith(PRESET_PAGE) == true -> DEVICE_PAGE + open.removePrefix(PRESET_PAGE)
                 open?.startsWith(DEVICE_PAGE) == true && !deviceFromPlayer -> "output"
                 else -> null
             }
@@ -848,11 +853,13 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                                 // The equalizer's page lies under this one; from the output page, whose Equalizer step leads there, none
                                 onOpenEqualizer = if (deviceFromPlayer) null else ({ settingsOpen = null; equalizerForDevice = true; equalizerOpen = true }),
                                 onOpenCrossfeed = { crossfeedFromDevice = true; settingsOpen = CROSSFEED_PAGE + shown.removePrefix(DEVICE_PAGE) },
+                                onOpenPreset = { settingsOpen = PRESET_PAGE + shown.removePrefix(DEVICE_PAGE) },
                                 snackbars = snackbars,
                                 messageScope = scope,
                                 topInsets = false,
                             )
                             else if (shown != null && shown.startsWith(CROSSFEED_PAGE)) CrossfeedScreen(shown.removePrefix(CROSSFEED_PAGE), onBack = { leaveSettings() }, topInsets = false)
+                            else if (shown != null && shown.startsWith(PRESET_PAGE)) DevicePresetScreen(shown.removePrefix(PRESET_PAGE), onBack = { leaveSettings() }, topInsets = false)
                             else if (shown != null && shown.startsWith(LEVEL_PAGE)) LevelScreen(asFile = shown == LEVEL_PAGE + LEVEL_AS_FILE, onBack = { leaveSettings() }, topInsets = false)
                             else PlaybackSettingsScreen(onBack = { settingsOpen = null }, topInsets = false, atDsd = shown == PLAYBACK_AT_DSD)
                         }
@@ -910,6 +917,8 @@ private const val DEVICE_PAGE = "device:"
 private const val CROSSFEED_PAGE = "crossfeed:"
 // The Level page over the output details; with LEVEL_AS_FILE when bit-perfect (the file's own level)
 private const val LEVEL_PAGE = "level:"
+// A device's equalizer preset, from its page
+private const val PRESET_PAGE = "preset:"
 private const val LEVEL_AS_FILE = "file"
 
 /** Settings › Playback over now playing, opened at its DSD group (the output page's DSD step). */

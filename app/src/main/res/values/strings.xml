@@ -700,7 +700,9 @@
     <string name="label_crossfeed_stereo_only">Stereo only</string>
     <string name="msg_crossfeed">Crossfeed mixes part of each stereo channel into the opposite ear to simulate a speaker-like sound when listening through headphones.</string>
     <string name="msg_crossfeed_bit_perfect">Bypassed while bit-perfect is on: the DAC gets the file unchanged.</string>
-    <string name="desc_eq_set_on_page">Set on the Equalizer page</string>
+    <string name="label_like_other_devices">Same as other devices</string>
+    <string name="msg_device_preset">The preset this device uses when music plays on it. Its values are changed on the Equalizer page while the device plays.</string>
+    <string name="msg_device_preset_eq_off">The equalizer is off: the preset is used once it is switched on.</string>
     <string name="msg_other_formats_mixer">Files in other formats play through the system mixer.</string>
     <string name="msg_connect_for_formats">Connect %s to see the formats it plays bit-perfect.</string>
     <string name="msg_bit_perfect_needs_usb">Bit-perfect output needs a USB audio device.</string>

@@ -748,7 +748,9 @@
     <string name="label_crossfeed_stereo_only">Tylko stereo</string>
     <string name="msg_crossfeed">Crossfeed kieruje część każdego kanału stereo do przeciwnego ucha, aby przy słuchaniu przez słuchawki uzyskać brzmienie zbliżone do głośników.</string>
     <string name="msg_crossfeed_bit_perfect">Pomijany przy włączonym bit-perfect: przetwornik otrzymuje plik bez zmian.</string>
-    <string name="desc_eq_set_on_page">Wybierany na stronie Korektor</string>
+    <string name="label_like_other_devices">Jak pozostałe urządzenia</string>
+    <string name="msg_device_preset">Preset używany, gdy muzyka gra na tym urządzeniu. Jego wartości zmienia się na stronie Korektor, gdy urządzenie gra.</string>
+    <string name="msg_device_preset_eq_off">Korektor jest wyłączony: preset zostanie użyty po jego włączeniu.</string>
     <string name="msg_other_formats_mixer">Pliki w innych formatach są odtwarzane przez mikser systemowy.</string>
     <string name="msg_connect_for_formats">Po podłączeniu urządzenia %s pojawią się tutaj formaty odtwarzane w trybie bit-perfect.</string>
     <string name="msg_bit_perfect_needs_usb">Wyjście bit-perfect wymaga urządzenia audio USB.</string>

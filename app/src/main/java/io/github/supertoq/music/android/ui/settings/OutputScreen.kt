@@ -41,7 +41,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import io.github.supertoq.music.android.MusicApplication
 import io.github.supertoq.music.android.R
+import io.github.supertoq.music.android.equalizer.BuiltInPresets
 import io.github.supertoq.music.android.equalizer.EqualizerState
+import io.github.supertoq.music.android.equalizer.PresetRef
 import io.github.supertoq.music.android.output.Device
 import io.github.supertoq.music.android.playback.AudioOutput
 import io.github.supertoq.music.android.playback.BitPerfectController
@@ -131,6 +133,70 @@ fun CrossfeedScreen(key: String, onBack: () -> Unit, topInsets: Boolean = true) 
             }
         }
         SettingsDescription(stringResource(if (bypassed) R.string.msg_crossfeed_bit_perfect else R.string.msg_crossfeed))
+    }
+}
+
+/**
+ * The equalizer preset of a device not playing now (owner's request 19.12.2026): the Other devices' preset, or one of
+ * its own from the saved presets. Its values are changed on the Equalizer page while the device plays.
+ */
+@Composable
+fun DevicePresetScreen(key: String, onBack: () -> Unit, topInsets: Boolean = true) {
+    val (view, app) = rememberOutputsView()
+    val devices by app.outputs.devices.collectAsStateWithLifecycle()
+    val device = devices.byKey(key)
+    if (device == null) {
+        LaunchedEffect(Unit) { onBack() }
+        return
+    }
+    val state = view.equalizer
+    val own = state.assigned[key]
+    // Read here: the group's rows are built outside composition's reach of these helpers
+    val otherName = presetName(state, state.other)
+    val builtIn = BuiltInPresets.all.map { PresetRef(builtIn = it.id) }.map { it to presetName(state, it) }
+    val saved = state.presets.map { PresetRef(own = it.name) }.map { it to presetName(state, it) }
+    val unsavedName = stringResource(R.string.label_eq_unsaved)
+    val bypassed = device.kind == OutputKind.USB && device.bitPerfect
+    fun choose(ref: PresetRef?) = app.equalizer.update { if (ref == null) it.unassigned(key) else it.assigned(key, ref) }
+    SettingsPage(title = stringResource(R.string.title_equalizer), subtitle = outputName(device.output), onBack = onBack, topInsets = topInsets) {
+        Column(Modifier.selectableGroup()) {
+            SettingsGroup {
+                row { shapes -> PresetChoice(shapes, stringResource(R.string.label_like_other_devices), otherName, own == null) { choose(null) } }
+                // Unsaved settings are only made on the Equalizer page: shown while the device uses them, not to choose
+                if (own?.isUnsaved == true) row { shapes -> PresetChoice(shapes, unsavedName, null, true) {} }
+            }
+        }
+        Column(Modifier.selectableGroup()) {
+            SettingsGroup(stringResource(R.string.title_builtin_presets)) {
+                builtIn.forEach { (ref, name) -> row { shapes -> PresetChoice(shapes, name, null, own == ref) { choose(ref) } } }
+            }
+        }
+        if (saved.isNotEmpty()) Column(Modifier.selectableGroup()) {
+            SettingsGroup(stringResource(R.string.title_your_presets)) {
+                saved.forEach { (ref, name) -> row { shapes -> PresetChoice(shapes, name, null, own == ref) { choose(ref) } } }
+            }
+        }
+        SettingsDescription(
+            when {
+                bypassed -> stringResource(R.string.desc_eq_not_applied_bit_perfect)
+                !state.enabled -> stringResource(R.string.msg_device_preset_eq_off)
+                else -> stringResource(R.string.msg_device_preset)
+            },
+        )
+    }
+}
+
+@Composable
+private fun PresetChoice(shapes: ListItemShapes, name: String, detail: String?, selected: Boolean, onClick: () -> Unit) {
+    SegmentedListItem(
+        selected = selected,
+        onClick = onClick,
+        shapes = shapes,
+        colors = settingsRowColors(),
+        leadingContent = { RadioButton(selected = selected, onClick = null) },
+        supportingContent = detail?.let { { Text(it) } },
+    ) {
+        Text(name)
     }
 }
 
@@ -289,6 +355,8 @@ fun DeviceScreen(
     onOpenEqualizer: (() -> Unit)?,
     /** This device's Crossfeed page. */
     onOpenCrossfeed: () -> Unit,
+    /** The preset page of a device not playing now (the Equalizer page shows the one playing now). */
+    onOpenPreset: () -> Unit,
     snackbars: SnackbarHostState,
     messageScope: CoroutineScope,
     topInsets: Boolean = true,
@@ -355,22 +423,9 @@ fun DeviceScreen(
         if (onOpenEqualizer != null) SettingsGroup(stringResource(R.string.title_equalizer)) {
             row { shapes ->
                 val preset = presetName(view.equalizer, view.equalizer.refFor(key))
-                val supporting = when {
-                    usb && device.bitPerfect -> stringResource(R.string.desc_eq_not_applied_bit_perfect)
-                    !isCurrent -> stringResource(R.string.desc_eq_set_on_page)
-                    else -> null
-                }
-                // The Equalizer page shows the device playing now, so only that device's row leads there
-                if (isCurrent) SettingsNavigationRow(shapes, R.drawable.ic_equalizer, preset, supporting, onClick = onOpenEqualizer)
-                else SegmentedListItem(
-                    onClick = {},
-                    shapes = shapes,
-                    colors = settingsRowColors(),
-                    leadingContent = { RowIcon(R.drawable.ic_equalizer) },
-                    supportingContent = supporting?.let { { Text(it) } },
-                ) {
-                    Text(preset)
-                }
+                val supporting = if (usb && device.bitPerfect) stringResource(R.string.desc_eq_not_applied_bit_perfect) else null
+                // The device playing now to the Equalizer page, which shows its preset; any other to its preset page (owner's request 19.12.2026)
+                SettingsNavigationRow(shapes, R.drawable.ic_equalizer, preset, supporting, onClick = if (isCurrent) onOpenEqualizer else onOpenPreset)
             }
         }
         // Crossfeed, for headphones only; after the equalizer, as in the sound's path. A row to its page, as the equalizer's
