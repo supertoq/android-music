@@ -224,21 +224,9 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                 SheetFollowSlider(sheetFollow, label = stringResource(R.string.title_sheet_follow), onChange = { scope.launch { preferences.setSheetFollow(it) } })
             }
         }
-        // What shows elsewhere in the app, each switched on or off here (owner's request 20.12.2026); for now the
-        // equalizer's own row under Settings › Sound
-        Column(Modifier.padding(top = 16.dp)) {
-            SettingsGroupHeader(stringResource(R.string.title_visibility))
-            ColorSection(title = null, description = null) {
-                CardSwitchRow(
-                    stringResource(R.string.label_equalizer_in_settings),
-                    checked = equalizerInSettings,
-                    onChange = { on -> scope.launch { preferences.setEqualizerInSettings(on) } },
-                )
-            }
-        }
         // Title, artist, album and codec label together, only as far as the player measured room below the cover.
-        // Kept last on this page (owner's decision): what comes later goes above it
-        Column(Modifier.padding(top = 16.dp, bottom = 24.dp)) {
+        // Kept last of the player's groups (owner's decision): what comes later for the player goes above it
+        Column(Modifier.padding(top = 16.dp)) {
             SettingsGroupHeader(stringResource(R.string.title_player_text_size))
             ColorSection(title = null, description = stringResource(R.string.desc_player_text_size)) {
                 val top = textRoom?.coerceAtMost(PLAYER_TEXT_SCALE_RANGE.last)
@@ -255,6 +243,18 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
+        }
+        // What shows elsewhere in the app, each switched on or off here (owner's request 20.12.2026); for now the
+        // equalizer's own row under Settings › Sound. Below the player's groups, as it isn't about the player
+        Column(Modifier.padding(top = 16.dp, bottom = 24.dp)) {
+            SettingsGroupHeader(stringResource(R.string.title_visibility))
+            ColorSection(title = null, description = null) {
+                CardSwitchRow(
+                    stringResource(R.string.label_equalizer_in_settings),
+                    checked = equalizerInSettings,
+                    onChange = { on -> scope.launch { preferences.setEqualizerInSettings(on) } },
+                )
             }
         }
     }
