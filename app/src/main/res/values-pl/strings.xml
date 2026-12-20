@@ -720,11 +720,11 @@
     <string name="msg_output_note">Aplikacja zapamiętuje każde urządzenie, na którym grała muzyka. Każdemu z nich można przypisać własny preset korektora.</string>
     <string name="label_kind_usb">USB</string>
     <string name="label_kind_bluetooth">Bluetooth</string>
+    <string name="label_kind_builtin">Wbudowane</string>
     <string name="state_connected">Podłączone</string>
     <string name="state_connected_lower">podłączone</string>
     <string name="state_not_connected">Niepodłączone</string>
     <string name="state_not_connected_lower">niepodłączone</string>
-    <string name="state_available">Dostępne</string>
     <string name="state_playing_now">Gra teraz</string>
     <string name="state_playing_now_lower">gra teraz</string>
     <string name="desc_kind_state">%1$s, %2$s</string>

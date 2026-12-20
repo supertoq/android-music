@@ -672,11 +672,11 @@
     <string name="msg_output_note">Music remembers every device you play on. Each one can have its own equalizer preset.</string>
     <string name="label_kind_usb">USB</string>
     <string name="label_kind_bluetooth">Bluetooth</string>
+    <string name="label_kind_builtin">Built-in</string>
     <string name="state_connected">Connected</string>
     <string name="state_connected_lower">connected</string>
     <string name="state_not_connected">Not connected</string>
     <string name="state_not_connected_lower">not connected</string>
-    <string name="state_available">Available</string>
     <string name="state_playing_now">Playing now</string>
     <string name="state_playing_now_lower">playing now</string>
     <string name="desc_kind_state">%1$s, %2$s</string>

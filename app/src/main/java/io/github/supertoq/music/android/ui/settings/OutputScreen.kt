@@ -257,7 +257,8 @@ private fun deviceLines(device: Device, view: OutputsView): Pair<String, String?
             stream?.bitPerfect == false -> stringResource(R.string.desc_through_mixer)
             else -> stringResource(R.string.desc_usb_bit_perfect_on)
         }
-        device.kind == OutputKind.SPEAKER -> stringResource(R.string.state_available)
+        // Always there, so neither connected nor not: what it is instead (owner's request 20.12.2026)
+        device.kind == OutputKind.SPEAKER -> stringResource(R.string.label_kind_builtin)
         isCurrent -> kind ?: stringResource(R.string.state_connected)
         device.key in view.connected -> kind?.let { stringResource(R.string.desc_kind_state, it, stringResource(R.string.state_connected_lower)) } ?: stringResource(R.string.state_connected)
         else -> kind?.let { stringResource(R.string.desc_kind_state, it, stringResource(R.string.state_not_connected_lower)) } ?: stringResource(R.string.state_not_connected)
@@ -378,7 +379,8 @@ fun DeviceScreen(
     val kind = kindLabel(device.kind)
     val state = when {
         isCurrent -> R.string.state_playing_now to R.string.state_playing_now_lower
-        device.kind == OutputKind.SPEAKER -> R.string.state_available to R.string.state_available
+        // Built-in when not playing; Playing now alone when it is (owner's decision 20.12.2026)
+        device.kind == OutputKind.SPEAKER -> R.string.label_kind_builtin to R.string.label_kind_builtin
         isConnected -> R.string.state_connected to R.string.state_connected_lower
         else -> R.string.state_not_connected to R.string.state_not_connected_lower
     }
