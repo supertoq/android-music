@@ -738,7 +738,7 @@
     <string name="title_step_in_music">Processing</string>
     <string name="title_step_to_device">To the device</string>
     <string name="label_stage_dsd" translatable="false">DSD</string>
-    <string name="label_stage_level">Level</string>
+    <string name="label_stage_level">Level meter</string>
     <string name="label_level_before_volume">Pre-fader, dBFS</string>
     <string name="label_level_as_file">As in the file</string>
     <string name="label_channel_left">L</string>

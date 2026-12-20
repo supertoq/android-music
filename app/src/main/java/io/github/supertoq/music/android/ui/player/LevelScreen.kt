@@ -58,7 +58,7 @@ import kotlin.math.log10
 import kotlinx.coroutines.delay
 
 /**
- * The Level page, from the output page's Level step (owner's request 19.12.2026): left and right on a dBFS scale, each
+ * The Level meter page, from the output page's Level meter step (owner's request 19.12.2026): left and right on a dBFS scale, each
  * with its peak held for a while as a mark and a number, so it shows whether and by how much it goes over 0 dBFS; the
  * highest peak and how often it went over since the page was opened or reset. Only to look at, measured only while on
  * screen.

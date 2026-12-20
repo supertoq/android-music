@@ -10,7 +10,7 @@ import kotlin.math.abs
  * The level of what goes to the audio device, for the meter on the Output page: the sample peak after ReplayGain, the
  * pre-amp and the equalizer, before the system's volume (1 = 0 dBFS; above it the device's conversion clips). Only read,
  * never changes the sound. Measured only while [enabled] (a page showing it is on screen); otherwise the sink does nothing
- * for it. Left and right are kept apart for the Level page; a mono stream has both the same, more than two channels both
+ * for it. Left and right are kept apart for the Level meter page; a mono stream has both the same, more than two channels both
  * the peak of all. DoP isn't measured (it carries DSD, not sound levels).
  *
  * The sink notes the peaks of short slices of what it hands on, each with the time it will be heard, and now and then
@@ -18,7 +18,7 @@ import kotlin.math.abs
  * frame: so it follows the sound, also while the player leaves the sink alone for a while (its buffer full).
  */
 object LevelMeter {
-    /** The pages showing the level now ([watch], [unwatch]): the Output page, and the Level page over it. */
+    /** The pages showing the level now ([watch], [unwatch]): the Output page, and the Level meter page over it. */
     private val watchers = AtomicInteger()
 
     val enabled: Boolean get() = watchers.get() > 0

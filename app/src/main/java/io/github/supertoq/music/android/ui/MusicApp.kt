@@ -915,7 +915,7 @@ private const val OPEN_WAIT_MS = 5_000L
 /** Before a device's key in the name of a settings page shown over now playing. */
 private const val DEVICE_PAGE = "device:"
 private const val CROSSFEED_PAGE = "crossfeed:"
-// The Level page over the output details; with LEVEL_AS_FILE when bit-perfect (the file's own level)
+// The Level meter page over the output details; with LEVEL_AS_FILE when bit-perfect (the file's own level)
 private const val LEVEL_PAGE = "level:"
 // A device's equalizer preset, from its page
 private const val PRESET_PAGE = "preset:"

@@ -106,7 +106,7 @@ fun OutputPathScreen(
     onOpenEqualizer: () -> Unit,
     /** The crossfeed of a device, by its key: the one playing now. */
     onOpenCrossfeed: (String) -> Unit,
-    /** The Level page; true when the meter shows the file's own level (bit-perfect). */
+    /** The Level meter page; true when the meter shows the file's own level (bit-perfect). */
     onOpenLevel: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
@@ -325,9 +325,9 @@ private fun Stage(shapes: ListItemShapes, @DrawableRes icon: Int, name: String, 
 }
 
 /**
- * The Level step: the meter itself in the circle, in place of an icon. The circle stays neutral, as it doesn't change the
- * sound, and the moving meter tells it isn't off (owner's choice 19.12.2026). Leads to the Level page, with left and
- * right and the peaks held.
+ * The Level meter step: the meter itself in the circle, in place of an icon, with three marks of a scale to its right. The circle
+ * stays neutral, as it doesn't change the sound, and the moving meter tells it isn't off (owner's choice 19.12.2026).
+ * Leads to the Level meter page, with left and right and the peaks held.
  */
 @Composable
 private fun LevelStage(shapes: ListItemShapes, state: String, level: Float, colors: MeterColors, onClick: () -> Unit) {
@@ -337,7 +337,8 @@ private fun LevelStage(shapes: ListItemShapes, state: String, level: Float, colo
         colors = settingsRowColors(),
         leadingContent = {
             Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(width = METER_WIDTH, height = METER_HEIGHT).drawBehind { drawLevelMeter(level, colors) })
+                // The bar and its marks together in the middle of the circle
+                Box(Modifier.size(width = METER_WIDTH + MARK_GAP + MARK_LENGTH, height = METER_HEIGHT).drawBehind { drawLevelMeter(level, colors) })
             }
         },
         trailingContent = { Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) },
@@ -456,16 +457,34 @@ private fun rememberOutputLevel(): MutableFloatState {
     return level
 }
 
-/** The meter's size in the Level step's circle (40 dp): upright, clear of the round edge. */
+/** The meter's size in the Level meter step's circle (40 dp): upright, clear of the round edge. */
 private val METER_WIDTH = 5.dp
 private val METER_HEIGHT = 24.dp
 
+/** The marks to the right of the bar: how far from it, how long and how thick each one is. */
+private val MARK_GAP = 2.dp
+private val MARK_LENGTH = 3.dp
+private val MARK_THICKNESS = 1.dp
+
 /**
- * A bar with round ends filling this box: empty in the timeline's grey, filled from below up to [level],
- * plain up to 0 dBFS and in red above it ([METER_OVER_COLOR]).
+ * Where the marks stand, as shares of the bar's height (owner's request 20.12.2026): the top one at 0 dBFS, where the red
+ * begins, the other two at a third and two thirds of the way up to it. Only to look at: they have no numbers.
+ */
+private val METER_MARKS = listOf(METER_ZERO_AT / 3, METER_ZERO_AT * 2 / 3, METER_ZERO_AT)
+
+/**
+ * A bar with round ends at the left of this box, [METER_WIDTH] wide: empty in the timeline's grey, filled from below up
+ * to [level], plain up to 0 dBFS and in red above it ([METER_OVER_COLOR]); its marks ([METER_MARKS]) to its right, in
+ * the fill's color.
  */
 private fun DrawScope.drawLevelMeter(level: Float, colors: MeterColors) {
-    val width = size.width
+    val width = METER_WIDTH.toPx()
+    val markLeft = width + MARK_GAP.toPx()
+    val markThickness = MARK_THICKNESS.toPx()
+    METER_MARKS.forEach { share ->
+        val y = size.height * (1 - share)
+        drawRect(colors.fill, Offset(markLeft, y - markThickness / 2), Size(MARK_LENGTH.toPx(), markThickness))
+    }
     val radius = CornerRadius(width / 2)
     val top = 0f
     val bottom = size.height

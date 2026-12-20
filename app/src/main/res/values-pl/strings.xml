@@ -788,7 +788,7 @@
     <string name="title_step_file">Plik</string>
     <string name="title_step_in_music">W aplikacji</string>
     <string name="title_step_to_device">Do urządzenia</string>
-    <string name="label_stage_level">Poziom</string>
+    <string name="label_stage_level">Miernik poziomu</string>
     <string name="label_level_before_volume">Przed tłumikiem, dBFS</string>
     <string name="label_level_as_file">Jak w pliku</string>
     <string name="label_channel_left">L</string>
