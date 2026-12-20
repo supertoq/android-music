@@ -85,7 +85,7 @@ import io.github.supertoq.music.android.ui.theme.LocalAccent
 
 /**
  * Output details (SPEC-output-and-grid §A4–§A6): the path of the sound from the file to the device
- * in three steps – File, In Music, To the device – then the system's output switcher. A page over now
+ * in three steps – File, Processing, Output device – then the system's output switcher. A page over now
  * playing, as the equalizer's (owner's decision 23.11.2026, over the SPEC's sheet), with the device
  * playing now under the title. Follows a new
  * track and a new device while open (paused, the last stream, without a line saying so – owner's
@@ -214,7 +214,7 @@ fun OutputPathScreen(
                 }
             }
             if (output != null) {
-                Step(outputIcon(output.kind), stringResource(R.string.title_step_to_device), NodeLook.END, last = true) {
+                Step(outputIcon(output.kind), stringResource(R.string.title_step_output_device), NodeLook.END, last = true) {
                     SettingsGroup {
                         // Only a USB device's page has more to show here – the bit-perfect switch and formats (owner's decision 27.11.2026)
                         val usb = output.kind == OutputKind.USB
