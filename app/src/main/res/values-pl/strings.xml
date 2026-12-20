@@ -496,7 +496,7 @@
     <string name="title_accent_1">Kolor akcentu</string>
     <string name="desc_accent_1">Nadaje swój kolor etykiecie kodeka, krzywej korektora i paskom postępu</string>
     <string name="title_accent_2">Kolor akcentu w „Wyjście”</string>
-    <string name="desc_accent_2">Wyróżnia aktywowane etapy w „Wyjście”</string>
+    <string name="desc_accent_2">Wyróżnia zmiany dźwięku w Wyjściu</string>
     <string name="content_description_accent_custom">Wpisz własny kolor</string>
     <string name="label_accent_hex">Kolor szesnastkowy</string>
     <string name="button_reset_colors">Przywróć kolory</string>
