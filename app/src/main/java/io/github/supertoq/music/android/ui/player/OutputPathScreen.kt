@@ -44,7 +44,9 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -325,9 +327,9 @@ private fun Stage(shapes: ListItemShapes, @DrawableRes icon: Int, name: String, 
 }
 
 /**
- * The Level meter step: the meter itself in the circle, in place of an icon, with three marks of a scale to its right. The circle
- * stays neutral, as it doesn't change the sound, and the moving meter tells it isn't off (owner's choice 19.12.2026).
- * Leads to the Level meter page, with left and right and the peaks held.
+ * The Level meter step: the meter itself in the circle, in place of an icon, lying as the bars of the Level meter page do,
+ * inside a frame it fills. The circle stays neutral, as it doesn't change the sound, and the moving meter tells it isn't
+ * off (owner's choice 19.12.2026). Leads to the Level meter page, with left and right and the peaks held.
  */
 @Composable
 private fun LevelStage(shapes: ListItemShapes, state: String, level: Float, colors: MeterColors, onClick: () -> Unit) {
@@ -337,8 +339,8 @@ private fun LevelStage(shapes: ListItemShapes, state: String, level: Float, colo
         colors = settingsRowColors(),
         leadingContent = {
             Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
-                // The bar and its marks together in the middle of the circle
-                Box(Modifier.size(width = METER_WIDTH + MARK_GAP + MARK_LENGTH, height = METER_HEIGHT).drawBehind { drawLevelMeter(level, colors) })
+                // The bar in the middle of the circle, its frame round it (owner's request 20.12.2026, to try out)
+                Box(Modifier.size(width = METER_BOX_WIDTH, height = METER_BOX_HEIGHT).drawBehind { drawLevelMeter(level, colors) })
             }
         },
         trailingContent = { Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) },
@@ -457,46 +459,72 @@ private fun rememberOutputLevel(): MutableFloatState {
     return level
 }
 
-/** The meter's size in the Level meter step's circle (40 dp): upright, clear of the round edge. */
-private val METER_WIDTH = 5.dp
-private val METER_HEIGHT = 24.dp
-
-/** The marks to the right of the bar: how far from it, how long and how thick each one is. */
-private val MARK_GAP = 2.dp
-private val MARK_LENGTH = 3.dp
-private val MARK_THICKNESS = 1.dp
+/** The meter's size in the Level meter step's circle (40 dp): lying (owner's request 20.12.2026), clear of the round edge. */
+private val METER_LENGTH = 24.dp
+private val METER_THICKNESS = 5.dp
 
 /**
- * Where the marks stand, as shares of the bar's height (owner's request 20.12.2026): the top one at 0 dBFS, where the red
- * begins, the other two at a third and two thirds of the way up to it. Only to look at: they have no numbers.
+ * The frame the bar fills, in place of an empty track (owner's request 20.12.2026, to try out): how far it stands from
+ * the bar, how thick its line is and how round the corners of the U are.
  */
-private val METER_MARKS = listOf(METER_ZERO_AT / 3, METER_ZERO_AT * 2 / 3, METER_ZERO_AT)
+private val FRAME_GAP = 1.5.dp
+private val FRAME_WIDTH = 1.5.dp
+private val FRAME_CORNER = 3.dp
 
 /**
- * A bar with round ends at the left of this box, [METER_WIDTH] wide: empty in the timeline's grey, filled from below up
- * to [level], plain up to 0 dBFS and in red above it ([METER_OVER_COLOR]); its marks ([METER_MARKS]) to its right, in
- * the fill's color.
+ * The frame's form: open at the top like a U (false), or closed round the bar (true). The U was tried first, now the
+ * closed one (owner's decision 20.12.2026).
+ */
+private val FRAME_CLOSED = true
+
+/** The bar in the middle, with its frame round it. */
+private val METER_BOX_WIDTH = METER_LENGTH + (FRAME_GAP + FRAME_WIDTH) * 2
+private val METER_BOX_HEIGHT = METER_THICKNESS + (FRAME_GAP + FRAME_WIDTH) * 2
+
+/**
+ * A bar with round ends in the middle of this box, filled from the left up to [level], plain up to 0 dBFS and in red
+ * beyond it ([METER_OVER_COLOR]); round it the frame in the fill's color, in the form [FRAME_CLOSED] gives, showing the
+ * room the level can fill.
  */
 private fun DrawScope.drawLevelMeter(level: Float, colors: MeterColors) {
-    val width = METER_WIDTH.toPx()
-    val markLeft = width + MARK_GAP.toPx()
-    val markThickness = MARK_THICKNESS.toPx()
-    METER_MARKS.forEach { share ->
-        val y = size.height * (1 - share)
-        drawRect(colors.fill, Offset(markLeft, y - markThickness / 2), Size(MARK_LENGTH.toPx(), markThickness))
+    // White on a dark background, as the fill (owner's request 20.12.2026); the timeline's grey before
+    val frameColor = colors.fill
+    val frameWidth = FRAME_WIDTH.toPx()
+    val inset = frameWidth + FRAME_GAP.toPx()
+    val left = inset
+    val top = inset
+    val length = size.width - inset * 2
+    val thickness = size.height - inset * 2
+    // The frame's line runs along the middle of its width
+    val half = frameWidth / 2
+    val frameStroke = Stroke(width = frameWidth, cap = StrokeCap.Round)
+    if (FRAME_CLOSED) {
+        val frameHeight = size.height - frameWidth
+        drawRoundRect(frameColor, Offset(half, half), Size(size.width - frameWidth, frameHeight), CornerRadius(frameHeight / 2), style = frameStroke)
+    } else {
+        // Down the left side to the bar's top, along the bottom and up the right side: open at the top
+        val frameLeft = half
+        val frameRight = size.width - half
+        val frameBottom = size.height - half
+        val corner = FRAME_CORNER.toPx()
+        val frame = Path().apply {
+            moveTo(frameLeft, top)
+            lineTo(frameLeft, frameBottom - corner)
+            arcTo(Rect(frameLeft, frameBottom - corner * 2, frameLeft + corner * 2, frameBottom), 180f, -90f, false)
+            lineTo(frameRight - corner, frameBottom)
+            arcTo(Rect(frameRight - corner * 2, frameBottom - corner * 2, frameRight, frameBottom), 90f, -90f, false)
+            lineTo(frameRight, top)
+        }
+        drawPath(frame, frameColor, style = frameStroke)
     }
-    val radius = CornerRadius(width / 2)
-    val top = 0f
-    val bottom = size.height
-    val left = 0f
-    drawRoundRect(colors.empty, Offset(left, top), Size(width, bottom - top), radius)
-    val height = (bottom - top) * level
-    if (height < width) return
-    val fillTop = bottom - height
-    val zero = bottom - (bottom - top) * METER_ZERO_AT
-    val fill = Path().apply { addRoundRect(RoundRect(Rect(left, fillTop, left + width, bottom), radius)) }
+    val radius = CornerRadius(thickness / 2)
+    val filled = length * level
+    if (filled < thickness) return
+    val fillEnd = left + filled
+    val zero = left + length * METER_ZERO_AT
+    val fill = Path().apply { addRoundRect(RoundRect(Rect(left, top, fillEnd, top + thickness), radius)) }
     clipPath(fill) {
-        drawRect(colors.fill, Offset(left, maxOf(fillTop, zero)), Size(width, bottom - maxOf(fillTop, zero)))
-        if (fillTop < zero) drawRect(colors.over, Offset(left, fillTop), Size(width, zero - fillTop))
+        drawRect(colors.fill, Offset(left, top), Size(minOf(fillEnd, zero) - left, thickness))
+        if (fillEnd > zero) drawRect(colors.over, Offset(zero, top), Size(fillEnd - zero, thickness))
     }
 }

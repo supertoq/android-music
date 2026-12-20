@@ -165,6 +165,13 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
     private var tappedTimeUs = C.TIME_UNSET
 
     /**
+     * Whether the sink plays, between [play] and [pause] or [reset]. The player hands buffers on while paused too, about
+     * once a second: the meter's clock is only set while playing, or it would run on from the paused position each time
+     * and show the same second over and over.
+     */
+    private var playing = false
+
+    /**
      * Which track each stream is, by its offset: noted by a renderer as its decoder starts reading the stream, taken
      * when the stream's first sample reaches the output (the decoder reads ahead, so the two moments differ by
      * everything still buffered). Both audio renderers (the phone's decoders, Music's ALAC) share this sink.
@@ -330,7 +337,7 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
 
     /** Where playing has got to, for the meter's clock (it works out the moment heard at each frame from it). */
     private fun meter() {
-        if (!LevelMeter.enabled) return
+        if (!LevelMeter.enabled || !playing) return
         val position = super.getCurrentPositionUs(false)
         if (position != AudioSink.CURRENT_POSITION_NOT_SET) LevelMeter.clock(position)
     }
@@ -339,12 +346,14 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
         // Play on a stream the guard muted: stopped and said again
         invalidSaid = false
         super.play()
+        playing = true
         // The clock from before the pause would run ahead: it waits for the sink's position
         LevelMeter.stopClock()
     }
 
     override fun pause() {
         super.pause()
+        playing = false
         LevelMeter.stopClock()
     }
 
@@ -368,6 +377,7 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
         clearPending()
         LevelMeter.clear()
         tappedTimeUs = C.TIME_UNSET
+        playing = false
         super.reset()
     }
 
