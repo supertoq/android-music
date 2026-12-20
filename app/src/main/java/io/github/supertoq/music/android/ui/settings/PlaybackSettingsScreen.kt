@@ -70,8 +70,8 @@ private fun ReplayGainMode.description(): Int = when (this) {
 }
 
 /**
- * Settings › Playback (SPEC §11.4): ReplayGain mode, the volume options it uses, the PCM rate for DSD, soft Pause and
- * Play, Protection (invalid audio muted) and play counts.
+ * Settings › Playback (SPEC §11.4): ReplayGain mode; Audio signal with the pre-amp and clipping prevention ReplayGain
+ * uses, soft Pause and Play and Pause on invalid audio; the PCM rate for DSD and play counts.
  *
  * @param atDsd Opens scrolled to the DSD group, from the output page's DSD step (owner's decision 27.11.2026)
  */
@@ -90,7 +90,7 @@ fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd:
     val groupLabel = stringResource(R.string.title_replaygain)
     val scrollState = rememberScrollState()
     var dsdTop by remember { mutableIntStateOf(-1) }
-    // The Volume group above DSD shows only once the settings say ReplayGain is on: scroll after they came and the page was laid out with them
+    // The Audio signal group above DSD gains Pre-amp and Prevent clipping once the settings say ReplayGain is on: scroll after they came and the page was laid out with them
     if (atDsd) {
         LaunchedEffect(loaded != null) {
             if (loaded == null) return@LaunchedEffect
@@ -119,7 +119,7 @@ fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd:
             }
         }
         // Preamp and clipping only with ReplayGain on; soft pause and the guard always
-        SettingsGroup(stringResource(R.string.title_volume)) {
+        SettingsGroup(stringResource(R.string.title_audio_signal)) {
             if (settings.mode != ReplayGainMode.OFF) {
                 row { shapes -> PreampRow(shapes, settings.preampDb) { db -> scope.launch { preferences.setPreamp(db) } } }
                 row { shapes ->

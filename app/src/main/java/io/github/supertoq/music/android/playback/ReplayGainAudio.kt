@@ -132,7 +132,7 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
     @Volatile var crossfeed = Crossfeed.OFF
 
     /**
-     * Settings › Playback › Protection: a float stream whose samples can't be audio (SampleGuard) is muted from
+     * Settings › Playback › Audio signal › Pause on invalid audio: a float stream whose samples can't be audio (SampleGuard) is muted from
      * that buffer on, until the next stream, and [onInvalidAudio] says so (playback thread): once, and again after
      * every Play, so nothing goes on playing silently.
      */

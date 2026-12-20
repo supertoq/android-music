@@ -251,7 +251,7 @@
     <string name="desc_rg_album">Keeps the loudness differences between an album’s tracks</string>
     <string name="label_rg_auto">Automatic</string>
     <string name="desc_rg_auto">As “Album” when playing in order, as “Track” otherwise</string>
-    <string name="title_volume">Level</string>
+    <string name="title_audio_signal">Audio signal</string>
     <string name="label_preamp">Pre-amp for files without tags</string>
     <string name="desc_preamp">For files without ReplayGain tags</string>
     <string name="label_db">%s dB</string>

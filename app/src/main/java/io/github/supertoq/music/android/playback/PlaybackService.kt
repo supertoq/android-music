@@ -237,7 +237,7 @@ class PlaybackService : MediaSessionService() {
         scope.launch {
             (application as MusicApplication).preferences.softPause.collect { softPause = it }
         }
-        // Settings › Playback › Protection: a decoder's invalid audio, muted by the sink: playback stops there and says why
+        // Settings › Playback › Audio signal › Pause on invalid audio: a decoder's invalid audio, muted by the sink: playback stops there and says why
         scope.launch {
             (application as MusicApplication).preferences.sampleGuard.collect { gainSink.sampleGuard = it }
         }

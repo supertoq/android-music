@@ -5,7 +5,7 @@ import java.nio.ByteOrder
 import kotlin.math.abs
 
 /**
- * Settings › Playback › Protection: whether a decoder's float samples can be audio at all. A decoder that
+ * Settings › Playback › Audio signal › Pause on invalid audio: whether a decoder's float samples can be audio at all. A decoder that
  * delivers other samples than it says (integers marked as float) gives values no audio has: not a number, endless,
  * or far beyond full scale. Played, they are loud noise; through the equalizer, a single one silences its filters
  * for good. Pure Kotlin, unit-tested.

@@ -112,7 +112,7 @@ data class BackupSettings(
         val countPlays: Boolean? = null,
         /** Whether Pause and Play fade softly; absent in backups from before the switch. */
         val softPause: Boolean? = null,
-        /** Whether a decoder's invalid audio is muted (Protection); absent in backups from before the switch. */
+        /** Whether a decoder's invalid audio is muted (Pause on invalid audio); absent in backups from before the switch. */
         val muteInvalidAudio: Boolean? = null,
     )
 }
