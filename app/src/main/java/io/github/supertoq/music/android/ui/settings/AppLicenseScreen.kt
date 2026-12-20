@@ -111,7 +111,8 @@ private fun AttributionNotice() {
             Text(stringResource(R.string.msg_license_attribution_origin), style = MaterialTheme.typography.bodyMedium)
             Text(link, style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.msg_license_attribution_rights), style = MaterialTheme.typography.bodyMedium)
-            Text(stringResource(R.string.msg_license_attribution_changes), style = MaterialTheme.typography.bodyMedium)
+            // The fork's own address, as About shows it: the original's link above would otherwise read as the one meant
+            Text(stringResource(R.string.msg_license_attribution_changes, SOURCE_ADDRESS), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
