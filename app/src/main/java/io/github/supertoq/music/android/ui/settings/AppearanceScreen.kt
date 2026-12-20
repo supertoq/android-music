@@ -176,8 +176,9 @@ fun AppearanceScreen(onBack: () -> Unit) {
 }
 
 /**
- * Settings › UI and behavior: where the codec label stands, how the Now playing sheet follows the finger, the decoder
- * in Track details, and Visibility: what else shows in the app; on the same cards as Theming.
+ * Settings › UI and behavior: where the codec label stands, the seek bar, how the Now playing sheet follows the finger,
+ * and Visibility: what else shows in the app; on the same cards as Theming. The decoder, once switched on here for Track
+ * details, shows on the Output page's File step and File page for good (owner's decision 20.12.2026).
  */
 @Composable
 fun DisplayBehaviorScreen(onBack: () -> Unit) {
@@ -188,7 +189,6 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
     val formatOpacity by preferences.formatLabelOpacity.collectAsStateWithLifecycle(FORMAT_LABEL_OPACITY_DEFAULT)
     val textScale by preferences.playerTextScale.collectAsStateWithLifecycle(PLAYER_TEXT_SCALE_RANGE.first)
     val textRoom by preferences.playerTextRoom.collectAsStateWithLifecycle(null)
-    val decoderDetails by preferences.decoderDetails.collectAsStateWithLifecycle(false)
     val seekBarAccent by preferences.seekBarAccent.collectAsStateWithLifecycle(false)
     val equalizerInSettings by preferences.equalizerInSettings.collectAsStateWithLifecycle(false)
     SettingsPage(title = stringResource(R.string.title_settings_display_behavior), onBack = onBack) {
@@ -209,14 +209,6 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
-        }
-        // What Track details (TrackDetailsScreen) shows beyond the file, its format, tags and ReplayGain
-        Column(Modifier.padding(top = 16.dp)) {
-            SettingsGroupHeader(stringResource(R.string.title_track_details))
-            ColorSection(title = null, description = null) {
-                CardSwitchRow(stringResource(R.string.desc_decoder_details), checked = decoderDetails, onChange = { on -> scope.launch { preferences.setDecoderDetails(on) } })
-            }
-            SettingsNote(stringResource(R.string.msg_track_details_where), modifier = Modifier.padding(top = 8.dp))
         }
         // The player's seek bar
         Column(Modifier.padding(top = 16.dp)) {

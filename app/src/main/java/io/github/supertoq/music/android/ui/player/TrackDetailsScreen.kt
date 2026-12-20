@@ -24,16 +24,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.media3.common.C
 import java.text.DateFormat
 import java.text.NumberFormat
 import java.util.Date
-import io.github.supertoq.music.android.MusicApplication
 import io.github.supertoq.music.android.R
-import io.github.supertoq.music.android.playback.DecoderDiagnostics
+import io.github.supertoq.music.android.data.Track
 import io.github.supertoq.music.android.ui.components.SettingsGroup
 import io.github.supertoq.music.android.ui.components.SettingsGroupScope
-import io.github.supertoq.music.android.ui.components.SettingsNote
 import io.github.supertoq.music.android.ui.components.SettingsPage
 import io.github.supertoq.music.android.ui.components.formatDuration
 
@@ -49,22 +46,8 @@ fun TrackDetailsScreen(viewModel: PlayerViewModel, onBack: () -> Unit) {
         // SettingsPage draws its own status-bar inset through its top bar; here the overlay already did
         SettingsPage(title = stringResource(R.string.title_track_details), onBack = onBack, topInsets = false) {
             val shown = track ?: return@SettingsPage
-            val folder by remember(shown.folderUri) { viewModel.folderName(shown.folderUri) }.collectAsStateWithLifecycle(null)
-            val context = LocalContext.current
             val locale = LocalConfiguration.current.locales[0]
-            SettingsGroup(stringResource(R.string.title_details_file)) {
-                detail(R.string.label_details_folder, folder)
-                detail(R.string.label_details_path, shown.relativePath)
-                detail(R.string.label_details_size, Formatter.formatShortFileSize(context, shown.size))
-                detail(R.string.label_details_modified, shown.lastModified.takeIf { it > 0 }?.let { DateFormat.getDateInstance(DateFormat.MEDIUM, locale).format(Date(it)) })
-            }
-            val codec = if (shown.bitsPerSample != null) "${techLabel(shown)}, ${channelsText(shown.channels)}" else "${codecName(shown.codec)}, ${channelsText(shown.channels)}"
-            val bitrate = shown.bitrateKbps?.let { stringResource(R.string.label_tech_kbps, NumberFormat.getIntegerInstance(locale).format(it)) }
-            SettingsGroup(stringResource(R.string.title_details_format)) {
-                detail(R.string.label_details_codec, codec)
-                detail(R.string.label_details_bitrate, bitrate)
-                detail(R.string.label_details_duration, shown.durationMs.takeIf { it > 0 }?.let(::formatDuration))
-            }
+            FileAndFormatGroups(shown, viewModel)
             val of = @Composable { n: Int?, total: Int? -> n?.let { if (total != null) stringResource(R.string.label_of, it, total) else it.toString() } }
             val trackOf = of(shown.trackNumber, shown.trackTotal)
             val discOf = of(shown.discNumber, shown.discTotal)
@@ -96,61 +79,43 @@ fun TrackDetailsScreen(viewModel: PlayerViewModel, onBack: () -> Unit) {
                     detail(R.string.label_details_album_peak, shown.albumPeak?.let { peak.format(it) })
                 }
             }
-            // Settings › UI and behavior › Decoder details
-            val app = context.applicationContext as MusicApplication
-            val decoderDetails by app.preferences.decoderDetails.collectAsStateWithLifecycle(false)
-            if (decoderDetails) DecoderGroup()
         }
     }
     }
 }
 
 /**
- * Settings › UI and behavior › Decoder details: the decoder of what last reached Music's audio path, what it declared, what
- * arrived, and whether the sample guard muted it.
+ * The file and its format, as Track details and the File page (FileScreen) both show them: where the file lies, how
+ * large it is and when it changed; its codec, bitrate and length.
  */
 @Composable
-private fun DecoderGroup() {
-    val info by DecoderDiagnostics.state.collectAsStateWithLifecycle()
-    val arrived = info.encoding != C.ENCODING_INVALID
-    val name = if (arrived) info.decoder ?: stringResource(R.string.label_decoder_none) else null
-    val declared = info.declared?.let { encodingText(it) } ?: stringResource(R.string.label_decoder_declared_nothing)
-    val received = if (arrived) stringResource(R.string.label_decoder_received, encodingText(info.encoding), sampleRateText(info.sampleRate), channelsText(info.channels)) else null
-    val muted = if (info.invalid) stringResource(R.string.label_invalid_audio_muted) else null
-    val nothingYet = stringResource(R.string.msg_decoder_nothing_yet)
-    SettingsGroup(stringResource(R.string.title_details_decoder)) {
-        if (!arrived) {
-            row { shapes -> DetailRow(shapes, nothingYet, null) }
-        } else {
-            detail(R.string.label_details_decoder_name, name)
-            // Music's audio path takes the samples as they come when there is no decoder: nothing declared then
-            if (info.decoder != null) detail(R.string.label_details_decoder_declared, declared)
-            detail(R.string.label_details_decoder_received, received)
-            detail(R.string.label_details_invalid_audio, muted)
-        }
+internal fun FileAndFormatGroups(shown: Track, viewModel: PlayerViewModel) {
+    val folder by remember(shown.folderUri) { viewModel.folderName(shown.folderUri) }.collectAsStateWithLifecycle(null)
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    SettingsGroup(stringResource(R.string.title_details_file)) {
+        detail(R.string.label_details_folder, folder)
+        detail(R.string.label_details_path, shown.relativePath)
+        detail(R.string.label_details_size, Formatter.formatShortFileSize(context, shown.size))
+        detail(R.string.label_details_modified, shown.lastModified.takeIf { it > 0 }?.let { DateFormat.getDateInstance(DateFormat.MEDIUM, locale).format(Date(it)) })
     }
-    SettingsNote(stringResource(R.string.msg_decoder_details))
-}
-
-/** "16 bit integer", "32 bit float": a C.ENCODING_PCM_* value as words. */
-@Composable
-private fun encodingText(encoding: Int): String = when (encoding) {
-    C.ENCODING_PCM_FLOAT -> stringResource(R.string.label_pcm_float)
-    C.ENCODING_PCM_8BIT -> stringResource(R.string.label_pcm_integer, 8)
-    C.ENCODING_PCM_16BIT -> stringResource(R.string.label_pcm_integer, 16)
-    C.ENCODING_PCM_24BIT -> stringResource(R.string.label_pcm_integer, 24)
-    C.ENCODING_PCM_32BIT -> stringResource(R.string.label_pcm_integer, 32)
-    else -> stringResource(R.string.label_pcm_other, encoding)
+    val codec = if (shown.bitsPerSample != null) "${techLabel(shown)}, ${channelsText(shown.channels)}" else "${codecName(shown.codec)}, ${channelsText(shown.channels)}"
+    val bitrate = shown.bitrateKbps?.let { stringResource(R.string.label_tech_kbps, NumberFormat.getIntegerInstance(locale).format(it)) }
+    SettingsGroup(stringResource(R.string.title_details_format)) {
+        detail(R.string.label_details_codec, codec)
+        detail(R.string.label_details_bitrate, bitrate)
+        detail(R.string.label_details_duration, shown.durationMs.takeIf { it > 0 }?.let(::formatDuration))
+    }
 }
 
 /** A row only when there's a value: missing fields are left out (SPEC §9.5). */
-private fun SettingsGroupScope.detail(label: Int, value: String?) {
+internal fun SettingsGroupScope.detail(label: Int, value: String?) {
     if (value.isNullOrEmpty()) return
     row { shapes -> DetailRow(shapes, stringResource(label), value) }
 }
 
 @Composable
-private fun DetailRow(shapes: ListItemShapes, label: String, value: String?) {
+internal fun DetailRow(shapes: ListItemShapes, label: String, value: String?) {
     Surface(shape = shapes.shape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             if (value == null) {

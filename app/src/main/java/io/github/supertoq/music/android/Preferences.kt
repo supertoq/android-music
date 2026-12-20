@@ -281,7 +281,6 @@ class Preferences(private val context: Context) {
                 appIcon = prefs[appIconKey] ?: AppIcon.current(context).name,
                 codecLabelOpacity = prefs[formatLabelOpacityKey],
                 sheetFollow = prefs[sheetFollowKey],
-                decoderDetails = prefs[decoderDetailsKey],
                 seekBarAccent = prefs[seekBarAccentKey],
                 equalizerInSettings = prefs[equalizerInSettingsKey],
             ),
@@ -313,7 +312,6 @@ class Preferences(private val context: Context) {
         val sheetFollowBefore = if (backup.appearance == null) prefs[sheetFollowKey] else null
         val formatLabelOpacityBefore = if (backup.appearance == null) prefs[formatLabelOpacityKey] else null
         val appIconBefore = if (backup.appearance?.appIcon == null) prefs[appIconKey] else null
-        val decoderDetailsBefore = if (backup.appearance == null) prefs[decoderDetailsKey] else null
         val seekBarAccentBefore = if (backup.appearance == null) prefs[seekBarAccentKey] else null
         val equalizerInSettingsBefore = if (backup.appearance == null) prefs[equalizerInSettingsKey] else null
         // A backup carries the lyrics switch, text size and opacity (each only once it was added): what it lacks is left as it is,
@@ -337,7 +335,6 @@ class Preferences(private val context: Context) {
         sheetFollowBefore?.let { prefs[sheetFollowKey] = it }
         formatLabelOpacityBefore?.let { prefs[formatLabelOpacityKey] = it }
         appIconBefore?.let { prefs[appIconKey] = it }
-        decoderDetailsBefore?.let { prefs[decoderDetailsKey] = it }
         seekBarAccentBefore?.let { prefs[seekBarAccentKey] = it }
         equalizerInSettingsBefore?.let { prefs[equalizerInSettingsKey] = it }
         backup.appearance?.let { appearance ->
@@ -348,7 +345,6 @@ class Preferences(private val context: Context) {
             appearance.sheetFollow?.takeIf { it in SHEET_FOLLOW_STEPS }?.let { prefs[sheetFollowKey] = it }
             appearance.appIcon?.takeIf { name -> LauncherIcon.entries.any { it.name == name } }?.let { prefs[appIconKey] = it }
             appearance.codecLabelOpacity?.takeIf { it in FORMAT_LABEL_OPACITY_RANGE }?.let { prefs[formatLabelOpacityKey] = it }
-            appearance.decoderDetails?.let { prefs[decoderDetailsKey] = it }
             appearance.seekBarAccent?.let { prefs[seekBarAccentKey] = it }
             appearance.equalizerInSettings?.let { prefs[equalizerInSettingsKey] = it }
         }
@@ -479,16 +475,6 @@ class Preferences(private val context: Context) {
     val sampleGuard: Flow<Boolean> = context.settings.data.map { prefs -> prefs[sampleGuardKey] ?: true }
 
     suspend fun setSampleGuard(on: Boolean) = context.settings.edit { it[sampleGuardKey] = on }
-
-    private val decoderDetailsKey = booleanPreferencesKey("dev_decoder_details")
-
-    /**
-     * Settings › UI and behavior › Decoder details (off by default): Track details shows which decoder delivered what plays,
-     * and what it delivered.
-     */
-    val decoderDetails: Flow<Boolean> = context.settings.data.map { prefs -> prefs[decoderDetailsKey] ?: false }
-
-    suspend fun setDecoderDetails(on: Boolean) = context.settings.edit { it[decoderDetailsKey] = on }
 
     private val seekBarAccentKey = booleanPreferencesKey("seek_bar_accent")
 

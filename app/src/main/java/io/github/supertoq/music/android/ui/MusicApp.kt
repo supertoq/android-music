@@ -132,6 +132,7 @@ import io.github.supertoq.music.android.ui.library.LocalStarring
 import io.github.supertoq.music.android.ui.library.PlaylistActionsHost
 import io.github.supertoq.music.android.ui.library.PlaylistScreen
 import io.github.supertoq.music.android.ui.library.Starring
+import io.github.supertoq.music.android.ui.player.FileScreen
 import io.github.supertoq.music.android.ui.player.LevelScreen
 import io.github.supertoq.music.android.ui.player.MiniPlayer
 import io.github.supertoq.music.android.ui.player.NowPlayingScreen
@@ -209,7 +210,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     // Opened from a device's page rather than the output page
     var equalizerForDevice by rememberSaveable { mutableStateOf(false) }
     // A settings page shown over now playing: "output" or "playback" (from a chip), PLAYBACK_AT_DSD (the output page's DSD step), DEVICE_PAGE + key,
-    // CROSSFEED_PAGE + key, LEVEL_PAGE
+    // CROSSFEED_PAGE + key, LEVEL_PAGE, FILE_PAGE
     var settingsOpen by rememberSaveable { mutableStateOf<String?>(null) }
     var queueOpen by rememberSaveable { mutableStateOf(false) }
     // The output details over now playing, from the volume bar (SPEC-output-and-grid §A4, a page as the equalizer's)
@@ -815,6 +816,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                                 onOpenEqualizer = { equalizerForDevice = false; equalizerOpen = true },
                                 onOpenCrossfeed = { key -> crossfeedFromDevice = false; settingsOpen = CROSSFEED_PAGE + key },
                                 onOpenLevel = { asFile -> settingsOpen = LEVEL_PAGE + if (asFile) LEVEL_AS_FILE else "" },
+                                onOpenFile = { dop -> settingsOpen = FILE_PAGE + if (dop) FILE_AS_DOP else "" },
                             )
                         }
                     }
@@ -861,6 +863,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                             else if (shown != null && shown.startsWith(CROSSFEED_PAGE)) CrossfeedScreen(shown.removePrefix(CROSSFEED_PAGE), onBack = { leaveSettings() }, topInsets = false)
                             else if (shown != null && shown.startsWith(PRESET_PAGE)) DevicePresetScreen(shown.removePrefix(PRESET_PAGE), onBack = { leaveSettings() }, topInsets = false)
                             else if (shown != null && shown.startsWith(LEVEL_PAGE)) LevelScreen(asFile = shown == LEVEL_PAGE + LEVEL_AS_FILE, onBack = { leaveSettings() }, topInsets = false)
+                            else if (shown != null && shown.startsWith(FILE_PAGE)) FileScreen(playerModel, dop = shown == FILE_PAGE + FILE_AS_DOP, onBack = { leaveSettings() }, topInsets = false)
                             else PlaybackSettingsScreen(onBack = { settingsOpen = null }, topInsets = false, atDsd = shown == PLAYBACK_AT_DSD)
                         }
                     }
@@ -920,6 +923,9 @@ private const val LEVEL_PAGE = "level:"
 // A device's equalizer preset, from its page
 private const val PRESET_PAGE = "preset:"
 private const val LEVEL_AS_FILE = "file"
+// The File page over the output details, from its File step; with FILE_AS_DOP when a DSD file goes on as DoP
+private const val FILE_PAGE = "file:"
+private const val FILE_AS_DOP = "dop"
 
 /** Settings › Playback over now playing, opened at its DSD group (the output page's DSD step). */
 private const val PLAYBACK_AT_DSD = "playback:dsd"

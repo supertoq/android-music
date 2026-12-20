@@ -40,7 +40,7 @@ internal class AlacRenderer(
         return AlacMediaDecoder(config, format.maxInputSize)
     }
 
-    // Settings › UI and behavior › Decoder details: Music's own decoder, which delivers what it declares
+    // For the Output page's File step and File page: Music's own decoder, which delivers what it declares
     override fun getOutputFormat(decoder: AlacMediaDecoder): Format =
         decoder.config.pcmFormat().also { DecoderDiagnostics.decoder(decoder.name, it.pcmEncoding) }
 
@@ -90,7 +90,9 @@ internal class AlacMediaDecoder(val config: AlacConfig, maxInputSize: Int) :
         setInitialInputBufferSize(if (maxInputSize != Format.NO_VALUE) maxInputSize else outputSize + INPUT_SLACK)
     }
 
-    override fun getName() = "io.github.supertoq.music.android.alac"
+    // HKr's own decoder, under the name he gave it (sh.hnet.music.alac), as Android names its decoders: kept apart from
+    // one built here later (owner's decision 20.12.2026)
+    override fun getName() = "sh.hnet.music.alac.decoder"
 
     override fun createInputBuffer() = DecoderInputBuffer(DecoderInputBuffer.BUFFER_REPLACEMENT_MODE_NORMAL)
 

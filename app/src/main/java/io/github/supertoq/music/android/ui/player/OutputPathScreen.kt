@@ -59,6 +59,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.media3.common.C
 import kotlin.math.log10
 import kotlinx.coroutines.delay
 import io.github.supertoq.music.android.MusicApplication
@@ -68,6 +69,7 @@ import io.github.supertoq.music.android.playback.AppliedGain
 import io.github.supertoq.music.android.playback.AudioOutput
 import io.github.supertoq.music.android.playback.Crossfeed
 import io.github.supertoq.music.android.playback.CurrentOutput
+import io.github.supertoq.music.android.playback.DecoderDiagnostics
 import io.github.supertoq.music.android.playback.LevelMeter
 import io.github.supertoq.music.android.playback.OutputKind
 import io.github.supertoq.music.android.playback.SoundPath
@@ -110,9 +112,12 @@ fun OutputPathScreen(
     onOpenCrossfeed: (String) -> Unit,
     /** The Level meter page; true when the meter shows the file's own level (bit-perfect). */
     onOpenLevel: (Boolean) -> Unit,
+    /** The File page; true when a DSD file goes on as DoP. */
+    onOpenFile: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as MusicApplication
+    val decoding by DecoderDiagnostics.state.collectAsStateWithLifecycle()
     val outputs by app.outputs.system.collectAsStateWithLifecycle()
     val devices by app.outputs.devices.collectAsStateWithLifecycle()
     val stream by app.bitPerfect.stream.collectAsStateWithLifecycle()
@@ -165,8 +170,19 @@ fun OutputPathScreen(
                 Step(R.drawable.ic_audio_file, stringResource(R.string.title_step_file), NodeLook.END) {
                     SettingsGroup {
                         row { shapes ->
-                            // The codec in the first accent, as the codec label has it
-                            SegmentedListItem(onClick = {}, shapes = shapes, colors = settingsRowColors()) { Text(fileText(details), color = LocalAccent.current) }
+                            // The codec in the first accent, as the codec label has it; below it, how the file becomes samples, in
+                            // place of Track details' decoder switch (owner's decision 20.12.2026). Leads to the File page
+                            val dop = path.dsd is SoundPath.Dsd.AsDop
+                            val method = decodingMethod(details, dop, decoding)
+                            SegmentedListItem(
+                                onClick = { onOpenFile(dop) },
+                                shapes = shapes,
+                                colors = settingsRowColors(),
+                                trailingContent = { Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) },
+                                supportingContent = method?.let { { Text(it) } },
+                            ) {
+                                Text(fileText(details), color = LocalAccent.current)
+                            }
                         }
                     }
                 }
@@ -364,6 +380,19 @@ private fun fileText(details: Track): String {
     val chip = techLabel(details)
     val lossy = details.codec != AudioCodec.DSD && details.bitsPerSample == null && details.sampleRate > 0
     return if (lossy) stringResource(R.string.label_stream_format, chip, sampleRateText(details.sampleRate)) else chip
+}
+
+/**
+ * How the file becomes samples (owner's request 20.12.2026), for the File step and the File page: the decoder's name as
+ * the phone (or Music) calls it, or what Music does itself – reads PCM as it is, turns DSD into PCM, or hands DSD on as
+ * DoP ([dop]). Null until a stream reached Music's audio path, but for DSD, whose method the settings tell. What last
+ * reached the audio path: with gapless playback, the next track's already, at the very end of one.
+ */
+@Composable
+internal fun decodingMethod(details: Track, dop: Boolean, info: DecoderDiagnostics.Info): String? = when {
+    details.codec == AudioCodec.DSD -> stringResource(if (dop) R.string.label_method_dop else R.string.label_method_dsd_to_pcm)
+    info.encoding == C.ENCODING_INVALID -> null
+    else -> info.decoder ?: stringResource(R.string.label_method_direct_read)
 }
 
 @Composable
