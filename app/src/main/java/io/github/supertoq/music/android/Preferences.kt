@@ -44,7 +44,7 @@ const val LYRICS_STEP = 0.1f
 fun lyricsStep(value: Float, range: ClosedFloatingPointRange<Float>): Float =
     (Math.round(value / LYRICS_STEP) / (1f / LYRICS_STEP)).coerceIn(range)
 
-/** Settings › UI and behavior › Now playing sheet: 1 soft … 5 exact. */
+/** Settings › UI and behavior › Now playing swipe: 1 soft … 5 exact. */
 val SHEET_FOLLOW_STEPS = 1..5
 const val SHEET_FOLLOW_DEFAULT = 3
 

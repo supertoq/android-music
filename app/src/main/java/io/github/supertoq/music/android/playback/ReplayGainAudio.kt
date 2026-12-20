@@ -128,7 +128,7 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
     /** What the equalizer applies, or null while it is off (SPEC-equalizer §11.1: after ReplayGain). */
     @Volatile var equalizer: EqSettings? = null
 
-    /** The crossfeed of the device playing now (Settings › Output › the device): after the equalizer, stereo only. */
+    /** The crossfeed of the device playing now (Settings › Devices › the device): after the equalizer, stereo only. */
     @Volatile var crossfeed = Crossfeed.OFF
 
     /**

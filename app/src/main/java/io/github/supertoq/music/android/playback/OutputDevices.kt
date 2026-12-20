@@ -11,7 +11,10 @@ data class OutputFormat(val sampleRate: Int, val bits: Int, val float: Boolean, 
 data class OutputFormatGroup(val bits: Int, val float: Boolean, val channels: Int, val sampleRates: List<Int>)
 
 object OutputDevices {
-    /** [formats] by sample size and channels (widest first), each with its rates in ascending order. */
+    /**
+     * [formats] by sample size and channels: fewest channels first, then the smaller sample size, integer before float;
+     * each with its rates in ascending order.
+     */
     fun grouped(formats: List<OutputFormat>): List<OutputFormatGroup> =
         formats.groupBy { Triple(it.bits, it.float, it.channels) }
             .map { (key, list) -> OutputFormatGroup(key.first, key.second, key.third, list.map { it.sampleRate }.distinct().sorted()) }

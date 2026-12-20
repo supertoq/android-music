@@ -90,7 +90,7 @@ import io.github.supertoq.music.android.ui.theme.LocalAccent
  * decision); color marks what changes the sound (§A5.2).
  *
  * @param details Null with an empty queue: only the device and the switcher show
- * @param onOpenDevice A USB device's page in Settings › Output, by its key (without its Equalizer group)
+ * @param onOpenDevice A USB device's page in Settings › Devices, by its key (without its Equalizer group)
  */
 @Composable
 fun OutputPathScreen(
@@ -240,7 +240,7 @@ fun OutputPathScreen(
                     }
                 }
             }
-            // Gone once the system had no switcher to show, as on the Output page
+            // Gone once the system had no switcher to show, as on the Devices page
             var switcher by remember { mutableStateOf(true) }
             if (switcher) {
                 Spacer(Modifier.height(16.dp))

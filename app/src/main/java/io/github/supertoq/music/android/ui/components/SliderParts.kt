@@ -42,7 +42,7 @@ fun RingThumb(enabled: Boolean = true, height: Dp = 44.dp, dot: Boolean = false)
 /**
  * The thick line of these sliders: the track at 16 dp, as the equalizer draws it. No tick marks for the steps of a
  * stepped slider (the volume's): with that many they would run together into a line of their own along the track.
- * Only a slider with a few coarse steps (Now playing sheet, the lyrics' text size and opacity) shows them: [stops]
+ * Only a slider with a few coarse steps (Now playing swipe, the lyrics' text size and opacity) shows them: [stops]
  * small dots, one at each place it snaps to, the end ones in the middle of the track's round ends.
  *
  * [range] is the slider's value range (the state doesn't hand it out). Drawn here instead of by SliderDefaults.Track:

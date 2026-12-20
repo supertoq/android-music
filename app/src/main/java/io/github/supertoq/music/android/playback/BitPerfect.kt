@@ -160,7 +160,7 @@ class BitPerfectController(context: Context) {
     data class Stream(val bitPerfect: Boolean, val bits: Int, val sampleRate: Int, val refusal: Refusal? = null)
 
     private val _stream = MutableStateFlow<Stream?>(null)
-    /** For the Output pages; null when nothing was opened for a device with the switch on. */
+    /** For the Devices pages and the Output page; null when nothing was opened for a device with the switch on. */
     val stream: StateFlow<Stream?> = _stream.asStateFlow()
 
     /** The stream last refused although the device's switch is on, to say why it plays through the mixer. */

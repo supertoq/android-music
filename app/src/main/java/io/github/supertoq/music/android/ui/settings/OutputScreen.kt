@@ -222,7 +222,7 @@ private fun kindLabel(kind: OutputKind): String? = when (kind) {
 fun streamText(bits: Int, sampleRate: Int): String =
     stringResource(R.string.label_stream_format, pluralStringResource(R.plurals.label_bit_count, bits, bits), sampleRateText(sampleRate))
 
-/** Everything the output pages show a device by. */
+/** Everything the Devices pages show a device by. */
 private class OutputsView(
     val current: AudioOutput?,
     val connected: Set<String>,
@@ -276,7 +276,7 @@ private fun deviceLines(device: Device, view: OutputsView): Pair<String, String?
 }
 
 /**
- * Settings › Output (SPEC-output §4): the device music plays on, the system's output switcher, and
+ * Settings › Devices (SPEC-output §4): the device music plays on, the system's output switcher, and
  * the other devices Music remembers. Each row opens the device's own page.
  */
 @Composable

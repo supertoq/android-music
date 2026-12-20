@@ -34,9 +34,8 @@
                  ignores it only on large screens (smallest width 600 dp and up), not on phones. -->
         </activity>
 
-        <!-- The launcher icon, in three versions: black with the orange note (on), white with the orange note and
-             black with the red note (off). Settings › Theming › App icon switches them (ui/theme/AppIcon.kt);
-             exactly one is enabled. -->
+        <!-- The launcher icon, in different versions: black with the orange note (on), the others (off).
+             Settings › Theming › App icon switches them (ui/theme/AppIcon.kt); exactly one is enabled. -->
         <activity-alias
             android:name=".LauncherDark"
             android:enabled="true"

@@ -7,7 +7,7 @@ import kotlin.math.log10
 import kotlin.math.pow
 
 /**
- * Crossfeed for headphones, chosen per device (Settings › Output › a device): each ear hears a little of
+ * Crossfeed for headphones, chosen per device (Settings › Devices › a device): each ear hears a little of
  * the other channel, low-passed, as it would from speakers. The levels are bs2b's presets (Boris
  * Mikhaylov's Bauer stereophonic-to-binaural DSP): the cut frequency of the low-pass on the channel fed
  * across, and how far below the direct sound it is fed; [origin] whose it is, shown with the values (a name,

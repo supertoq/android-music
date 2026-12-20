@@ -214,7 +214,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     var queueOpen by rememberSaveable { mutableStateOf(false) }
     // The output details over now playing, from the volume bar (SPEC-output-and-grid §A4, a page as the equalizer's)
     var outputOpen by rememberSaveable { mutableStateOf(false) }
-    // A device's page opened from the output details: Back returns there, not to the Output page
+    // A device's page opened from the output details: Back returns there, not to the Devices page
     var deviceFromPlayer by rememberSaveable { mutableStateOf(false) }
     // A crossfeed page over the output details: opened from its device's page (Back returns there) or from the Crossfeed step
     var crossfeedFromDevice by rememberSaveable { mutableStateOf(false) }
@@ -263,7 +263,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     // How far the sheet must be down when the finger lets go for it to close (without a flick)
     val closeDistance = with(LocalDensity.current) { CLOSE_DISTANCE.toPx() }
     val dragVelocity = remember { VelocityTracker() }
-    // Settings › UI and behavior › Now playing sheet; a gesture takes the step in force when it starts
+    // Settings › UI and behavior › Now playing swipe; a gesture takes the step in force when it starts
     val sheetFollowStep by app.preferences.sheetFollow.collectAsStateWithLifecycle(SHEET_FOLLOW_DEFAULT)
     // The nodes the gestures sit on: the cover (it moves down with the sheet) and the mini player
     val dragNode = remember { arrayOfNulls<LayoutCoordinates>(1) }
@@ -732,7 +732,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
         BackHandler(enabled = equalizerOpen) { equalizerOpen = false }
         // Before the settings' handler: a device's page opened from the output details lies over them and wins
         BackHandler(enabled = outputOpen && !equalizerOpen && settingsOpen == null) { outputOpen = false }
-        // A device's page goes back where it was opened from: the Output page, or now playing from the output details
+        // A device's page goes back where it was opened from: the Devices page, or now playing from the output details
         fun leaveSettings() {
             val open = settingsOpen
             settingsOpen = when {
@@ -938,7 +938,7 @@ private fun PlaybackProblem.Kind.message(): Int = when (this) {
 
 /**
  * How closely the now playing sheet follows the finger, up and down, at each step of Settings › UI and behavior ›
- * Now playing sheet (1 soft … 5 exact): [resistance] the share of the finger's way it moves (below 1 a little slower than the
+ * Now playing swipe (1 soft … 5 exact): [resistance] the share of the finger's way it moves (below 1 a little slower than the
  * finger), [seconds] how quickly it catches up (the time in which it covers about two thirds of the way left). Never
  * quite 0 at Exact: the small smoothing keeps a shaking hand from shaking the sheet
  */
