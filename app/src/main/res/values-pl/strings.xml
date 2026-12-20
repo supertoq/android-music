@@ -447,12 +447,14 @@
     <string name="desc_decoder_details">Pokaż, który dekoder jest używany</string>
     <string name="title_seek_bar">Pasek przewijania</string>
     <string name="label_seek_bar_accent">Odtworzona część w kolorze akcentu</string>
+    <string name="title_visibility">Widoczność</string>
+    <string name="label_equalizer_in_settings">Udostępnij korektor w Ustawieniach › Dźwięk, nie tylko z poziomu urządzeń</string>
     <string name="msg_track_details_where">Szczegóły utworu otwiera się z menu z trzema kropkami w odtwarzaczu; pokazują plik, jego format, tagi i ReplayGain.</string>
     <string name="desc_sample_guard">Wstrzymuje, zanim nieprawidłowy dźwięk zamieni się w głośny szum</string>
     <string name="title_settings_appearance">Motyw</string>
     <string name="desc_settings_appearance_row">Zmień motyw i kolory aplikacji</string>
     <string name="title_settings_display_behavior">Interfejs i działanie</string>
-    <string name="desc_settings_display_behavior_row">Dostosuj widok odtwarzacza</string>
+    <string name="desc_settings_display_behavior_row">Dostosuj widok odtwarzacza i widoczne elementy</string>
     <string name="title_settings_lyrics">Teksty piosenek</string>
     <string name="desc_settings_lyrics_row">Pokazuj teksty z plików .lrc</string>
     <string name="desc_lyrics_page">Teksty są czytane z plików .lrc przechowywanych razem z muzyką. Nic nie jest pobierane z internetu.</string>

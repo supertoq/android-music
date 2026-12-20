@@ -88,6 +88,8 @@ data class BackupSettings(
         val decoderDetails: Boolean? = null,
         /** The seek bar's played part in the accent; absent in backups from before the switch. */
         val seekBarAccent: Boolean? = null,
+        /** The equalizer's own row under Settings › Sound (UI and behavior › Visibility); absent in backups from before the switch. */
+        val equalizerInSettings: Boolean? = null,
     )
 
     @Serializable

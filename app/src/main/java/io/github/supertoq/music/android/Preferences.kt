@@ -283,6 +283,7 @@ class Preferences(private val context: Context) {
                 sheetFollow = prefs[sheetFollowKey],
                 decoderDetails = prefs[decoderDetailsKey],
                 seekBarAccent = prefs[seekBarAccentKey],
+                equalizerInSettings = prefs[equalizerInSettingsKey],
             ),
             lyrics = BackupSettings.Lyrics(enabled = prefs[lyricsEnabledKey], textScale = prefs[lyricsTextScaleKey], opacity = prefs[lyricsOpacityKey]),
         )
@@ -314,6 +315,7 @@ class Preferences(private val context: Context) {
         val appIconBefore = if (backup.appearance?.appIcon == null) prefs[appIconKey] else null
         val decoderDetailsBefore = if (backup.appearance == null) prefs[decoderDetailsKey] else null
         val seekBarAccentBefore = if (backup.appearance == null) prefs[seekBarAccentKey] else null
+        val equalizerInSettingsBefore = if (backup.appearance == null) prefs[equalizerInSettingsKey] else null
         // A backup carries the lyrics switch, text size and opacity (each only once it was added): what it lacks is left as it is,
         // and so are the extra lyrics folders, which belong to this phone's storage
         val lyricsBefore = listOf(prefs[lyricsTextScaleKey], prefs[lyricsOpacityKey], prefs[lyricsFoldersKey], prefs[lyricsEnabledKey])
@@ -337,6 +339,7 @@ class Preferences(private val context: Context) {
         appIconBefore?.let { prefs[appIconKey] = it }
         decoderDetailsBefore?.let { prefs[decoderDetailsKey] = it }
         seekBarAccentBefore?.let { prefs[seekBarAccentKey] = it }
+        equalizerInSettingsBefore?.let { prefs[equalizerInSettingsKey] = it }
         backup.appearance?.let { appearance ->
             appearance.theme?.takeIf { name -> AppBase.entries.any { it.name == name } }?.let { prefs[appearanceBaseKey] = it }
             colorOf(appearance.accentColor)?.let { prefs[appearanceAccent1Key] = it }
@@ -347,6 +350,7 @@ class Preferences(private val context: Context) {
             appearance.codecLabelOpacity?.takeIf { it in FORMAT_LABEL_OPACITY_RANGE }?.let { prefs[formatLabelOpacityKey] = it }
             appearance.decoderDetails?.let { prefs[decoderDetailsKey] = it }
             appearance.seekBarAccent?.let { prefs[seekBarAccentKey] = it }
+            appearance.equalizerInSettings?.let { prefs[equalizerInSettingsKey] = it }
         }
         backup.sorts.albums?.let { prefs[albumSortKey] = it }
         backup.sorts.tracks?.let { prefs[trackSortKey] = it }
@@ -492,4 +496,14 @@ class Preferences(private val context: Context) {
     val seekBarAccent: Flow<Boolean> = context.settings.data.map { prefs -> prefs[seekBarAccentKey] ?: false }
 
     suspend fun setSeekBarAccent(on: Boolean) = context.settings.edit { it[seekBarAccentKey] = on }
+
+    private val equalizerInSettingsKey = booleanPreferencesKey("equalizer_in_settings")
+
+    /**
+     * Settings › UI and behavior › Visibility (off by default, owner's request 20.12.2026): the equalizer, otherwise opened
+     * from the devices, also as a row of its own under Settings › Sound.
+     */
+    val equalizerInSettings: Flow<Boolean> = context.settings.data.map { prefs -> prefs[equalizerInSettingsKey] ?: false }
+
+    suspend fun setEqualizerInSettings(on: Boolean) = context.settings.edit { it[equalizerInSettingsKey] = on }
 }

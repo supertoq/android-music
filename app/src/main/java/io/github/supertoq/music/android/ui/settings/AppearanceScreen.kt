@@ -176,8 +176,8 @@ fun AppearanceScreen(onBack: () -> Unit) {
 }
 
 /**
- * Settings › UI and behavior: where the codec label stands, how the Now playing sheet follows the finger, and the
- * decoder in Track details; on the same cards as Theming.
+ * Settings › UI and behavior: where the codec label stands, how the Now playing sheet follows the finger, the decoder
+ * in Track details, and Visibility: what else shows in the app; on the same cards as Theming.
  */
 @Composable
 fun DisplayBehaviorScreen(onBack: () -> Unit) {
@@ -190,6 +190,7 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
     val textRoom by preferences.playerTextRoom.collectAsStateWithLifecycle(null)
     val decoderDetails by preferences.decoderDetails.collectAsStateWithLifecycle(false)
     val seekBarAccent by preferences.seekBarAccent.collectAsStateWithLifecycle(false)
+    val equalizerInSettings by preferences.equalizerInSettings.collectAsStateWithLifecycle(false)
     SettingsPage(title = stringResource(R.string.title_settings_display_behavior), onBack = onBack) {
         // The title stands above its card, like a group's
         Column {
@@ -229,6 +230,18 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
             SettingsGroupHeader(stringResource(R.string.title_sheet_follow))
             ColorSection(title = null, description = stringResource(R.string.desc_sheet_follow)) {
                 SheetFollowSlider(sheetFollow, label = stringResource(R.string.title_sheet_follow), onChange = { scope.launch { preferences.setSheetFollow(it) } })
+            }
+        }
+        // What shows elsewhere in the app, each switched on or off here (owner's request 20.12.2026); for now the
+        // equalizer's own row under Settings › Sound
+        Column(Modifier.padding(top = 16.dp)) {
+            SettingsGroupHeader(stringResource(R.string.title_visibility))
+            ColorSection(title = null, description = null) {
+                CardSwitchRow(
+                    stringResource(R.string.label_equalizer_in_settings),
+                    checked = equalizerInSettings,
+                    onChange = { on -> scope.launch { preferences.setEqualizerInSettings(on) } },
+                )
             }
         }
         // Title, artist, album and codec label together, only as far as the player measured room below the cover.

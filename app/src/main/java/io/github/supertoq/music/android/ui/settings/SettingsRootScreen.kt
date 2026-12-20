@@ -48,6 +48,7 @@ fun SettingsRootScreen(
     val outputs by app.outputs.system.collectAsStateWithLifecycle()
     val devices by app.outputs.devices.collectAsStateWithLifecycle()
     val bitPerfectActive by app.bitPerfect.active.collectAsStateWithLifecycle()
+    val equalizerInSettings by app.preferences.equalizerInSettings.collectAsStateWithLifecycle(false)
     val language = appLanguages.firstOrNull { it.tag == currentLanguageTag(context) } ?: appLanguages.first()
     SettingsPage(title = stringResource(R.string.title_settings), onBack = null) {
         SettingsGroup(stringResource(R.string.title_settings_group_library)) {
@@ -72,7 +73,9 @@ fun SettingsRootScreen(
                     onClick = onOpenPlayback,
                 )
             }
-            row { shapes ->
+            // Only when switched on in UI and behavior › Visibility (owner's request 20.12.2026): otherwise the equalizer is
+            // opened from the devices
+            if (equalizerInSettings) row { shapes ->
                 SettingsNavigationRow(shapes, R.drawable.ic_equalizer, stringResource(R.string.title_equalizer), equalizerSummary(equalizer, bitPerfectActive), onClick = onOpenEqualizer)
             }
             row { shapes ->
