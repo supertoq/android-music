@@ -215,31 +215,35 @@ fun GenreCover(genre: Genre, size: Int) {
 
 /**
  * A place of the mixed cover without an album (owner's design, 21.12.2026): white, or black on the dark theme, framed
- * thinly in the outline's grey, with [icon] in that grey, three quarters as large as the place, the inside of its ring
- * filled faintly (18 %, 35 % on black to be seen).
+ * thinly, with [icon] three quarters as large as the place and the inside of its ring filled faintly; in greys that
+ * stay behind the covers (owner's decision: softer than the outline's grey, each theme its own).
  */
 @Composable
 private fun Placeholder(@DrawableRes icon: Int, modifier: Modifier) {
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val grey = MaterialTheme.colorScheme.outline
-    val fill = grey.copy(alpha = if (dark) 0.35f else 0.18f)
+    val colors = if (dark) PLACEHOLDER_DARK else PLACEHOLDER_LIGHT
     BoxWithConstraints(
         modifier
             .fillMaxSize()
-            .background(if (dark) Color.Black else Color.White)
-            .border(1.dp, grey),
+            .background(colors.background)
+            .border(1.dp, colors.frame),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             painterResource(icon),
             contentDescription = null,
-            tint = grey,
+            tint = colors.icon,
             modifier = Modifier
                 .size(maxWidth * PLACEHOLDER_ICON)
-                .drawBehind { drawCircle(fill, radius = size.minDimension * PLACEHOLDER_FILL) },
+                .drawBehind { drawCircle(colors.fill, radius = size.minDimension * PLACEHOLDER_FILL) },
         )
     }
 }
+
+private class PlaceholderColors(val background: Color, val frame: Color, val icon: Color, val fill: Color)
+
+private val PLACEHOLDER_DARK = PlaceholderColors(Color.Black, frame = Color(0xFF3A3A3A), icon = Color(0xFF505050), fill = Color(0xFF1F1F1F))
+private val PLACEHOLDER_LIGHT = PlaceholderColors(Color.White, frame = Color(0xFFD6D6D6), icon = Color(0xFFA8A8A8), fill = Color(0xFFEFEFEF))
 
 /** The placeholder's icon to the place, and the filled inside of the icon's ring to the icon (its ring is 320 to 400 of 960). */
 private const val PLACEHOLDER_ICON = 0.75f
