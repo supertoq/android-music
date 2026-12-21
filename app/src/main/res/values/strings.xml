@@ -768,7 +768,7 @@
     <string name="button_reset">Reset</string>
     <string name="msg_level">The sample peak of each channel after ReplayGain, Equalizer and Crossfeed, before the volume control. Each channel\'s peak stays for 3 seconds as a mark and a number. Above 0 dBFS the device\'s conversion clips; if it goes over often, lower the equalizer\'s pre-amp.</string>
     <string name="msg_level_file">Bit-perfect: the level as it is in the file, nothing in Music changes it. Each channel\'s peak stays for 3 seconds as a mark and a number.</string>
-    <string name="label_stage_volume">Volume</string>
+    <string name="label_stage_volume">System volume</string>
     <string name="label_skipped_bit_perfect">Skipped (bit-perfect)</string>
     <string name="label_gain_album">%1$s dB (album)</string>
     <string name="label_gain_track">%1$s dB (track)</string>
@@ -777,8 +777,18 @@
     <string name="label_dsd_as_dop">Sent as DoP</string>
     <string name="label_dsd_to_pcm">Converted to PCM: %1$s kHz</string>
     <string name="label_dsd_to_pcm_boost">Converted to PCM: %1$s kHz, +6 dB</string>
-    <string name="label_volume_system">System volume</string>
-    <string name="label_volume_device">Set on the device</string>
+    <!-- The System volume step: muted, a device with a fixed volume, else "−18.5 dB, 45%" -->
+    <string name="label_volume_muted">Muted</string>
+    <string name="label_volume_fixed">Fixed</string>
+    <string name="label_volume_level">%1$s dB, %2$s</string>
+    <!-- The System volume page, under its knob: "−18.5 dB" -->
+    <string name="label_decibels">%1$s dB</string>
+    <!-- Under the knob, shown in capitals as on an amplifier -->
+    <string name="label_volume_panel">Volume</string>
+    <!-- The key under the slider, shown in capitals -->
+    <string name="label_volume_mute">Mute</string>
+    <!-- Two lines on purpose; "0 dB" kept together -->
+    <string name="msg_system_volume">Android lowers the sound digitally.\nAt 0\u00A0dB nothing changes.</string>
     <string name="label_kind_wired">Wired</string>
     <string name="desc_path_mixer">%1$s, System: 32 bit float, %2$s kHz</string>
     <string name="desc_path_mixer_plain">System: 32 bit float, %1$s kHz</string>

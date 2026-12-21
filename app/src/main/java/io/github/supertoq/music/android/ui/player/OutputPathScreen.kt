@@ -94,7 +94,7 @@ import io.github.supertoq.music.android.ui.theme.LocalAccent
  * decision); color marks what changes the sound (§A5.2).
  *
  * @param details Null with an empty queue: only the device and the switcher show
- * @param onOpenDevice A USB device's page in Settings › Devices, by its key (without its Equalizer group)
+ * @param onOpenDevice A USB device's page in Settings > Devices, by its key (without its Equalizer group)
  */
 @Composable
 fun OutputPathScreen(
@@ -102,9 +102,9 @@ fun OutputPathScreen(
     gain: AppliedGain?,
     onBack: () -> Unit,
     onOpenDevice: (String) -> Unit,
-    /** Settings › Playback, where ReplayGain is set. */
+    /** Settings > Playback, where ReplayGain is set. */
     onOpenPlayback: () -> Unit,
-    /** Settings › Playback scrolled to its DSD group. */
+    /** Settings > Playback scrolled to its DSD group. */
     onOpenDsd: () -> Unit,
     /** The equalizer of the device playing now. */
     onOpenEqualizer: () -> Unit,
@@ -114,6 +114,8 @@ fun OutputPathScreen(
     onOpenLevel: (Boolean) -> Unit,
     /** The File page; true when a DSD file goes on as DoP. */
     onOpenFile: (Boolean) -> Unit,
+    /** The System volume page, with its knob. */
+    onOpenVolume: () -> Unit,
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as MusicApplication
@@ -128,6 +130,7 @@ fun OutputPathScreen(
     val dsdPcmRateRead by app.preferences.dsdPcmRate.collectAsStateWithLifecycle(null)
     val dsdBoostRead by app.preferences.dsdBoost.collectAsStateWithLifecycle(null)
     val output = outputs.current
+    val volume = rememberMediaVolume()
     SettingsPage(
         title = stringResource(R.string.title_output),
         subtitle = output?.let { outputName(it) },
@@ -160,6 +163,7 @@ fun OutputPathScreen(
                         dsdPcmRate = dsdPcmRate,
                         dsdBoost = dsdBoost,
                         crossfeed = crossfeed,
+                        volumeAttenuates = volume.attenuates,
                     ),
                 )
             }
@@ -222,9 +226,22 @@ fun OutputPathScreen(
                             val text = stringResource(if (path.route is SoundPath.Route.Mixer) R.string.label_level_before_volume else R.string.label_level_as_file)
                             LevelStage(shapes, text, level.floatValue, meterColors) { onOpenLevel(path.route !is SoundPath.Route.Mixer) }
                         }
+                        // The system volume in dB on the output playing now, then as the Now playing bar has it (owner's request
+                        // 21.12.2026); followed live, keys and other apps included
                         row { shapes ->
-                            val text = stringResource(if (path.volume == SoundPath.Volume.DEVICE) R.string.label_volume_device else R.string.label_volume_system)
-                            Stage(shapes, R.drawable.ic_volume_up, stringResource(R.string.label_stage_volume), text, path.volumeChanges)
+                            val text = when {
+                                path.volume == SoundPath.Volume.DEVICE -> stringResource(R.string.label_skipped_bit_perfect)
+                                volume.fixed -> stringResource(R.string.label_volume_fixed)
+                                volume.muted -> stringResource(R.string.label_volume_muted)
+                                else -> {
+                                    val percent = stringResource(R.string.desc_volume_percent, volume.percent)
+                                    val db = remember(volume.index, output) { volume.decibels() }
+                                    if (db == null) percent else stringResource(R.string.label_volume_level, decibels(db), percent)
+                                }
+                            }
+                            // Leads to the System volume page while the system volume applies and can be set
+                            val open = onOpenVolume.takeIf { path.volume == SoundPath.Volume.SYSTEM && !volume.fixed }
+                            Stage(shapes, R.drawable.ic_volume_up, stringResource(R.string.label_stage_volume), text, path.volumeChanges, open)
                         }
                     }
                 }

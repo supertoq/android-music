@@ -822,7 +822,7 @@
     <string name="button_reset">Wyzeruj</string>
     <string name="msg_level">Szczyt próbki każdego kanału po ReplayGain, korektorze i Crossfeed, przed regulacją głośności. Szczyt każdego kanału pozostaje przez 3 sekundy jako znacznik i liczba. Powyżej 0 dBFS przetwornik urządzenia obcina sygnał; jeśli zdarza się to często, obniż przedwzmacniacz korektora.</string>
     <string name="msg_level_file">Bit-perfect: poziom taki jak w pliku, nic w Music go nie zmienia. Szczyt każdego kanału pozostaje przez 3 sekundy jako znacznik i liczba.</string>
-    <string name="label_stage_volume">Głośność</string>
+    <string name="label_stage_volume">Głośność systemowa</string>
     <string name="label_skipped_bit_perfect">Pominięty (bit-perfect)</string>
     <string name="label_gain_album">%1$s dB (album)</string>
     <string name="label_gain_track">%1$s dB (utwór)</string>
@@ -831,8 +831,18 @@
     <string name="label_dsd_as_dop">Wysyłane jako DoP</string>
     <string name="label_dsd_to_pcm">Konwertowane na PCM: %1$s kHz</string>
     <string name="label_dsd_to_pcm_boost">Konwertowane na PCM: %1$s kHz, +6 dB</string>
-    <string name="label_volume_system">Głośność systemowa</string>
-    <string name="label_volume_device">Regulowana na urządzeniu</string>
+    <!-- The System volume step: muted, a device with a fixed volume, else "−18,5 dB, 45%" -->
+    <string name="label_volume_muted">Wyciszona</string>
+    <string name="label_volume_fixed">Stała</string>
+    <string name="label_volume_level">%1$s dB, %2$s</string>
+    <!-- The System volume page, under its knob: "−18,5 dB" -->
+    <string name="label_decibels">%1$s dB</string>
+    <!-- Under the knob, shown in capitals as on an amplifier -->
+    <string name="label_volume_panel">Głośność</string>
+    <!-- The key under the slider, shown in capitals -->
+    <string name="label_volume_mute">Wycisz</string>
+    <!-- Two lines on purpose; "0 dB" kept together -->
+    <string name="msg_system_volume">Android ścisza dźwięk cyfrowo.\nPrzy 0\u00A0dB nic się nie zmienia.</string>
     <string name="label_kind_wired">Przewodowo</string>
     <string name="desc_path_mixer">%1$s, System: 32 bit float, %2$s kHz</string>
     <string name="desc_path_mixer_plain">System: 32 bit float, %1$s kHz</string>

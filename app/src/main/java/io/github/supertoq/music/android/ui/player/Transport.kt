@@ -4,6 +4,7 @@ package io.github.supertoq.music.android.ui.player
 
 import android.content.Context
 import android.database.ContentObserver
+import android.media.AudioAttributes
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
@@ -262,6 +263,20 @@ class MediaVolume internal constructor(private val audio: AudioManager) {
     val silent: Boolean get() = muted || index <= min
     val percent: Int get() = if (max == min) 100 else ((index - min) * 100f / (max - min)).roundToInt()
 
+    /** It lowers the sound: below its highest step (0 dB) or muted; a fixed volume never does. */
+    val attenuates: Boolean get() = !fixed && (muted || index < max)
+
+    /**
+     * What the step means in dB on the output music plays through now, from that output's volume curve (the maker's,
+     * one for each kind of output); null at the lowest step, which has no figure, or when the system gives none. With
+     * Bluetooth's absolute volume the headphones lower the sound themselves: then it is the level asked for.
+     */
+    fun decibels(): Float? {
+        if (index <= min) return null
+        val output = audio.getAudioDevicesForAttributes(MEDIA).firstOrNull() ?: return null
+        return runCatching { audio.getStreamVolumeDb(AudioManager.STREAM_MUSIC, index, output.type) }.getOrNull()?.takeIf { it.isFinite() }
+    }
+
     /** volume_off (muted or 0), volume_down (≤ 50 %), volume_up (§4.1). */
     @get:DrawableRes
     val icon: Int get() = when {
@@ -270,6 +285,8 @@ class MediaVolume internal constructor(private val audio: AudioManager) {
         else -> R.drawable.ic_volume_up
     }
 }
+
+private val MEDIA = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build()
 
 @Composable
 fun rememberMediaVolume(): MediaVolume {

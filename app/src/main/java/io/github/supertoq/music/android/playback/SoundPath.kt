@@ -27,11 +27,13 @@ object SoundPath {
         val equalizerOn: Boolean,
         /** The equalizer's values do something: pre-amp or an enabled filter's gain not 0 dB. */
         val equalizerChanges: Boolean,
-        /** Settings › Playback › DSD: the preferred PCM rate and +6 dB. */
+        /** Settings > Playback > DSD: the preferred PCM rate and +6 dB. */
         val dsdPcmRate: Int,
         val dsdBoost: Boolean,
         /** The crossfeed of the device playing now. */
         val crossfeed: Crossfeed = Crossfeed.OFF,
+        /** The system volume lowers the sound: below its highest step (0 dB), or muted; not on a fixed-volume device. */
+        val volumeAttenuates: Boolean = true,
     )
 
     sealed interface Dsd {
@@ -82,6 +84,7 @@ object SoundPath {
         /** The equalizer is heard and its values do something. */
         val equalizerChanges: Boolean,
         val crossfeed: CrossfeedStage = CrossfeedStage.OFF,
+        val volumeAttenuates: Boolean = true,
     ) {
         /** Whether a stage of "In Music" changes the sound, for the step's color (§A5.2). */
         val gainChanges: Boolean get() = when (gain) {
@@ -91,7 +94,8 @@ object SoundPath {
         }
 
         val dsdChanges: Boolean get() = dsd is Dsd.ToPcm
-        val volumeChanges: Boolean get() = volume == Volume.SYSTEM
+        /** Only when it lowers the sound (owner's decision 21.12.2026): at its highest step, 0 dB, nothing changes. */
+        val volumeChanges: Boolean get() = volume == Volume.SYSTEM && volumeAttenuates
         val crossfeedChanges: Boolean get() = crossfeed == CrossfeedStage.ON
 
         /** Whether In Music changes the sound at all: its node's color. */
@@ -158,6 +162,7 @@ object SoundPath {
                 input.channels != 2 -> CrossfeedStage.STEREO_ONLY
                 else -> CrossfeedStage.ON
             },
+            volumeAttenuates = input.volumeAttenuates,
         )
     }
 

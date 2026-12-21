@@ -33,6 +33,17 @@ class SoundPathTest {
     }
 
     @Test
+    fun `the system volume changes the sound only below its highest step`() {
+        val quiet = SoundPath.of(pcm.copy(gainMode = ReplayGainMode.OFF, equalizerOn = false, volumeAttenuates = true))
+        assertTrue(quiet.volumeChanges)
+        assertTrue(quiet.changes)
+        val full = SoundPath.of(pcm.copy(gainMode = ReplayGainMode.OFF, equalizerOn = false, volumeAttenuates = false))
+        assertEquals(Volume.SYSTEM, full.volume)
+        assertFalse(full.volumeChanges)
+        assertFalse(full.changes)
+    }
+
+    @Test
     fun `through the mixer every stage applies and the device page's switch says why`() {
         val path = SoundPath.of(pcm.copy(sampleRate = 88_200, usbSwitchOn = true, stream = Stream(false, 24, 88_200, Refusal.FORMAT)))
         assertEquals(Route.Mixer(88_200), path.route)
