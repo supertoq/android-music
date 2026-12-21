@@ -2,16 +2,19 @@
 
 package io.github.supertoq.music.android.ui.library
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -23,6 +26,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,7 +38,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -177,8 +185,10 @@ fun genreSummary(genre: Genre): String = listOfNotNull(
 ).joinToString(", ")
 
 /**
- * A genre's cover, square as the albums' (owner's decision): one album's cover alone; covers of different albums
- * mixed – two side by side, three as one half and two quarters, four two by two –, the newest album's first.
+ * A genre's cover, square as the albums' (owner's decision): one album's cover alone; covers of different albums two by
+ * two, as only quarters keep them square (owner's decision 21.12.2026). The newest album's on top left (A), the next on
+ * bottom right (B), then top right (C) and bottom left (D); with two or three albums, a placeholder fills each place
+ * left, the Albums view's icon in C, the Genres view's in D.
  */
 @Composable
 fun GenreCover(genre: Genre, size: Int) {
@@ -187,30 +197,53 @@ fun GenreCover(genre: Genre, size: Int) {
         when (covers.size) {
             0 -> Cover(null, RectangleShape, Modifier.fillMaxSize())
             1 -> Cover(covers[0], RectangleShape, Modifier.fillMaxSize())
-            2 -> Row(Modifier.fillMaxSize()) {
-                Part(covers[0], Modifier.weight(1f))
-                Part(covers[1], Modifier.weight(1f))
-            }
-            3 -> Row(Modifier.fillMaxSize()) {
-                Part(covers[0], Modifier.weight(1f))
-                Column(Modifier.weight(1f).fillMaxHeight()) {
-                    Part(covers[1], Modifier.weight(1f))
-                    Part(covers[2], Modifier.weight(1f))
-                }
-            }
             else -> Column(Modifier.fillMaxSize()) {
                 Row(Modifier.weight(1f).fillMaxWidth()) {
                     Part(covers[0], Modifier.weight(1f))
-                    Part(covers[1], Modifier.weight(1f))
+                    val c = covers.getOrNull(2)
+                    if (c != null) Part(c, Modifier.weight(1f)) else Placeholder(R.drawable.ic_album, Modifier.weight(1f))
                 }
                 Row(Modifier.weight(1f).fillMaxWidth()) {
-                    Part(covers[2], Modifier.weight(1f))
-                    Part(covers[3], Modifier.weight(1f))
+                    val d = covers.getOrNull(3)
+                    if (d != null) Part(d, Modifier.weight(1f)) else Placeholder(R.drawable.ic_genres, Modifier.weight(1f))
+                    Part(covers[1], Modifier.weight(1f))
                 }
             }
         }
     }
 }
+
+/**
+ * A place of the mixed cover without an album (owner's design, 21.12.2026): white, or black on the dark theme, framed
+ * thinly in the outline's grey, with [icon] in that grey, three quarters as large as the place, the inside of its ring
+ * filled faintly (18 %, 35 % on black to be seen).
+ */
+@Composable
+private fun Placeholder(@DrawableRes icon: Int, modifier: Modifier) {
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val grey = MaterialTheme.colorScheme.outline
+    val fill = grey.copy(alpha = if (dark) 0.35f else 0.18f)
+    BoxWithConstraints(
+        modifier
+            .fillMaxSize()
+            .background(if (dark) Color.Black else Color.White)
+            .border(1.dp, grey),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painterResource(icon),
+            contentDescription = null,
+            tint = grey,
+            modifier = Modifier
+                .size(maxWidth * PLACEHOLDER_ICON)
+                .drawBehind { drawCircle(fill, radius = size.minDimension * PLACEHOLDER_FILL) },
+        )
+    }
+}
+
+/** The placeholder's icon to the place, and the filled inside of the icon's ring to the icon (its ring is 320 to 400 of 960). */
+private const val PLACEHOLDER_ICON = 0.75f
+private const val PLACEHOLDER_FILL = 330f / 960f
 
 /** A part of the mixed cover: the cover cut to its shape around the middle (the cover's own Crop). */
 @Composable
