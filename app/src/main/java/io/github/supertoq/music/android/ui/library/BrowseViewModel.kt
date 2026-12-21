@@ -31,6 +31,8 @@ import io.github.supertoq.music.android.library.Albums
 import io.github.supertoq.music.android.library.Artist
 import io.github.supertoq.music.android.library.Artists
 import io.github.supertoq.music.android.library.DeletedPlaylist
+import io.github.supertoq.music.android.library.Genre
+import io.github.supertoq.music.android.library.Genres
 import io.github.supertoq.music.android.library.PlaylistFormat
 import io.github.supertoq.music.android.library.PlaylistPage
 import io.github.supertoq.music.android.library.PlaylistRepository
@@ -68,9 +70,9 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
     }.distinctUntilChanged()
     private val player = app.player
 
-    /** The Library's views in the user's order (Settings › Library views). */
+    /** The Library's views in the user's order (Settings > Library views). */
     val viewOrder: StateFlow<List<LibraryView>> = app.preferences.viewOrder
-        .stateIn(viewModelScope, SharingStarted.Eagerly, LibraryView.entries)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, LibraryView.shownViews)
 
     /**
      * The view the Library shows; null until the start view is read. Kept here, not in saved
@@ -118,6 +120,10 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
     val albumsAsList: StateFlow<Boolean> = app.preferences.albumsAsList
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
+    /** The picture beside the name at the top of artist and genre pages (Settings > UI and behavior > Visibility). */
+    val pageCovers: StateFlow<Boolean> = app.preferences.pageCovers
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
     /** Play counts by document URI, for an artist's Tracks section. */
     val playCounts: StateFlow<Map<String, Int>> get() = repository.playCounts
     val lastPlayed: StateFlow<Map<String, Long>> get() = repository.lastPlayed
@@ -151,6 +157,15 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
     }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** The Genres view's list: by name, the tracks without a genre last. */
+    val genres: StateFlow<Sorted<Genre>?> = combine(repository.genres, listLocale) { list, locale ->
+        list?.let { Genres.sort(it, locale) }
+    }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun genre(key: String): Flow<Genre?> = repository.genresByKey.map { it[key] }
 
     /**
      * The play counts as a sort needs them: only Most played reads them, so a counted listen doesn't sort a list ordered

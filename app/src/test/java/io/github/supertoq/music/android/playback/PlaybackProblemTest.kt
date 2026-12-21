@@ -22,6 +22,16 @@ class PlaybackProblemTest {
     }
 
     @Test
+    fun `a FLAC or ALAC file that won't decode is damaged, as they always have a decoder`() {
+        val unsupported = PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED
+        assertEquals(Kind.DAMAGED, PlaybackProblem.kindOf(unsupported, "audio/flac"))
+        assertEquals(Kind.DAMAGED, PlaybackProblem.kindOf(unsupported, "audio/alac"))
+        assertEquals(Kind.NO_DECODER, PlaybackProblem.kindOf(unsupported, "audio/mpeg-L2"))
+        assertEquals(Kind.NO_DECODER, PlaybackProblem.kindOf(unsupported, null))
+        assertEquals(Kind.MISSING, PlaybackProblem.kindOf(PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND, "audio/flac"))
+    }
+
+    @Test
     fun `formats are named as people know them`() {
         assertEquals("ALAC", PlaybackProblem.formatName("audio/alac"))
         assertEquals("MP2", PlaybackProblem.formatName("audio/mpeg-L2"))

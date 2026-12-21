@@ -104,8 +104,8 @@ private val SWATCHES = listOf(AccentColor) + listOf(
 private val IN_MUSIC_SWATCHES = listOf(SecondAccentDefault, SecondAccentColor) + listOf(0xFF4DD0E1, 0xFF64B5F6).map { Color(it) } + SecondAccentColorLight
 
 /**
- * Settings › Theming: the base (dark or light), the launcher icon, the two accents with a preview, and a way back to their defaults.
- * (Settings › UI and behavior, below, shares this file's cards.)
+ * Settings > Theming: the base (dark or light), the launcher icon, the two accents with a preview, and a way back to their defaults.
+ * (Settings > UI and behavior, below, shares this file's cards.)
  */
 @Composable
 fun AppearanceScreen(onBack: () -> Unit) {
@@ -176,9 +176,8 @@ fun AppearanceScreen(onBack: () -> Unit) {
 }
 
 /**
- * Settings › UI and behavior: where the codec label stands, the seek bar, how the Now playing sheet follows the finger,
- * and Visibility: what else shows in the app; on the same cards as Theming. The decoder, once switched on here for Track
- * details, shows on the Output page's File step and File page for good (owner's decision 20.12.2026).
+ * Settings > UI and behavior: where the codec label stands, the seek bar, how the Now playing sheet follows the finger,
+ * the player's text size, and Visibility: what else shows in the app; on the same cards as Theming.
  */
 @Composable
 fun DisplayBehaviorScreen(onBack: () -> Unit) {
@@ -191,6 +190,7 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
     val textRoom by preferences.playerTextRoom.collectAsStateWithLifecycle(null)
     val seekBarAccent by preferences.seekBarAccent.collectAsStateWithLifecycle(false)
     val equalizerInSettings by preferences.equalizerInSettings.collectAsStateWithLifecycle(false)
+    val pageCovers by preferences.pageCovers.collectAsStateWithLifecycle(true)
     SettingsPage(title = stringResource(R.string.title_settings_display_behavior), onBack = onBack) {
         // The title stands above its card, like a group's
         Column {
@@ -245,8 +245,9 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                 }
             }
         }
-        // What shows elsewhere in the app, each switched on or off here (owner's request 20.12.2026); for now the
-        // equalizer's own row under Settings › Sound. Below the player's groups, as it isn't about the player
+        // What shows elsewhere in the app, each switched on or off here (owner's request 20.12.2026): the equalizer's own
+        // row under Settings > Sound, the pictures at the top of artist and genre pages (21.12.2026). Below the player's
+        // groups, as it isn't about the player
         Column(Modifier.padding(top = 16.dp, bottom = 24.dp)) {
             SettingsGroupHeader(stringResource(R.string.title_visibility))
             ColorSection(title = null, description = null) {
@@ -254,6 +255,11 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                     stringResource(R.string.label_equalizer_in_settings),
                     checked = equalizerInSettings,
                     onChange = { on -> scope.launch { preferences.setEqualizerInSettings(on) } },
+                )
+                CardSwitchRow(
+                    stringResource(R.string.label_page_covers),
+                    checked = pageCovers,
+                    onChange = { on -> scope.launch { preferences.setPageCovers(on) } },
                 )
             }
         }

@@ -125,6 +125,7 @@ import io.github.supertoq.music.android.ui.library.ArtistList
 import io.github.supertoq.music.android.ui.library.ArtistListScreen
 import io.github.supertoq.music.android.ui.library.ArtistTracksScreen
 import io.github.supertoq.music.android.ui.library.BrowseViewModel
+import io.github.supertoq.music.android.ui.library.GenreScreen
 import io.github.supertoq.music.android.ui.library.LibraryScreen
 import io.github.supertoq.music.android.ui.library.LibraryView
 import io.github.supertoq.music.android.ui.library.LocalAddToPlaylist
@@ -264,7 +265,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     // How far the sheet must be down when the finger lets go for it to close (without a flick)
     val closeDistance = with(LocalDensity.current) { CLOSE_DISTANCE.toPx() }
     val dragVelocity = remember { VelocityTracker() }
-    // Settings › UI and behavior › Now playing swipe; a gesture takes the step in force when it starts
+    // Settings > UI and behavior > Now playing swipe; a gesture takes the step in force when it starts
     val sheetFollowStep by app.preferences.sheetFollow.collectAsStateWithLifecycle(SHEET_FOLLOW_DEFAULT)
     // The nodes the gestures sit on: the cover (it moves down with the sheet) and the mini player
     val dragNode = remember { arrayOfNulls<LayoutCoordinates>(1) }
@@ -386,7 +387,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     val fix = stringResource(R.string.button_fix)
     val resources = LocalResources.current
     val folderRows by library.folders.collectAsStateWithLifecycle()
-    /** Settings › Library, or with [onlyFolder] the folder's own page when there's just one. */
+    /** Settings > Library, or with [onlyFolder] the folder's own page when there's just one. */
     fun openFolders(onlyFolder: Boolean = false) {
         tab = Tab.SETTINGS
         val settings = stacks.getValue(Tab.SETTINGS)
@@ -577,6 +578,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                             navigation = trackNavigation,
                             onOpenAlbum = { currentStack.add(Screen.Album(it)) },
                             onOpenArtist = { currentStack.add(Screen.Artist(it)) },
+                            onOpenGenre = { currentStack.add(Screen.Genre(it)) },
                             onFolderPicked = { library.onFolderPicked(it) },
                             onSeeSkippedFiles = { openFolders(onlyFolder = true) },
                             snackbars = snackbars,
@@ -618,6 +620,15 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                     }
                     entry<Screen.ArtistTracks> { key ->
                         ArtistTracksScreen(browse, key.name, trackNavigation, onBack = back)
+                    }
+                    entry<Screen.Genre> { key ->
+                        GenreScreen(
+                            browse,
+                            key.key,
+                            navigation = trackNavigation,
+                            onBack = back,
+                            onOpenAlbum = { currentStack.add(Screen.Album(it)) },
+                        )
                     }
                     entry<Screen.Search> {
                         SearchScreen(
@@ -707,7 +718,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                     entry<Screen.SettingsReset> { ResetScreen(onBack = back, snackbars = snackbars, messageScope = scope) }
                     entry<Screen.SettingsBackup> {
                         BackupScreen(onBack = back, snackbars = snackbars, messageScope = scope, onRestored = { count ->
-                            // Library › Playlists, with the result (SPEC-settings-v2 §7.3 step 5)
+                            // Library > Playlists, with the result (SPEC-settings-v2 §7.3 step 5)
                             closeNowPlaying()
                             tab = Tab.LIBRARY
                             val libraryStack = stacks.getValue(Tab.LIBRARY)
@@ -927,7 +938,7 @@ private const val LEVEL_AS_FILE = "file"
 private const val FILE_PAGE = "file:"
 private const val FILE_AS_DOP = "dop"
 
-/** Settings › Playback over now playing, opened at its DSD group (the output page's DSD step). */
+/** Settings > Playback over now playing, opened at its DSD group (the output page's DSD step). */
 private const val PLAYBACK_AT_DSD = "playback:dsd"
 
 /** The snackbar's sentence for each kind of failed track (the title in bold; NO_DECODER also names the format). */
@@ -943,7 +954,7 @@ private fun PlaybackProblem.Kind.message(): Int = when (this) {
 }
 
 /**
- * How closely the now playing sheet follows the finger, up and down, at each step of Settings › UI and behavior ›
+ * How closely the now playing sheet follows the finger, up and down, at each step of Settings > UI and behavior >
  * Now playing swipe (1 soft … 5 exact): [resistance] the share of the finger's way it moves (below 1 a little slower than the
  * finger), [seconds] how quickly it catches up (the time in which it covers about two thirds of the way left). Never
  * quite 0 at Exact: the small smoothing keeps a shaking hand from shaking the sheet

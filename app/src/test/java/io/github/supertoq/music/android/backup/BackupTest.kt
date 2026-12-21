@@ -2,6 +2,7 @@ package io.github.supertoq.music.android.backup
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import io.github.supertoq.music.android.equalizer.EqualizerState
@@ -99,6 +100,18 @@ class BackupTest {
         assertEquals(listOf(EqFilter(frequencyHz = 20, gainDb = 20f, q = 0.1f)), odd.current.filters)
         assertEquals(listOf("Evening", "evening (2)"), odd.presets.map { it.name })
         assertEquals(5L, odd.presets.first().changedAt)
+    }
+
+    @Test
+    fun `the Visibility switches travel in a backup and are absent in one from before them`() {
+        val file = sample.copy(settings = sample.settings.copy(appearance = BackupSettings.Appearance(equalizerInSettings = true, pageCovers = false)))
+        val read = (Backup.check(Backup.encode(file)) as BackupCheck.Valid).backup
+        assertEquals(true, read.settings.appearance?.equalizerInSettings)
+        assertEquals(false, read.settings.appearance?.pageCovers)
+        val older = Backup.check(
+            """{"format":"io.github.supertoq.music.android.backup","formatVersion":1,"appVersion":"0.7.0","appVersionCode":15,"createdAt":"2026-12-20T00:00:00Z","settings":{"appearance":{"theme":"DARK"}},"playlists":[]}""",
+        ) as BackupCheck.Valid
+        assertNull(older.backup.settings.appearance?.pageCovers)
     }
 
     @Test

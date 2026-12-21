@@ -86,6 +86,7 @@
     <string name="label_view_albums">Albumy</string>
     <string name="label_view_artists">Wykonawcy</string>
     <string name="label_view_tracks">Utwory</string>
+    <string name="label_view_genres">Gatunki</string>
     <string name="content_description_library_view">Karta biblioteki</string>
     <plurals name="label_album_count">
         <item quantity="one">%s album</item>
@@ -120,10 +121,20 @@
     <string name="label_sort_album">Album</string>
     <plurals name="label_artist_count">
         <item quantity="one">%s wykonawca</item>
-        <item quantity="few">%s wykonawców</item>
+        <item quantity="few">%s wykonawcy</item>
         <item quantity="many">%s wykonawców</item>
         <item quantity="other">%s wykonawcy</item>
     </plurals>
+    <plurals name="label_genre_count">
+        <item quantity="one">%s gatunek</item>
+        <item quantity="few">%s gatunki</item>
+        <item quantity="many">%s gatunków</item>
+        <item quantity="other">%s gatunku</item>
+    </plurals>
+    <!-- The tracks without a genre, last in the Genres view -->
+    <string name="label_no_genre">Bez gatunku</string>
+    <!-- On a genre's page, under its albums -->
+    <string name="title_genre_loose_tracks">Utwory bez albumu</string>
     <plurals name="label_artist_appears_on">
         <item quantity="one">Występuje na %s albumie</item>
         <item quantity="few">Występuje na %s albumach</item>
@@ -377,6 +388,7 @@
     </plurals>
     <string name="content_description_add_album_to_playlist">Dodaj album do playlisty</string>
     <string name="content_description_add_artist_to_playlist">Dodaj utwory wykonawcy do playlisty</string>
+    <string name="content_description_add_genre_to_playlist">Dodaj utwory gatunku do playlisty</string>
     <string name="button_save_as_playlist">Zapisz jako playlistę</string>
     <string name="title_save_as_playlist">Zapisz jako playlistę</string>
     <plurals name="msg_save_queue_what">
@@ -450,11 +462,12 @@
     <string name="label_seek_bar_accent">Odtworzona część w kolorze akcentu</string>
     <string name="title_visibility">Widoczność</string>
     <string name="label_equalizer_in_settings">Udostępnij korektor w Ustawieniach › Dźwięk, nie tylko z poziomu urządzeń</string>
+    <string name="label_page_covers">Pokazuj obrazy u góry stron wykonawców i gatunków</string>
     <string name="desc_sample_guard">Wstrzymuje, zanim nieprawidłowy dźwięk zamieni się w głośny szum</string>
     <string name="title_settings_appearance">Motyw</string>
     <string name="desc_settings_appearance_row">Zmień motyw i kolory aplikacji</string>
     <string name="title_settings_display_behavior">Interfejs i działanie</string>
-    <string name="desc_settings_display_behavior_row">Dostosuj widok odtwarzacza i widoczne elementy</string>
+    <string name="desc_settings_display_behavior_row">Dostosuj „Teraz gra” i widoczne elementy</string>
     <string name="title_settings_lyrics">Teksty piosenek</string>
     <string name="desc_settings_lyrics_row">Pokazuj teksty z plików .lrc</string>
     <string name="desc_lyrics_page">Teksty są czytane z plików .lrc przechowywanych razem z muzyką. Nic nie jest pobierane z internetu.</string>
@@ -495,7 +508,7 @@
     <string name="title_color_customization">Dostosowanie kolorów</string>
     <string name="title_accent_1">Kolor akcentu</string>
     <string name="desc_accent_1">Nadaje swój kolor etykiecie kodeka, krzywej korektora i paskom postępu</string>
-    <string name="title_accent_2">Kolor akcentu w „Wyjście”</string>
+    <string name="title_accent_2">Kolor akcentu na stronie „Wyjście”</string>
     <string name="desc_accent_2">Wyróżnia zmiany dźwięku w Wyjściu</string>
     <string name="content_description_accent_custom">Wpisz własny kolor</string>
     <string name="label_accent_hex">Kolor szesnastkowy</string>

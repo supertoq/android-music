@@ -71,6 +71,16 @@ class LibraryRepository(private val dao: TrackDao, scanner: LibraryScanner, skip
         .flowOn(Dispatchers.Default)
         .stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
+    /** The Genres view's genres, the tracks without a genre among them (Genres.NONE). */
+    val genres: StateFlow<List<Genre>?> = combine(tracks, albums) { tracks, albums ->
+        if (tracks == null || albums == null) null else Genres.build(tracks, albums)
+    }.flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, null)
+
+    val genresByKey: StateFlow<Map<String, Genre>> = genres
+        .map { list -> list.orEmpty().associateBy { it.key } }
+        .flowOn(Dispatchers.Default)
+        .stateIn(scope, SharingStarted.Eagerly, emptyMap())
+
     val tracksByUri: StateFlow<Map<String, LibraryTrack>> = tracks
         .map { list -> list.orEmpty().associateBy { it.documentUri } }
         .flowOn(Dispatchers.Default)
@@ -93,7 +103,7 @@ class LibraryRepository(private val dao: TrackDao, scanner: LibraryScanner, skip
         .flowOn(Dispatchers.Default)
         .stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
-    /** Every play count back to zero (Settings › Reset); returns what they were, for [restorePlayCounts]. */
+    /** Every play count back to zero (Settings > Reset); returns what they were, for [restorePlayCounts]. */
     suspend fun resetPlayCounts(): List<PlayCount> = dao.resetPlayCounts()
 
     /** Undo of [resetPlayCounts]: the counts as they were (a listen counted in between is overwritten). */

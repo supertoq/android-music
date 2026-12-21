@@ -55,15 +55,15 @@ data class BackupSettings(
     /** The remembered devices (SPEC-output §11); absent in backups from before them: a restore then keeps the devices there are. */
     val output: BackupOutput? = null,
     /**
-     * Settings › Theming, and UI and behavior; absent in backups from before it: a restore then leaves them as
+     * Settings > Theming, and UI and behavior; absent in backups from before it: a restore then leaves them as
      * they are.
      */
     val appearance: Appearance? = null,
-    /** Settings › Lyrics; absent in backups from before it: a restore then leaves the lyrics settings as they are. */
+    /** Settings > Lyrics; absent in backups from before it: a restore then leaves the lyrics settings as they are. */
     val lyrics: Lyrics? = null,
 ) {
     /**
-     * [enabled] the switch at the top of Settings › Lyrics, [textScale] the text size (a factor), [opacity] the
+     * [enabled] the switch at the top of Settings > Lyrics, [textScale] the text size (a factor), [opacity] the
      * background's opacity; each absent in backups from before it, and then left as it is.
      */
     @Serializable
@@ -86,8 +86,10 @@ data class BackupSettings(
         val sheetFollow: Int? = null,
         /** The seek bar's played part in the accent; absent in backups from before the switch. */
         val seekBarAccent: Boolean? = null,
-        /** The equalizer's own row under Settings › Sound (UI and behavior › Visibility); absent in backups from before the switch. */
+        /** The equalizer's own row under Settings > Sound (UI and behavior > Visibility); absent in backups from before the switch. */
         val equalizerInSettings: Boolean? = null,
+        /** The pictures at the top of artist and genre pages (UI and behavior > Visibility); absent in backups from before the switch. */
+        val pageCovers: Boolean? = null,
     )
 
     @Serializable

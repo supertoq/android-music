@@ -76,6 +76,7 @@
     <string name="label_view_albums">Albums</string>
     <string name="label_view_artists">Artists</string>
     <string name="label_view_tracks">Tracks</string>
+    <string name="label_view_genres">Genres</string>
     <string name="content_description_library_view">Library view</string>
     <plurals name="label_album_count">
         <item quantity="one">%s album</item>
@@ -110,6 +111,14 @@
         <item quantity="one">%s artist</item>
         <item quantity="other">%s artists</item>
     </plurals>
+    <plurals name="label_genre_count">
+        <item quantity="one">%s genre</item>
+        <item quantity="other">%s genres</item>
+    </plurals>
+    <!-- The tracks without a genre, last in the Genres view -->
+    <string name="label_no_genre">No genre</string>
+    <!-- On a genre's page, under its albums -->
+    <string name="title_genre_loose_tracks">Tracks without an album</string>
     <plurals name="label_artist_appears_on">
         <item quantity="one">Appears on %s album</item>
         <item quantity="other">Appears on %s albums</item>
@@ -335,6 +344,7 @@
     </plurals>
     <string name="content_description_add_album_to_playlist">Add album to playlist</string>
     <string name="content_description_add_artist_to_playlist">Add artist’s tracks to playlist</string>
+    <string name="content_description_add_genre_to_playlist">Add genre’s tracks to playlist</string>
     <string name="button_save_as_playlist">Save as playlist</string>
     <string name="title_save_as_playlist">Save as playlist</string>
     <plurals name="msg_save_queue_what">
@@ -402,11 +412,12 @@
     <string name="label_seek_bar_accent">Played part in accent color</string>
     <string name="title_visibility">Visibility</string>
     <string name="label_equalizer_in_settings">Make the equalizer available under Settings › Sound, not only from each device</string>
+    <string name="label_page_covers">Show pictures at the top of artist and genre pages</string>
     <string name="desc_sample_guard">Pauses before invalid audio turns into loud noise</string>
     <string name="title_settings_appearance">Theming</string>
     <string name="desc_settings_appearance_row">Choose theme and colors</string>
     <string name="title_settings_display_behavior">UI and behavior</string>
-    <string name="desc_settings_display_behavior_row">Adjust the player view and what is shown</string>
+    <string name="desc_settings_display_behavior_row">Adjust Now playing and what is shown</string>
     <string name="title_settings_lyrics">Lyrics</string>
     <string name="desc_settings_lyrics_row">Show lyrics from .lrc files</string>
     <string name="desc_lyrics_page">Lyrics are read from .lrc files stored with your music. Nothing is loaded from the Internet.</string>
@@ -447,7 +458,7 @@
     <string name="title_color_customization">Color customization</string>
     <string name="title_accent_1">Accent color</string>
     <string name="desc_accent_1">Gives its color to the codec label, the equalizer curve and the progress bars</string>
-    <string name="title_accent_2">Output view accent color</string>
+    <string name="title_accent_2">Output page accent color</string>
     <string name="desc_accent_2">Highlights sound changes in Output</string>
     <string name="content_description_accent_custom">Enter a color of your own</string>
     <string name="label_accent_hex">Hex color</string>

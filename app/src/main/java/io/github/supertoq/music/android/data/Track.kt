@@ -164,6 +164,8 @@ data class LibraryTrack(
     val trackPeak: Float? = null,
     val albumGainDb: Float? = null,
     val albumPeak: Float? = null,
+    /** As tagged, for the Genres view; not split ("Rock; Pop" is one genre), as artists aren't. */
+    val genres: List<String> = emptyList(),
     @Embedded(prefix = FolderCover.PREFIX) val folderCover: FolderCover? = null,
 ) {
     /** A picture to show: the file's own, else the one in its folder. */

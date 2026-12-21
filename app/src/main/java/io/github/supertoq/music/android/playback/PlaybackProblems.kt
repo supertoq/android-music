@@ -31,7 +31,7 @@ data class PlaybackProblem(val kind: Kind, val title: String?, val format: Strin
         OUTPUT,
 
         /**
-         * The phone's decoder delivered samples that can't be audio (Settings › Playback › Audio signal): muted,
+         * The phone's decoder delivered samples that can't be audio (Settings > Playback > Audio signal): muted,
          * and playback stops there rather than going on silently.
          */
         INVALID_AUDIO,
@@ -76,6 +76,19 @@ data class PlaybackProblem(val kind: Kind, val title: String?, val format: Strin
             -> Kind.NO_DECODER
             else -> if (isOutputError(errorCode)) Kind.OUTPUT else Kind.FAILED
         }
+
+        /**
+         * [kindOf], and a FLAC or ALAC file ([mimeType] its audio's) that won't decode is damaged: Music always has a
+         * decoder for them (owner's decision 21.12.2026, as HKr's Music since), so it is no format the phone lacks.
+         */
+        fun kindOf(errorCode: Int, mimeType: String?): Kind =
+            kindOf(errorCode).let { if (it == Kind.NO_DECODER && alwaysDecodable(mimeType)) Kind.DAMAGED else it }
+
+        /**
+         * FLAC and ALAC: Android's own FLAC decoder is on every phone since Android 10 (Music needs 14), and ALAC has
+         * Music's own (AlacAudio).
+         */
+        fun alwaysDecodable(mimeType: String?): Boolean = mimeType == MimeTypes.AUDIO_FLAC || mimeType == MimeTypes.AUDIO_ALAC
 
         /** Errors of the audio output (5xxx: the AudioTrack wouldn't open or take data), not of the file. */
         fun isOutputError(errorCode: Int): Boolean = errorCode in

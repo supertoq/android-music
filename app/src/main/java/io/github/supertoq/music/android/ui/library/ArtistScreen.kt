@@ -75,6 +75,7 @@ fun ArtistScreen(
     onOpenList: (ArtistList) -> Unit,
 ) {
     val artist by remember(name) { viewModel.artist(name) }.collectAsStateWithLifecycle(null)
+    val picture by viewModel.pageCovers.collectAsStateWithLifecycle()
     val list = rememberLazyListState()
     val titleShown by remember { derivedStateOf { list.firstVisibleItemIndex > 0 } }
     val shown = artist
@@ -90,7 +91,7 @@ fun ArtistScreen(
         )
         if (shown == null) return@Column
         LazyColumn(state = list, contentPadding = PaddingValues(bottom = 24.dp + LocalBottomOverlay.current), modifier = Modifier.fillMaxSize()) {
-            item(key = "header") { Header(shown) }
+            item(key = "header") { Header(shown, picture) }
             item(key = "actions") {
                 val order = remember(shown) { shown.playOrder() }
                 val addToPlaylist = LocalAddToPlaylist.current
@@ -136,13 +137,16 @@ private fun ListButton(@DrawableRes icon: Int, text: String, onClick: () -> Unit
     }
 }
 
+/** With [picture] (Settings > UI and behavior > Visibility, on by default) the artist's picture beside the name. */
 @Composable
-private fun Header(artist: Artist) {
+private fun Header(artist: Artist, picture: Boolean) {
     // The artist's picture (or the newest own album's cover) on the right of the name, larger than in the Artists list
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         HeaderText(artist, Modifier.weight(1f))
-        Spacer(Modifier.width(16.dp))
-        ArtistAvatar(artist, HEADER_AVATAR)
+        if (picture) {
+            Spacer(Modifier.width(16.dp))
+            ArtistAvatar(artist, HEADER_AVATAR)
+        }
     }
 }
 

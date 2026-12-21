@@ -1,22 +1,26 @@
-v0.7.0
+v0.7.1
 
 Changes since v0.6.4
 
 New:
 
-- Crossfeed for headphones, set for each device.
-- Level meter on the Output page, with a page showing both channels and held peaks.
-- File page on the Output page with details on the file, its format and its decoding.
-- The File step shows how the file is decoded.
-- Equalizer presets can be chosen for devices that aren't playing.
-- New app icon: black with an amber note.
-- Visibility group in UI and behavior: the equalizer can also be shown under Settings › Sound.
+- Genres view in place of Tracks, with a page for each genre and mixed covers.
+- The pictures at the top of artist and genre pages can be hidden in UI and behavior > Visibility.
+- Crossfeed for headphones, set for each device. (v0.7.0)
+- Level meter on the Output page, with a page showing both channels and held peaks. (v0.7.0)
+- File page on the Output page with details on the file, its format and its decoding. (v0.7.0)
+- The File step shows how the file is decoded. (v0.7.0)
+- Equalizer presets can be chosen for devices that aren't playing. (v0.7.0)
+- New app icon: black with an amber note. (v0.7.0)
+- Visibility group in UI and behavior: the equalizer can also be shown under Settings > Sound. (v0.7.0)
 
 Changes:
 
-- Settings > Output renamed to Devices; the built-in speaker is labelled Built-in.
-- Playback: pre-amp, clipping prevention, soft pause and pause on invalid audio grouped as Audio signal.
-- The equalizer is opened from each device, under Settings > Sound only if switched on.
-- Decoder details moved from Track details to the File page; their switch was removed.
+- The Tracks view is hidden for now; Genres takes its place.
 - Several texts reworded.
+- Settings > Output renamed to Devices; the built-in speaker is labelled Built-in. (v0.7.0)
+- Playback: pre-amp, clipping prevention, soft pause and pause on invalid audio grouped as Audio signal. (v0.7.0)
+- The equalizer is opened from each device, under Settings > Sound only if switched on. (v0.7.0)
+- Decoder details moved from Track details to the File page; their switch was removed. (v0.7.0)
+
 

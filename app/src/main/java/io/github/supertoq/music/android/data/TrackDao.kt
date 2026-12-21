@@ -136,7 +136,7 @@ interface TrackDao {
     @Query(
         "SELECT documentUri, folderUri, relativePath, title, artists, album, albumArtists, trackNumber, " +
             "discNumber, year, durationMs, compilation, titleSort, artistSort, albumSort, albumArtistSort, " +
-            "lastModified, size, hasEmbeddedCover, trackGainDb, trackPeak, albumGainDb, albumPeak, " +
+            "lastModified, size, hasEmbeddedCover, trackGainDb, trackPeak, albumGainDb, albumPeak, genres, " +
             "folderCover_uri, folderCover_size, folderCover_lastModified FROM track",
     )
     fun observeLibrary(): Flow<List<LibraryTrack>>
@@ -144,7 +144,7 @@ interface TrackDao {
     @Query(
         "SELECT documentUri, folderUri, relativePath, title, artists, album, albumArtists, trackNumber, " +
             "discNumber, year, durationMs, compilation, titleSort, artistSort, albumSort, albumArtistSort, " +
-            "lastModified, size, hasEmbeddedCover, trackGainDb, trackPeak, albumGainDb, albumPeak, " +
+            "lastModified, size, hasEmbeddedCover, trackGainDb, trackPeak, albumGainDb, albumPeak, genres, " +
             "folderCover_uri, folderCover_size, folderCover_lastModified FROM track WHERE documentUri IN (:uris)",
     )
     suspend fun libraryTracks(uris: List<String>): List<LibraryTrack>
@@ -179,5 +179,5 @@ interface TrackDao {
     fun observeSkippedCounts(): Flow<List<FolderCount>>
 }
 
-/** A track left out of the library for being short (Settings › Music folders › Skip short files). */
+/** A track left out of the library for being short (Settings > Music folders > Skip short files). */
 data class ShortFile(val documentUri: String, val relativePath: String, val durationMs: Long)

@@ -100,22 +100,36 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-enum class LibraryView(val label: Int, val icon: Int, val selectedIcon: Int) {
-    // The default order of the switch (this version's choice: Tracks, Artists, Albums, Playlists); the default start view is Albums
-    TRACKS(R.string.label_view_tracks, R.drawable.ic_music_note, R.drawable.ic_music_note_filled),
+enum class LibraryView(val label: Int, val icon: Int, val selectedIcon: Int, val shown: Boolean = true) {
+    // The default order of the switch (this version's choice: Genres, Artists, Albums, Playlists); the default start view is Albums
+    GENRES(R.string.label_view_genres, R.drawable.ic_genres, R.drawable.ic_genres_filled),
+
+    /**
+     * Kept with everything it has (its sorts, Most played among them), but not shown for now (owner's decision,
+     * 21.12.2026): Genres took its place, in the Library's switch and in Settings > Library views.
+     */
+    TRACKS(R.string.label_view_tracks, R.drawable.ic_music_note, R.drawable.ic_music_note_filled, shown = false),
     ARTISTS(R.string.label_view_artists, R.drawable.ic_person, R.drawable.ic_person_filled),
     ALBUMS(R.string.label_view_albums, R.drawable.ic_album, R.drawable.ic_album_filled),
     PLAYLISTS(R.string.label_view_playlists, R.drawable.ic_playlist_play, R.drawable.ic_playlist_play_filled);
 
     companion object {
+        /** The views the Library shows, in their default order. */
+        val shownViews: List<LibraryView> = entries.filter { it.shown }
+
+        /** A shown view by its saved name; null for another name, or a view not shown. */
+        fun shownNamed(name: String?): LibraryView? = shownViews.firstOrNull { it.name == name }
+
         /**
-         * The views in a saved order (names joined by commas): known names in their saved order,
-         * once each, then any view the saved order lacks (one added in a later version) in its
-         * default place. All four always stay (SPEC-settings-v2 §4.1).
+         * The views in a saved order (names joined by commas): known names in their saved order, once each, then any
+         * view the saved order lacks (one added in a later version) at the end. A saved order from before Genres has
+         * Genres where Tracks was. All four always stay (SPEC-settings-v2 §4.1).
          */
         fun order(saved: String?): List<LibraryView> {
-            val named = saved.orEmpty().split(',').mapNotNull { name -> entries.firstOrNull { it.name == name.trim() } }.distinct()
-            return named + entries.filterNot { it in named }
+            val names = saved.orEmpty().split(',').map { it.trim() }
+            val genresInPlace = if (GENRES.name in names) names else names.map { if (it == TRACKS.name) GENRES.name else it }
+            val named = genresInPlace.mapNotNull(::shownNamed).distinct()
+            return named + shownViews.filterNot { it in named }
         }
 
         fun save(order: List<LibraryView>): String = order.joinToString(",") { it.name }
@@ -130,6 +144,7 @@ fun LibraryScreen(
     navigation: TrackNavigation,
     onOpenAlbum: (String) -> Unit,
     onOpenArtist: (String) -> Unit,
+    onOpenGenre: (String) -> Unit,
     onFolderPicked: (Uri) -> Unit,
     onSeeSkippedFiles: () -> Unit,
     snackbars: SnackbarHostState,
@@ -143,6 +158,7 @@ fun LibraryScreen(
     val order by viewModel.viewOrder.collectAsStateWithLifecycle()
     val albumsGrid = rememberLazyGridState()
     val artistsList = rememberLazyListState()
+    val genresList = rememberLazyListState()
     val tracksList = rememberLazyListState()
     val playlistsList = rememberLazyListState()
 
@@ -172,6 +188,7 @@ fun LibraryScreen(
                 when (shown) {
                     LibraryView.ALBUMS -> AlbumsView(viewModel, albumsGrid, onOpenAlbum)
                     LibraryView.ARTISTS -> ArtistsView(viewModel, artistsList, onOpenArtist)
+                    LibraryView.GENRES -> GenresView(viewModel, genresList, onOpenGenre)
                     LibraryView.TRACKS -> {
                         val tracks by viewModel.tracks.collectAsStateWithLifecycle()
                         tracks?.let { TrackList(viewModel, it, tracksList, navigation, headers = true) }
@@ -186,7 +203,7 @@ fun LibraryScreen(
 /**
  * The view switch (SPEC-playlists §3.2): connected toggle buttons, an icon on each, the label only on
  * the selected one, which takes the remaining width; switching animates the widths. In the user's
- * order (Settings › Library views, which also shows it as a preview).
+ * order (Settings > Library views, which also shows it as a preview).
  */
 @Composable
 fun LibraryViewSwitch(views: List<LibraryView>, selected: LibraryView, onSelect: (LibraryView) -> Unit, modifier: Modifier = Modifier) {
@@ -332,6 +349,38 @@ private fun ArtistsView(viewModel: BrowseViewModel, state: LazyListState, onOpen
         FastScroller(state, scrollerLabels(sorted.rows), firstItem = 1, modifier = Modifier.align(Alignment.TopEnd), snapToSections = true)
     }
 }
+
+/**
+ * The Genres view (owner's request, 21.12.2026): the genres by name, the tracks without a genre last; the count leaves
+ * those out, as they are no genre.
+ */
+@Composable
+private fun GenresView(viewModel: BrowseViewModel, state: LazyListState, onOpenGenre: (String) -> Unit) {
+    val genres by viewModel.genres.collectAsStateWithLifecycle()
+    val sorted = genres ?: return
+    val count = sorted.items.count { !it.isNone }
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(state = state, contentPadding = PaddingValues(bottom = 24.dp + LocalBottomOverlay.current), modifier = Modifier.fillMaxSize()) {
+            item(key = LIST_HEADER_KEY, contentType = "header") {
+                ListHeader(pluralStringResource(R.plurals.label_genre_count, count, formatCount(count)), Modifier.padding(horizontal = 16.dp))
+            }
+            items(
+                sorted.rows,
+                key = { row -> if (row is SectionRow.Item) "genre:${row.item.key}" else (row as SectionRow.Header).key() },
+                contentType = { row -> if (row is SectionRow.Item) "genre" else "section" },
+            ) { row ->
+                when (row) {
+                    is SectionRow.Header -> SectionHeader(row.label, Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp))
+                    is SectionRow.Item -> GenreRow(row.item, coverSize = GENRES_COVER) { onOpenGenre(row.item.key) }
+                }
+            }
+        }
+        FastScroller(state, scrollerLabels(sorted.rows), firstItem = 1, modifier = Modifier.align(Alignment.TopEnd), snapToSections = true)
+    }
+}
+
+/** The covers in the Genres view: as large as the Artists view's circles, square as the album covers. */
+private const val GENRES_COVER = 56
 
 /** The circles in the Artists view, a little larger than in search results (48), as the rows have room for them. */
 private const val ARTISTS_AVATAR = 56

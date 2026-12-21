@@ -21,6 +21,8 @@ sealed interface Screen : NavKey {
     @Serializable data class ArtistTracks(val name: String) : Screen
     /** An artist's Most played, Recently played or Appears on ([kind]: ArtistList's name). */
     @Serializable data class ArtistList(val name: String, val kind: String) : Screen
+    /** A genre's page ([key]: Genres.key of its name, empty for the tracks without a genre). */
+    @Serializable data class Genre(val key: String) : Screen
     @Serializable data class Playlist(val id: Long) : Screen
     @Serializable data object Search : Screen
     @Serializable data object Settings : Screen

@@ -5,11 +5,13 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.Format
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.CommandButton
@@ -54,7 +56,7 @@ class PlaybackService : MediaSessionService() {
     private val reshuffleCommand = SessionCommand(QueueShuffleOrder.ACTION_RESHUFFLE, Bundle.EMPTY)
     private val clearCommand = SessionCommand(QueueCommands.ACTION_CLEAR, Bundle.EMPTY)
     private val undoClearCommand = SessionCommand(QueueCommands.ACTION_UNDO_CLEAR, Bundle.EMPTY)
-    /** The PCM rate DSD files are converted to (Settings › Playback); read on the loading thread. */
+    /** The PCM rate DSD files are converted to (Settings > Playback); read on the loading thread. */
     @Volatile private var dsdPcmRate = DSD_PCM_RATES.first()
     @Volatile private var dsdBoost = true
     @Volatile private var countPlays = true
@@ -170,7 +172,9 @@ class PlaybackService : MediaSessionService() {
                 }
                 // Access to the folder lost: SAF says so with a SecurityException, which Media3 reports as an unspecified IO error
                 val noAccess = generateSequence<Throwable>(error) { it.cause }.any { it is SecurityException }
-                val kind = PlaybackProblem.kindOf(error.errorCode).takeUnless { it == PlaybackProblem.Kind.OUTPUT } ?: PlaybackProblem.Kind.FAILED
+                // The audio's format, so a FLAC or ALAC file that won't decode counts as damaged: the renderer's, else the track's
+                val mimeType = (error as? ExoPlaybackException)?.rendererFormat?.sampleMimeType ?: audioFormat(player.currentTracks)?.sampleMimeType
+                val kind = PlaybackProblem.kindOf(error.errorCode, mimeType).takeUnless { it == PlaybackProblem.Kind.OUTPUT } ?: PlaybackProblem.Kind.FAILED
                 skipFailed(player, if (noAccess) PlaybackProblem.Kind.NO_ACCESS else kind)
             }
         })
@@ -237,7 +241,7 @@ class PlaybackService : MediaSessionService() {
         scope.launch {
             (application as MusicApplication).preferences.softPause.collect { softPause = it }
         }
-        // Settings › Playback › Audio signal › Pause on invalid audio: a decoder's invalid audio, muted by the sink: playback stops there and says why
+        // Settings > Playback > Audio signal > Pause on invalid audio: a decoder's invalid audio, muted by the sink: playback stops there and says why
         scope.launch {
             (application as MusicApplication).preferences.sampleGuard.collect { gainSink.sampleGuard = it }
         }
@@ -281,7 +285,7 @@ class PlaybackService : MediaSessionService() {
      * Not round and round when nothing in the queue plays (repeat all over unreadable files): it stops when the next
      * track already failed since something last played, and says so when that is every track.
      */
-    private fun skipFailed(player: ExoPlayer, kind: PlaybackProblem.Kind, format: String? = null) {
+    private fun skipFailed(player: ExoPlayer, kind: PlaybackProblem.Kind, format: String? = null, silent: Boolean = false) {
         val title = player.currentMediaItem?.mediaMetadata?.title?.toString()
         val first = failed.add(player.currentMediaItemIndex)
         // Read before the pause below changes it: Play pressed again on a track stopped at
@@ -300,8 +304,8 @@ class PlaybackService : MediaSessionService() {
             player.prepare()
             return
         }
-        // Without a decoder the player would go on through silence
-        if (kind == PlaybackProblem.Kind.NO_DECODER) player.pause()
+        // Without a decoder, or with a damaged FLAC or ALAC file no decoder takes, the player would go on through silence
+        if (silent || kind == PlaybackProblem.Kind.NO_DECODER) player.pause()
         // Said again when it is tried again (Play), not when the output reopens under a track already stopped at
         if (!first && !tried) return
         val everything = player.mediaItemCount > 1 && failed.size >= player.mediaItemCount
@@ -311,13 +315,18 @@ class PlaybackService : MediaSessionService() {
     /**
      * A file whose audio no decoder on this phone takes (or that has no audio at all): Media3 plays it as silence,
      * with no error. It is skipped as a failed one (owner's decision 27.11.2026: nothing plays silently, nothing is
-     * skipped silently). Tracks.EMPTY (no groups) is a track not prepared yet.
+     * skipped silently). A FLAC or ALAC file always has a decoder: not taken, it is damaged (21.12.2026).
+     * Tracks.EMPTY (no groups) is a track not prepared yet.
      */
     private fun skipIfSilent(player: ExoPlayer, tracks: Tracks) {
         if (tracks.isEmpty || tracks.isTypeSelected(C.TRACK_TYPE_AUDIO)) return
-        val format = tracks.groups.firstOrNull { it.type == C.TRACK_TYPE_AUDIO }?.getTrackFormat(0)
-        skipFailed(player, PlaybackProblem.Kind.NO_DECODER, PlaybackProblem.formatName(format?.sampleMimeType))
+        val mimeType = audioFormat(tracks)?.sampleMimeType
+        if (PlaybackProblem.alwaysDecodable(mimeType)) skipFailed(player, PlaybackProblem.Kind.DAMAGED, silent = true)
+        else skipFailed(player, PlaybackProblem.Kind.NO_DECODER, PlaybackProblem.formatName(mimeType), silent = true)
     }
+
+    /** The format of a track's audio, selected or not; null without audio, or before the track is prepared. */
+    private fun audioFormat(tracks: Tracks): Format? = tracks.groups.firstOrNull { it.type == C.TRACK_TYPE_AUDIO }?.getTrackFormat(0)
 
     /** To Music's own controllers only: a notification or a car's controller has no use for it. */
     private fun report(problem: PlaybackProblem) {

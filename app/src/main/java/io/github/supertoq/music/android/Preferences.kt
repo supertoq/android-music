@@ -31,7 +31,7 @@ private val Context.settings by preferencesDataStore("settings")
 private const val LAST_USED = "LAST_USED"
 
 /**
- * The lyrics' text size (a factor of the normal one) and the opacity of their background, as Settings › Lyrics offers
+ * The lyrics' text size (a factor of the normal one) and the opacity of their background, as Settings > Lyrics offers
  * them: in steps of [LYRICS_STEP] (10 %), five each
  */
 val LYRICS_TEXT_SCALE_RANGE = 0.7f..1.1f
@@ -44,16 +44,16 @@ const val LYRICS_STEP = 0.1f
 fun lyricsStep(value: Float, range: ClosedFloatingPointRange<Float>): Float =
     (Math.round(value / LYRICS_STEP) / (1f / LYRICS_STEP)).coerceIn(range)
 
-/** Settings › UI and behavior › Now playing swipe: 1 soft … 5 exact. */
+/** Settings > UI and behavior > Now playing swipe: 1 soft … 5 exact. */
 val SHEET_FOLLOW_STEPS = 1..5
 const val SHEET_FOLLOW_DEFAULT = 3
 
-/** Settings › UI and behavior › Codec label: the opacity of the label's black backdrop, in percent. */
+/** Settings > UI and behavior > Codec label: the opacity of the label's black backdrop, in percent. */
 val FORMAT_LABEL_OPACITY_RANGE = 0..100
 const val FORMAT_LABEL_OPACITY_DEFAULT = 72
 
 /**
- * Settings › UI and behavior › Player text size, in percent: title, artist, album and codec label together, only as far
+ * Settings > UI and behavior > Player text size, in percent: title, artist, album and codec label together, only as far
  * as there is room below the cover (the player measures it) and never beyond the end of this range.
  */
 val PLAYER_TEXT_SCALE_RANGE = 100..130
@@ -115,7 +115,7 @@ class Preferences(private val context: Context) {
 
     private val lyricsEnabledKey = booleanPreferencesKey("lyrics_enabled")
 
-    /** Settings › Lyrics, the switch at the top: off hides the lyrics in the track's menu and stops the search for files. */
+    /** Settings > Lyrics, the switch at the top: off hides the lyrics in the track's menu and stops the search for files. */
     val lyricsEnabled: Flow<Boolean> = context.settings.data.map { it[lyricsEnabledKey] ?: false }
 
     suspend fun setLyricsEnabled(enabled: Boolean) = context.settings.edit { it[lyricsEnabledKey] = enabled }
@@ -124,18 +124,18 @@ class Preferences(private val context: Context) {
     private val lyricsOpacityKey = floatPreferencesKey("lyrics_opacity")
     private val lyricsFoldersKey = stringPreferencesKey("lyrics_folders")
 
-    /** Settings › Lyrics: the size of the lyrics' text as a factor of the normal one. */
+    /** Settings > Lyrics: the size of the lyrics' text as a factor of the normal one. */
     val lyricsTextScale: Flow<Float> = context.settings.data.map { lyricsStep(it[lyricsTextScaleKey] ?: LYRICS_TEXT_SCALE_DEFAULT, LYRICS_TEXT_SCALE_RANGE) }
 
     suspend fun setLyricsTextScale(scale: Float) = context.settings.edit { it[lyricsTextScaleKey] = lyricsStep(scale, LYRICS_TEXT_SCALE_RANGE) }
 
-    /** Settings › Lyrics: how opaque the background of the lyrics over the cover is. */
+    /** Settings > Lyrics: how opaque the background of the lyrics over the cover is. */
     val lyricsOpacity: Flow<Float> = context.settings.data.map { lyricsStep(it[lyricsOpacityKey] ?: LYRICS_OPACITY_DEFAULT, LYRICS_OPACITY_RANGE) }
 
     suspend fun setLyricsOpacity(opacity: Float) = context.settings.edit { it[lyricsOpacityKey] = lyricsStep(opacity, LYRICS_OPACITY_RANGE) }
 
     /**
-     * Prepared for a later version (Settings › Lyrics shows no way to add one yet): the folders to look for .lrc files in
+     * Prepared for a later version (Settings > Lyrics shows no way to add one yet): the folders to look for .lrc files in
      * besides the album's own, up to [MAX_LYRICS_FOLDERS] tree addresses, in the order they are searched.
      */
     val lyricsFolders: Flow<List<String>> = context.settings.data.map { prefs ->
@@ -150,7 +150,7 @@ class Preferences(private val context: Context) {
     private val appearanceAccent1Key = intPreferencesKey("appearance_accent1")
     private val appearanceAccent2Key = intPreferencesKey("appearance_accent2")
 
-    /** Settings › Theming: the base (black or light) and the two accents; black and orange by default, the second accent white (black on light). */
+    /** Settings > Theming: the base (black or light) and the two accents; black and orange by default, the second accent white (black on light). */
     val appearance: Flow<AppearanceSettings> = context.settings.data.map { prefs ->
         val default = AppearanceSettings()
         AppearanceSettings(
@@ -164,7 +164,7 @@ class Preferences(private val context: Context) {
 
     private val appIconKey = stringPreferencesKey("app_icon")
 
-    /** Settings › Theming › App icon: null until one is chosen (the launcher then keeps the icon it has). */
+    /** Settings > Theming > App icon: null until one is chosen (the launcher then keeps the icon it has). */
     val appIcon: Flow<LauncherIcon?> = context.settings.data.map { prefs ->
         prefs[appIconKey]?.let { name -> LauncherIcon.entries.firstOrNull { it.name == name } }
     }
@@ -236,7 +236,7 @@ class Preferences(private val context: Context) {
     suspend fun setExportFormat(format: PlaylistFormat) = context.settings.edit { it[exportFormatKey] = format.name }
 
     /**
-     * Restore defaults (Settings › Reset): every setting of this store back to its default. Nothing
+     * Restore defaults (Settings > Reset): every setting of this store back to its default. Nothing
      * else lives here (What's new keeps its own preferences, playlists the database) but the last
      * used Library view, which is a memory, not a setting, and stays.
      */
@@ -283,6 +283,7 @@ class Preferences(private val context: Context) {
                 sheetFollow = prefs[sheetFollowKey],
                 seekBarAccent = prefs[seekBarAccentKey],
                 equalizerInSettings = prefs[equalizerInSettingsKey],
+                pageCovers = prefs[pageCoversKey],
             ),
             lyrics = BackupSettings.Lyrics(enabled = prefs[lyricsEnabledKey], textScale = prefs[lyricsTextScaleKey], opacity = prefs[lyricsOpacityKey]),
         )
@@ -314,6 +315,7 @@ class Preferences(private val context: Context) {
         val appIconBefore = if (backup.appearance?.appIcon == null) prefs[appIconKey] else null
         val seekBarAccentBefore = if (backup.appearance == null) prefs[seekBarAccentKey] else null
         val equalizerInSettingsBefore = if (backup.appearance == null) prefs[equalizerInSettingsKey] else null
+        val pageCoversBefore = if (backup.appearance == null) prefs[pageCoversKey] else null
         // A backup carries the lyrics switch, text size and opacity (each only once it was added): what it lacks is left as it is,
         // and so are the extra lyrics folders, which belong to this phone's storage
         val lyricsBefore = listOf(prefs[lyricsTextScaleKey], prefs[lyricsOpacityKey], prefs[lyricsFoldersKey], prefs[lyricsEnabledKey])
@@ -337,6 +339,7 @@ class Preferences(private val context: Context) {
         appIconBefore?.let { prefs[appIconKey] = it }
         seekBarAccentBefore?.let { prefs[seekBarAccentKey] = it }
         equalizerInSettingsBefore?.let { prefs[equalizerInSettingsKey] = it }
+        pageCoversBefore?.let { prefs[pageCoversKey] = it }
         backup.appearance?.let { appearance ->
             appearance.theme?.takeIf { name -> AppBase.entries.any { it.name == name } }?.let { prefs[appearanceBaseKey] = it }
             colorOf(appearance.accentColor)?.let { prefs[appearanceAccent1Key] = it }
@@ -347,6 +350,7 @@ class Preferences(private val context: Context) {
             appearance.codecLabelOpacity?.takeIf { it in FORMAT_LABEL_OPACITY_RANGE }?.let { prefs[formatLabelOpacityKey] = it }
             appearance.seekBarAccent?.let { prefs[seekBarAccentKey] = it }
             appearance.equalizerInSettings?.let { prefs[equalizerInSettingsKey] = it }
+            appearance.pageCovers?.let { prefs[pageCoversKey] = it }
         }
         backup.sorts.albums?.let { prefs[albumSortKey] = it }
         backup.sorts.tracks?.let { prefs[trackSortKey] = it }
@@ -392,19 +396,22 @@ class Preferences(private val context: Context) {
 
     suspend fun setViewOrder(order: List<LibraryView>) = context.settings.edit { it[viewOrderKey] = LibraryView.save(order) }
 
-    /** The view the Library opens on: one of the four, or null for Last used (§4.2); Albums by default. */
+    /**
+     * The view the Library opens on: one of the four, or null for Last used (§4.2); Albums by default, and for a view
+     * not shown (Tracks, saved before Genres took its place).
+     */
     val startView: Flow<LibraryView?> = context.settings.data.map { prefs ->
         when (val name = prefs[startViewKey]) {
             null -> LibraryView.ALBUMS
             LAST_USED -> null
-            else -> LibraryView.entries.firstOrNull { it.name == name } ?: LibraryView.ALBUMS
+            else -> LibraryView.shownNamed(name) ?: LibraryView.ALBUMS
         }
     }
 
     suspend fun setStartView(view: LibraryView?) = context.settings.edit { it[startViewKey] = view?.name ?: LAST_USED }
 
-    /** The view the Library showed last, for Last used. */
-    val lastView: Flow<LibraryView?> = context.settings.data.map { prefs -> prefs[lastViewKey]?.let { name -> LibraryView.entries.firstOrNull { it.name == name } } }
+    /** The view the Library showed last, for Last used; null for a view not shown any more. */
+    val lastView: Flow<LibraryView?> = context.settings.data.map { prefs -> LibraryView.shownNamed(prefs[lastViewKey]) }
 
     suspend fun setLastView(view: LibraryView) = context.settings.edit { it[lastViewKey] = view.name }
 
@@ -461,7 +468,7 @@ class Preferences(private val context: Context) {
 
     private val softPauseKey = booleanPreferencesKey("soft_pause")
 
-    /** Settings › Playback: Pause and Play fade softly (on by default); off, they act at once as the system does. */
+    /** Settings > Playback: Pause and Play fade softly (on by default); off, they act at once as the system does. */
     val softPause: Flow<Boolean> = context.settings.data.map { prefs -> prefs[softPauseKey] ?: true }
 
     suspend fun setSoftPause(on: Boolean) = context.settings.edit { it[softPauseKey] = on }
@@ -469,7 +476,7 @@ class Preferences(private val context: Context) {
     private val sampleGuardKey = booleanPreferencesKey("dev_sample_guard")
 
     /**
-     * Settings › Playback › Audio signal › Pause on invalid audio (on by default): a decoder's samples that can't be audio stop
+     * Settings > Playback > Audio signal > Pause on invalid audio (on by default): a decoder's samples that can't be audio stop
      * the track instead of being heard as loud noise.
      */
     val sampleGuard: Flow<Boolean> = context.settings.data.map { prefs -> prefs[sampleGuardKey] ?: true }
@@ -478,7 +485,7 @@ class Preferences(private val context: Context) {
 
     private val seekBarAccentKey = booleanPreferencesKey("seek_bar_accent")
 
-    /** Settings › UI and behavior › Seek bar (off by default): the played part of the player's seek bar in the accent. */
+    /** Settings > UI and behavior > Seek bar (off by default): the played part of the player's seek bar in the accent. */
     val seekBarAccent: Flow<Boolean> = context.settings.data.map { prefs -> prefs[seekBarAccentKey] ?: false }
 
     suspend fun setSeekBarAccent(on: Boolean) = context.settings.edit { it[seekBarAccentKey] = on }
@@ -486,10 +493,20 @@ class Preferences(private val context: Context) {
     private val equalizerInSettingsKey = booleanPreferencesKey("equalizer_in_settings")
 
     /**
-     * Settings › UI and behavior › Visibility (off by default, owner's request 20.12.2026): the equalizer, otherwise opened
-     * from the devices, also as a row of its own under Settings › Sound.
+     * Settings > UI and behavior > Visibility (off by default, owner's request 20.12.2026): the equalizer, otherwise opened
+     * from the devices, also as a row of its own under Settings > Sound.
      */
     val equalizerInSettings: Flow<Boolean> = context.settings.data.map { prefs -> prefs[equalizerInSettingsKey] ?: false }
 
     suspend fun setEqualizerInSettings(on: Boolean) = context.settings.edit { it[equalizerInSettingsKey] = on }
+
+    private val pageCoversKey = booleanPreferencesKey("page_covers")
+
+    /**
+     * Settings > UI and behavior > Visibility (on by default, owner's request 21.12.2026): the picture beside the name at
+     * the top of an artist's page (their own, or their newest album's cover) and of a genre's (the mixed cover).
+     */
+    val pageCovers: Flow<Boolean> = context.settings.data.map { prefs -> prefs[pageCoversKey] ?: true }
+
+    suspend fun setPageCovers(on: Boolean) = context.settings.edit { it[pageCoversKey] = on }
 }
