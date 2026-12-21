@@ -786,7 +786,7 @@
 
     <!-- Output details on now playing (SPEC-output-and-grid §A4–§A6) -->
     <string name="title_step_file">Plik</string>
-    <string name="title_step_in_music">W aplikacji</string>
+    <string name="title_step_in_music">Przetwarzanie</string>
     <string name="title_step_output_device">Urządzenie wyjściowe</string>
     <string name="label_stage_level">Miernik poziomu</string>
     <string name="label_level_before_volume">Przed tłumikiem, dBFS</string>

@@ -178,8 +178,8 @@ private fun MeterScale() {
 }
 
 /**
- * A bar lying down, filled from the left up to [level] (plain to 0 dBFS, red above), with a 2 dp mark at [held]; the
- * marks of the scale as thin lines in the empty part.
+ * A bar lying down, filled from the left up to [level] (plain to 0 dBFS, red above), with a thin line at 0 dBFS and a
+ * 2 dp mark at [held] that reaches beyond the bar. The scale's other marks are only under the bars (MeterScale).
  */
 private fun DrawScope.drawChannelBar(level: Float, held: Float, colors: MeterColors) {
     val radius = CornerRadius(size.height / 2)
