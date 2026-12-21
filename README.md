@@ -51,8 +51,8 @@ Under the hood, Music uses Media3 ExoPlayer for decoding, gapless playback, the 
 
 ### Playback
 
-- **Sound path**: The output button in the volume bar opens the Output page, which shows the path of the sound: the file and how it is decoded, what Music does to it (DSD conversion or DoP, ReplayGain, the equalizer, crossfeed, the volume), its level, and what the device receives – and, when a USB DAC with bit-perfect output on goes through the system mixer, the reason why. The file, ReplayGain, DSD, equalizer, crossfeed and level meter steps open pages of their own
 - **Formats**: FLAC, ALAC, AAC, MP3, Ogg Vorbis and Opus, with gapless playback; DSD (DSF and DSDIFF) converted to PCM, or sent unconverted as DoP over bit-perfect output
+- **Sound path**: The output button in the volume bar opens the Output page, which shows the path of the sound: the file and how it is decoded, what Music does to it (DSD conversion or DoP, ReplayGain, the equalizer, crossfeed, the volume), its level, and what the device receives – and, when a USB DAC with bit-perfect output on goes through the system mixer, the reason why. The file, ReplayGain, DSD, equalizer, crossfeed and level meter steps open pages of their own
 - **ReplayGain**: Track, album or automatic, with a pre-amp for files without tags and clipping prevention
 - **Equalizer**: Parametric, up to 20 peak and shelf bands with a pre-amp and a response curve; your own presets, and import and export of Equalizer APO text (the format AutoEq publishes)
 - **Crossfeed**: For headphones, set for each device in three levels (Light, Medium, Strong) after Jan Meier, Chu Moy and bs2b; stereo only, bypassed for bit-perfect output
@@ -111,7 +111,7 @@ Music is signed with my own key, which app stores and security apps don't know y
 
 These warnings come from the unknown signature, not from anything the app does. Music has no Internet permission, collects no data, and its full source code is available in this repository.
 
-You can check that your APK is the one I released by comparing its signing certificate with the SHA-256 fingerprint under Releases above. (Tip: `apksigner.jar verify --print-certs`) 
+You can check that your APK is the one I released by comparing its signing certificate with the SHA-256 fingerprint under Releases above.
 
 ## Contributing
 
