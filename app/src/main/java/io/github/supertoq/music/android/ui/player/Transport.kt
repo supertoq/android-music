@@ -9,6 +9,7 @@ import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
@@ -67,21 +68,22 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
+import io.github.supertoq.music.android.MusicApplication
 import io.github.supertoq.music.android.R
 import io.github.supertoq.music.android.playback.AudioOutput
 import io.github.supertoq.music.android.playback.PlayerConnection
 import io.github.supertoq.music.android.playback.PlayerState
-import io.github.supertoq.music.android.ui.components.RingThumb
-import io.github.supertoq.music.android.ui.components.ThickTrack
 import io.github.supertoq.music.android.ui.settings.outputIcon
 import io.github.supertoq.music.android.ui.settings.outputName
 
@@ -404,6 +406,8 @@ fun CoverHandle(onClose: () -> Unit, modifier: Modifier = Modifier) {
  * The pill (§4.2): mute, the volume slider and the output music plays on – the device's kind as its
  * icon, its name for TalkBack; opens the output's page, which leads on to ReplayGain, DSD and the
  * equalizer (owner's decision 27.11.2026: no equalizer button of its own here, over SPEC-equalizer §2.2).
+ * The slider looks as chosen under Settings > UI and behavior > Volume slider ([VolumeSliderStyle]); with marks or
+ * segments, each one passed is a tick to the finger, as on the System volume page.
  */
 @Composable
 private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, onTouch: () -> Unit, onOutput: () -> Unit, modifier: Modifier) {
@@ -417,8 +421,14 @@ private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, onTouch: () -> 
                     )
                 }
             }
+            val context = LocalContext.current
+            val style by remember(context) { (context.applicationContext as MusicApplication).preferences.volumeSlider }
+                .collectAsStateWithLifecycle(VolumeSliderStyle.CAPSULE)
+            val view = LocalView.current
+            val range = volume.min.toFloat()..volume.max.toFloat()
+            fun fraction(value: Float): Float = if (range.endInclusive > range.start) (value - range.start) / (range.endInclusive - range.start) else 0f
             val slider = remember(volume.min, volume.max) {
-                SliderState(value = volume.index.toFloat(), steps = (volume.max - volume.min - 1).coerceAtLeast(0), trackRange = volume.min.toFloat()..volume.max.toFloat())
+                SliderState(value = volume.index.toFloat(), steps = (volume.max - volume.min - 1).coerceAtLeast(0), trackRange = range)
             }
             // The system leads (keys, other apps) unless the finger does
             LaunchedEffect(volume.index) { slider.value = volume.index.toFloat() }
@@ -428,11 +438,26 @@ private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, onTouch: () -> 
             val interaction = remember { MutableInteractionSource() }
             Slider(
                 state = slider,
-                onValueChange = { slider.value = it; volume.set(it.roundToInt()); onTouch() },
+                onValueChange = { value ->
+                    val before = style.lit(fraction(slider.value))
+                    slider.value = value
+                    volume.set(value.roundToInt())
+                    onTouch()
+                    if (style.lit(fraction(value)) != before) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                },
                 enabled = !volume.fixed,
                 interactionSource = interaction,
-                thumb = { RingThumb(enabled = !volume.fixed, height = 32.dp) },
-                track = { current -> ThickTrack(current, volume.min.toFloat()..volume.max.toFloat(), enabled = !volume.fixed) },
+                // The handle is drawn with the track; this empty box keeps its touch area and the track's inset
+                thumb = { Box(Modifier.size(width = 20.dp, height = 32.dp)) },
+                track = { current ->
+                    VolumeTrack(
+                        style,
+                        fraction(current.value),
+                        lit = !volume.muted && volume.index > volume.min,
+                        muted = volume.muted,
+                        enabled = !volume.fixed,
+                    )
+                },
                 modifier = Modifier
                     .weight(1f)
                     .padding(horizontal = 12.dp)

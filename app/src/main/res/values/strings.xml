@@ -415,6 +415,10 @@
     <string name="desc_equalizer_in_settings">Under Settings › Sound, not only from each device</string>
     <string name="label_page_covers">Pictures on pages</string>
     <string name="desc_page_covers">At the top of artist and genre pages</string>
+    <string name="title_volume_slider">Volume slider</string>
+    <string name="label_volume_slider_capsule">Capsule</string>
+    <string name="label_volume_slider_scale">Scale</string>
+    <string name="label_volume_slider_segments">Segments</string>
     <string name="desc_sample_guard">Pauses before invalid audio turns into loud noise</string>
     <string name="title_settings_appearance">Theming</string>
     <string name="desc_settings_appearance_row">Choose theme and colors</string>

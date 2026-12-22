@@ -74,6 +74,8 @@ import io.github.supertoq.music.android.ui.components.SettingsNote
 import io.github.supertoq.music.android.ui.components.SettingsPage
 import io.github.supertoq.music.android.ui.components.SettingsRadioRow
 import io.github.supertoq.music.android.ui.player.FormatLabelPosition
+import io.github.supertoq.music.android.ui.player.VolumeSliderStyle
+import io.github.supertoq.music.android.ui.player.VolumeTrackPreview
 import io.github.supertoq.music.android.ui.theme.AccentColor
 import io.github.supertoq.music.android.ui.theme.AppBase
 import io.github.supertoq.music.android.ui.theme.AppIcon
@@ -182,7 +184,8 @@ fun AppearanceScreen(onBack: () -> Unit) {
 
 /**
  * Settings > UI and behavior: where the codec label stands, the seek bar, how the Now playing sheet follows the finger,
- * the player's text size, and Visibility: what else shows in the app; on the same cards as Theming.
+ * the player's text size, Visibility: what else shows in the app, and how the volume slider looks; on the same cards
+ * as Theming.
  */
 @Composable
 fun DisplayBehaviorScreen(onBack: () -> Unit) {
@@ -196,6 +199,7 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
     val seekBarAccent by preferences.seekBarAccent.collectAsStateWithLifecycle(false)
     val equalizerInSettings by preferences.equalizerInSettings.collectAsStateWithLifecycle(false)
     val pageCovers by preferences.pageCovers.collectAsStateWithLifecycle(true)
+    val volumeSlider by preferences.volumeSlider.collectAsStateWithLifecycle(VolumeSliderStyle.CAPSULE)
     SettingsPage(title = stringResource(R.string.title_settings_display_behavior), onBack = onBack) {
         // The title stands above its card, like a group's
         Column {
@@ -253,7 +257,7 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
         // What shows elsewhere in the app, each switched on or off here (owner's request 20.12.2026): the equalizer's own
         // row under Settings > Sound, the pictures at the top of artist and genre pages (21.12.2026). Below the player's
         // groups, as it isn't about the player. A group's rows as in Playback, each with its description (21.12.2026)
-        Column(Modifier.padding(top = 16.dp, bottom = 24.dp)) {
+        Column(Modifier.padding(top = 16.dp)) {
             SettingsGroup(stringResource(R.string.title_visibility)) {
                 row { shapes ->
                     VisibilityRow(
@@ -268,6 +272,30 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                         checked = pageCovers,
                         onChange = { on -> scope.launch { preferences.setPageCovers(on) } },
                     )
+                }
+            }
+        }
+        // How the volume slider in Now playing looks, each choice with a small picture of it. Below Visibility at the
+        // owner's wish (22.12.2026), though it is about the player; rows as in Playback
+        Column(Modifier.padding(top = 16.dp, bottom = 24.dp).selectableGroup()) {
+            SettingsGroup(stringResource(R.string.title_volume_slider)) {
+                listOf(
+                    VolumeSliderStyle.CAPSULE to R.string.label_volume_slider_capsule,
+                    VolumeSliderStyle.SCALE to R.string.label_volume_slider_scale,
+                    VolumeSliderStyle.SEGMENTS to R.string.label_volume_slider_segments,
+                ).forEach { (style, label) ->
+                    row { shapes ->
+                        SegmentedListItem(
+                            selected = volumeSlider == style,
+                            onClick = { scope.launch { preferences.setVolumeSlider(style) } },
+                            shapes = shapes,
+                            colors = settingsRowColors(),
+                            leadingContent = { RadioButton(selected = volumeSlider == style, onClick = null) },
+                            trailingContent = { VolumeTrackPreview(style, PREVIEW_VOLUME, width = PREVIEW_WIDTH) },
+                        ) {
+                            Text(stringResource(label))
+                        }
+                    }
                 }
             }
         }
@@ -359,6 +387,12 @@ private fun CardSwitchRow(text: String, checked: Boolean, onChange: (Boolean) ->
         Switch(checked = checked, onCheckedChange = null)
     }
 }
+
+/** Where the previews of the volume slider stand: about a third, so both sides of it show. */
+private const val PREVIEW_VOLUME = 0.35f
+
+/** How wide the previews of the volume slider are: about three quarters of the real one, beside the longest label. */
+private val PREVIEW_WIDTH = 150.dp
 
 /** A switch under Visibility: a row of its group, as Playback has them, with its label and what it does. */
 @Composable

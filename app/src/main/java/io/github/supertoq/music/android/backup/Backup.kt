@@ -90,6 +90,8 @@ data class BackupSettings(
         val equalizerInSettings: Boolean? = null,
         /** The pictures at the top of artist and genre pages (UI and behavior > Visibility); absent in backups from before the switch. */
         val pageCovers: Boolean? = null,
+        /** The volume slider's look in Now playing: "CAPSULE", "SCALE" or "SEGMENTS"; absent in backups from before the choice. */
+        val volumeSlider: String? = null,
     )
 
     @Serializable

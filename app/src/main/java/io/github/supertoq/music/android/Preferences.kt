@@ -21,6 +21,7 @@ import io.github.supertoq.music.android.playback.GainSettings
 import io.github.supertoq.music.android.playback.ReplayGainMode
 import io.github.supertoq.music.android.ui.library.LibraryView
 import io.github.supertoq.music.android.ui.player.FormatLabelPosition
+import io.github.supertoq.music.android.ui.player.VolumeSliderStyle
 import io.github.supertoq.music.android.ui.theme.AppBase
 import io.github.supertoq.music.android.ui.theme.AppIcon
 import io.github.supertoq.music.android.ui.theme.AppearanceSettings
@@ -284,6 +285,7 @@ class Preferences(private val context: Context) {
                 seekBarAccent = prefs[seekBarAccentKey],
                 equalizerInSettings = prefs[equalizerInSettingsKey],
                 pageCovers = prefs[pageCoversKey],
+                volumeSlider = prefs[volumeSliderKey],
             ),
             lyrics = BackupSettings.Lyrics(enabled = prefs[lyricsEnabledKey], textScale = prefs[lyricsTextScaleKey], opacity = prefs[lyricsOpacityKey]),
         )
@@ -316,6 +318,7 @@ class Preferences(private val context: Context) {
         val seekBarAccentBefore = if (backup.appearance == null) prefs[seekBarAccentKey] else null
         val equalizerInSettingsBefore = if (backup.appearance == null) prefs[equalizerInSettingsKey] else null
         val pageCoversBefore = if (backup.appearance == null) prefs[pageCoversKey] else null
+        val volumeSliderBefore = if (backup.appearance == null) prefs[volumeSliderKey] else null
         // A backup carries the lyrics switch, text size and opacity (each only once it was added): what it lacks is left as it is,
         // and so are the extra lyrics folders, which belong to this phone's storage
         val lyricsBefore = listOf(prefs[lyricsTextScaleKey], prefs[lyricsOpacityKey], prefs[lyricsFoldersKey], prefs[lyricsEnabledKey])
@@ -340,6 +343,7 @@ class Preferences(private val context: Context) {
         seekBarAccentBefore?.let { prefs[seekBarAccentKey] = it }
         equalizerInSettingsBefore?.let { prefs[equalizerInSettingsKey] = it }
         pageCoversBefore?.let { prefs[pageCoversKey] = it }
+        volumeSliderBefore?.let { prefs[volumeSliderKey] = it }
         backup.appearance?.let { appearance ->
             appearance.theme?.takeIf { name -> AppBase.entries.any { it.name == name } }?.let { prefs[appearanceBaseKey] = it }
             colorOf(appearance.accentColor)?.let { prefs[appearanceAccent1Key] = it }
@@ -351,6 +355,7 @@ class Preferences(private val context: Context) {
             appearance.seekBarAccent?.let { prefs[seekBarAccentKey] = it }
             appearance.equalizerInSettings?.let { prefs[equalizerInSettingsKey] = it }
             appearance.pageCovers?.let { prefs[pageCoversKey] = it }
+            appearance.volumeSlider?.takeIf { name -> VolumeSliderStyle.entries.any { it.name == name } }?.let { prefs[volumeSliderKey] = it }
         }
         backup.sorts.albums?.let { prefs[albumSortKey] = it }
         backup.sorts.tracks?.let { prefs[trackSortKey] = it }
@@ -509,4 +514,16 @@ class Preferences(private val context: Context) {
     val pageCovers: Flow<Boolean> = context.settings.data.map { prefs -> prefs[pageCoversKey] ?: true }
 
     suspend fun setPageCovers(on: Boolean) = context.settings.edit { it[pageCoversKey] = on }
+
+    private val volumeSliderKey = stringPreferencesKey("volume_slider")
+
+    /**
+     * Settings > UI and behavior > Volume slider (owner's request 22.12.2026): how the volume slider in Now playing
+     * looks; the capsule until another is chosen, and for a name this version doesn't know.
+     */
+    val volumeSlider: Flow<VolumeSliderStyle> = context.settings.data.map { prefs ->
+        prefs[volumeSliderKey]?.let { name -> VolumeSliderStyle.entries.firstOrNull { it.name == name } } ?: VolumeSliderStyle.CAPSULE
+    }
+
+    suspend fun setVolumeSlider(style: VolumeSliderStyle) = context.settings.edit { it[volumeSliderKey] = style.name }
 }

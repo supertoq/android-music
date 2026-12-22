@@ -18,6 +18,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
@@ -25,7 +26,8 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 
 /**
- * The handle of the volume, equalizer and pre-amp sliders: a ring in the content color, filled with the base's own
+ * The handle of the equalizer, pre-amp and settings sliders (the volume slider in Now playing draws its own, see
+ * VolumeTrack): a ring in the content color, filled with the base's own
  * color (white on the light base, black on the dark one). The box around it keeps the tall touch area ([height]); the
  * track runs under the ring (ThickTrack draws the ring over itself once more, so it is on top whatever the slider's order).
  */
@@ -41,7 +43,7 @@ fun RingThumb(enabled: Boolean = true, height: Dp = 44.dp, dot: Boolean = false)
 
 /**
  * The thick line of these sliders: the track at 16 dp, as the equalizer draws it. No tick marks for the steps of a
- * stepped slider (the volume's): with that many they would run together into a line of their own along the track.
+ * stepped slider with many steps: they would run together into a line of their own along the track.
  * Only a slider with a few coarse steps (Now playing swipe, the lyrics' text size and opacity) shows them: [stops]
  * small dots, one at each place it snaps to, the end ones in the middle of the track's round ends.
  *
@@ -50,14 +52,7 @@ fun RingThumb(enabled: Boolean = true, height: Dp = 44.dp, dot: Boolean = false)
  */
 @Composable
 fun ThickTrack(state: SliderState, range: ClosedFloatingPointRange<Float>, enabled: Boolean = true, stops: Int = 0) {
-    val scheme = MaterialTheme.colorScheme
-    val active = if (enabled) scheme.primary else scheme.onSurface.copy(alpha = 0.38f)
-    // On the light base the default (the secondary container) is as light as the surface it sits on, the volume's pop-up
-    val inactive = when {
-        !enabled -> scheme.onSurface.copy(alpha = 0.12f)
-        scheme.surface.luminance() > 0.5f -> scheme.outline.copy(alpha = 0.45f)
-        else -> scheme.secondaryContainer
-    }
+    val (active, inactive) = thickTrackColors(enabled)
     val ringColor = ringColor(enabled)
     val fill = ringFill()
     // The stop dots: grey where they would be white, in their color where they are dark
@@ -73,18 +68,7 @@ fun ThickTrack(state: SliderState, range: ClosedFloatingPointRange<Float>, enabl
                 val fraction = ((state.value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
                 // The slider keeps the track half a handle in from its ends, so the handle's center lies on the track itself
                 val center = size.width * fraction
-                val outer = CornerRadius(size.height / 2)
-                val inner = CornerRadius(2.dp.toPx())
-                fun bar(left: Float, right: Float, leftCorner: CornerRadius, rightCorner: CornerRadius, color: Color) {
-                    drawPath(
-                        Path().apply {
-                            addRoundRect(RoundRect(left, 0f, right, size.height, leftCorner, rightCorner, rightCorner, leftCorner))
-                        },
-                        color,
-                    )
-                }
-                if (center > 0f) bar(0f, center, outer, inner, active)
-                if (center < size.width) bar(center, size.width, inner, outer, inactive)
+                drawThickBars(center, size.height, active, inactive)
                 // The places it snaps to: dark on the filled part, in the accent on the rest; none under the ring
                 if (stops >= 2) {
                     val dot = STOP_DOT.toPx() / 2
@@ -105,8 +89,42 @@ fun ThickTrack(state: SliderState, range: ClosedFloatingPointRange<Float>, enabl
     )
 }
 
+/** The filled part of a thick track and the rest of it. */
 @Composable
-private fun ringColor(enabled: Boolean): Color =
+internal fun thickTrackColors(enabled: Boolean): Pair<Color, Color> {
+    val scheme = MaterialTheme.colorScheme
+    val active = if (enabled) scheme.primary else scheme.onSurface.copy(alpha = 0.38f)
+    // On the light base the default (the secondary container) is as light as the surface it sits on, the volume's pop-up
+    val inactive = when {
+        !enabled -> scheme.onSurface.copy(alpha = 0.12f)
+        scheme.surface.luminance() > 0.5f -> scheme.outline.copy(alpha = 0.45f)
+        else -> scheme.secondaryContainer
+    }
+    return active to inactive
+}
+
+/**
+ * The two parts of a thick track, [height] high and centered in the height: round at the outer ends, nearly square
+ * where they meet at [center], the filled part in [active] and the rest in [inactive].
+ */
+internal fun DrawScope.drawThickBars(center: Float, height: Float, active: Color, inactive: Color) {
+    val top = (size.height - height) / 2
+    val outer = CornerRadius(height / 2)
+    val inner = CornerRadius(2.dp.toPx())
+    fun bar(left: Float, right: Float, leftCorner: CornerRadius, rightCorner: CornerRadius, color: Color) {
+        drawPath(
+            Path().apply {
+                addRoundRect(RoundRect(left, top, right, top + height, leftCorner, rightCorner, rightCorner, leftCorner))
+            },
+            color,
+        )
+    }
+    if (center > 0f) bar(0f, center, outer, inner, active)
+    if (center < size.width) bar(center, size.width, inner, outer, inactive)
+}
+
+@Composable
+internal fun ringColor(enabled: Boolean): Color =
     if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
 
 /**
@@ -118,7 +136,7 @@ private fun stopDot(color: Color): Color = if (color.luminance() > 0.5f) Materia
 
 /** White inside the ring on the light base, black on the dark one. */
 @Composable
-private fun ringFill(): Color = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color.White else Color.Black
+internal fun ringFill(): Color = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color.White else Color.Black
 
 private val RING_SIZE = 20.dp
 private val STOP_DOT = 4.dp
