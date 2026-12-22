@@ -1,26 +1,29 @@
-v0.7.1
+v0.7.2
 
 Changes since v0.6.4
 
 New:
 
-- Genres view in place of Tracks, with a page for each genre and mixed covers.
-- The pictures at the top of artist and genre pages can be hidden in UI and behavior > Visibility.
+- Volume in dB and percent on the Output page.
+- System volume page with a Hi-Fi knob, a slider and a mute key.
+- Genres view in place of Tracks, with a page for each genre and mixed covers. (v0.7.1)
+- Option to hide the pictures at the top of artist and genre pages, in UI and behavior > Visibility. (v0.7.1)
 - Crossfeed for headphones, set for each device. (v0.7.0)
 - Level meter on the Output page, with a page showing both channels and held peaks. (v0.7.0)
-- File page on the Output page with details on the file, its format and its decoding. (v0.7.0)
-- The File step shows how the file is decoded. (v0.7.0)
-- Equalizer presets can be chosen for devices that aren't playing. (v0.7.0)
+- File page, opened from the File step, with details on the file, its format and its decoding. (v0.7.0)
+- Decoding method in the File step. (v0.7.0)
+- Equalizer presets selectable for devices that aren't playing. (v0.7.0)
 - New app icon: black with an amber note. (v0.7.0)
-- Visibility group in UI and behavior: the equalizer can also be shown under Settings > Sound. (v0.7.0)
+- Visibility group in UI and behavior, with an option to also show the equalizer under Settings > Sound. (v0.7.0)
 
 Changes:
 
-- The Tracks view is hidden for now; Genres takes its place.
-- Several texts reworded.
-- Settings > Output renamed to Devices; the built-in speaker is labelled Built-in. (v0.7.0)
+- Output page accent colors reworked, now more subtle.
+- First accent drawn darker on the light base where it would hardly show.
+- Small visual adjustments under UI and behavior > Visibility.
+- Tracks view hidden for now, replaced by Genres. (v0.7.1)
+- Several texts reworded. (v0.7.1)
+- Settings > Output renamed to Devices, the built-in speaker labeled Built-in. (v0.7.0)
 - Playback: pre-amp, clipping prevention, soft pause and pause on invalid audio grouped as Audio signal. (v0.7.0)
-- The equalizer is opened from each device, under Settings > Sound only if switched on. (v0.7.0)
-- Decoder details moved from Track details to the File page; their switch was removed. (v0.7.0)
-
-
+- Equalizer opened from each device, under Settings > Sound only if switched on. (v0.7.0)
+- Decoder details moved from Track details to the File page, their switch removed. (v0.7.0)
