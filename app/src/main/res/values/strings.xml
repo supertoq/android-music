@@ -771,6 +771,9 @@
     <string name="label_no_peak_yet">Nothing measured yet</string>
     <string name="label_over_zero">Over 0 dBFS</string>
     <string name="label_overs_none">Not once</string>
+    <string name="label_tile_preamp">Pre-amp %1$s dB</string>
+    <string name="label_tile_clipping_on">Prevent clipping on</string>
+    <string name="label_tile_clipping_off">Prevent clipping off</string>
     <plurals name="label_over_count">
         <item quantity="one">Once</item>
         <item quantity="other">%d times</item>

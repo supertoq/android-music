@@ -74,9 +74,11 @@ private fun ReplayGainMode.description(): Int = when (this) {
  * uses, soft Pause and Play and Pause on invalid audio; the PCM rate for DSD and play counts.
  *
  * @param atDsd Opens scrolled to the DSD group, from the output page's DSD step (owner's decision 27.11.2026)
+ * @param atSignal Opens scrolled to the Audio signal group, from the Level meter's ReplayGain tile (owner's request
+ * 22.12.2026)
  */
 @Composable
-fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd: Boolean = false) {
+fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd: Boolean = false, atSignal: Boolean = false) {
     val preferences = (LocalContext.current.applicationContext as MusicApplication).preferences
     val loaded by preferences.gain.collectAsStateWithLifecycle(null)
     val settings = loaded ?: GainSettings()
@@ -90,12 +92,15 @@ fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd:
     val groupLabel = stringResource(R.string.title_replaygain)
     val scrollState = rememberScrollState()
     var dsdTop by remember { mutableIntStateOf(-1) }
+    var signalTop by remember { mutableIntStateOf(-1) }
     // The Audio signal group above DSD gains Pre-amp and Prevent clipping once the settings say ReplayGain is on: scroll after they came and the page was laid out with them
-    if (atDsd) {
+    if (atDsd || atSignal) {
         LaunchedEffect(loaded != null) {
             if (loaded == null) return@LaunchedEffect
             withFrameNanos {}
-            if (dsdTop >= 0) scrollState.scrollTo(dsdTop)
+            // From the Level meter with ReplayGain off: left at the top, where it is switched on
+            val top = if (atDsd) dsdTop else if (loaded?.mode != ReplayGainMode.OFF) signalTop else -1
+            if (top >= 0) scrollState.scrollTo(top)
         }
     }
 
@@ -118,45 +123,47 @@ fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd:
                 }
             }
         }
-        // Preamp and clipping only with ReplayGain on; soft pause and the guard always
-        SettingsGroup(stringResource(R.string.title_audio_signal)) {
-            if (settings.mode != ReplayGainMode.OFF) {
-                row { shapes -> PreampRow(shapes, settings.preampDb) { db -> scope.launch { preferences.setPreamp(db) } } }
-                row { shapes ->
-                    SegmentedListItem(
-                        checked = settings.preventClipping,
-                        onCheckedChange = { on -> scope.launch { preferences.setPreventClipping(on) } },
-                        shapes = shapes,
-                        colors = settingsRowColors(),
-                        trailingContent = { Switch(checked = settings.preventClipping, onCheckedChange = null) },
-                        supportingContent = { Text(stringResource(R.string.desc_prevent_clipping)) },
-                    ) {
-                        Text(stringResource(R.string.label_prevent_clipping))
+        // Preamp and clipping only with ReplayGain on; soft pause and the guard always. Its top kept as DSD's is (below)
+        Column(Modifier.onGloballyPositioned { signalTop = it.positionInParent().y.roundToInt() }) {
+            SettingsGroup(stringResource(R.string.title_audio_signal)) {
+                if (settings.mode != ReplayGainMode.OFF) {
+                    row { shapes -> PreampRow(shapes, settings.preampDb) { db -> scope.launch { preferences.setPreamp(db) } } }
+                    row { shapes ->
+                        SegmentedListItem(
+                            checked = settings.preventClipping,
+                            onCheckedChange = { on -> scope.launch { preferences.setPreventClipping(on) } },
+                            shapes = shapes,
+                            colors = settingsRowColors(),
+                            trailingContent = { Switch(checked = settings.preventClipping, onCheckedChange = null) },
+                            supportingContent = { Text(stringResource(R.string.desc_prevent_clipping)) },
+                        ) {
+                            Text(stringResource(R.string.label_prevent_clipping))
+                        }
                     }
                 }
-            }
-            row { shapes ->
-                SegmentedListItem(
-                    checked = softPause,
-                    onCheckedChange = { on -> scope.launch { preferences.setSoftPause(on) } },
-                    shapes = shapes,
-                    colors = settingsRowColors(),
-                    trailingContent = { Switch(checked = softPause, onCheckedChange = null) },
-                    supportingContent = { Text(stringResource(R.string.desc_soft_pause)) },
-                ) {
-                    Text(stringResource(R.string.label_soft_pause))
+                row { shapes ->
+                    SegmentedListItem(
+                        checked = softPause,
+                        onCheckedChange = { on -> scope.launch { preferences.setSoftPause(on) } },
+                        shapes = shapes,
+                        colors = settingsRowColors(),
+                        trailingContent = { Switch(checked = softPause, onCheckedChange = null) },
+                        supportingContent = { Text(stringResource(R.string.desc_soft_pause)) },
+                    ) {
+                        Text(stringResource(R.string.label_soft_pause))
+                    }
                 }
-            }
-            row { shapes ->
-                SegmentedListItem(
-                    checked = sampleGuard,
-                    onCheckedChange = { on -> scope.launch { preferences.setSampleGuard(on) } },
-                    shapes = shapes,
-                    colors = settingsRowColors(),
-                    trailingContent = { Switch(checked = sampleGuard, onCheckedChange = null) },
-                    supportingContent = { Text(stringResource(R.string.desc_sample_guard)) },
-                ) {
-                    Text(stringResource(R.string.label_sample_guard))
+                row { shapes ->
+                    SegmentedListItem(
+                        checked = sampleGuard,
+                        onCheckedChange = { on -> scope.launch { preferences.setSampleGuard(on) } },
+                        shapes = shapes,
+                        colors = settingsRowColors(),
+                        trailingContent = { Switch(checked = sampleGuard, onCheckedChange = null) },
+                        supportingContent = { Text(stringResource(R.string.desc_sample_guard)) },
+                    ) {
+                        Text(stringResource(R.string.label_sample_guard))
+                    }
                 }
             }
         }

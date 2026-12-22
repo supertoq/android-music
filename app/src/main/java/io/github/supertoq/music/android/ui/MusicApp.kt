@@ -212,7 +212,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     // Opened from a device's page rather than the output page
     var equalizerForDevice by rememberSaveable { mutableStateOf(false) }
     // A settings page shown over now playing: "output" or "playback" (from a chip), PLAYBACK_AT_DSD (the output page's DSD step), DEVICE_PAGE + key,
-    // CROSSFEED_PAGE + key, LEVEL_PAGE, FILE_PAGE, VOLUME_PAGE
+    // CROSSFEED_PAGE + key, LEVEL_PAGE, LEVEL_EQUALIZER, LEVEL_REPLAYGAIN, FILE_PAGE, VOLUME_PAGE
     var settingsOpen by rememberSaveable { mutableStateOf<String?>(null) }
     var queueOpen by rememberSaveable { mutableStateOf(false) }
     // The output details over now playing, from the volume bar (SPEC-output-and-grid §A4, a page as the equalizer's)
@@ -754,6 +754,8 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                 // Only opened from a device's page
                 open?.startsWith(PRESET_PAGE) == true -> DEVICE_PAGE + open.removePrefix(PRESET_PAGE)
                 open?.startsWith(DEVICE_PAGE) == true && !deviceFromPlayer -> "output"
+                // Opened from the Level meter's tiles: back to the meter, which measures afresh
+                open == LEVEL_EQUALIZER || open == LEVEL_REPLAYGAIN -> LEVEL_PAGE
                 else -> null
             }
         }
@@ -876,10 +878,18 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                             )
                             else if (shown != null && shown.startsWith(CROSSFEED_PAGE)) CrossfeedScreen(shown.removePrefix(CROSSFEED_PAGE), onBack = { leaveSettings() }, topInsets = false)
                             else if (shown != null && shown.startsWith(PRESET_PAGE)) DevicePresetScreen(shown.removePrefix(PRESET_PAGE), onBack = { leaveSettings() }, topInsets = false)
-                            else if (shown != null && shown.startsWith(LEVEL_PAGE)) LevelScreen(asFile = shown == LEVEL_PAGE + LEVEL_AS_FILE, onBack = { leaveSettings() }, topInsets = false)
+                            else if (shown != null && shown.startsWith(LEVEL_PAGE)) LevelScreen(
+                                asFile = shown == LEVEL_PAGE + LEVEL_AS_FILE,
+                                onBack = { leaveSettings() },
+                                onOpenEqualizer = { settingsOpen = LEVEL_EQUALIZER },
+                                onOpenReplayGain = { settingsOpen = LEVEL_REPLAYGAIN },
+                                topInsets = false,
+                            )
+                            // The equalizer as from the output page's step, but over the Level meter, so Back returns there
+                            else if (shown == LEVEL_EQUALIZER) EqualizerScreen(onBack = { leaveSettings() }, snackbars = snackbars, messageScope = scope, topInsets = false, atPreamp = true)
                             else if (shown != null && shown.startsWith(FILE_PAGE)) FileScreen(playerModel, dop = shown == FILE_PAGE + FILE_AS_DOP, onBack = { leaveSettings() }, topInsets = false)
                             else if (shown == VOLUME_PAGE) VolumeScreen(onBack = { leaveSettings() }, topInsets = false)
-                            else PlaybackSettingsScreen(onBack = { settingsOpen = null }, topInsets = false, atDsd = shown == PLAYBACK_AT_DSD)
+                            else PlaybackSettingsScreen(onBack = { leaveSettings() }, topInsets = false, atDsd = shown == PLAYBACK_AT_DSD, atSignal = shown == LEVEL_REPLAYGAIN)
                         }
                     }
                 }
@@ -946,6 +956,10 @@ private const val VOLUME_PAGE = "volume"
 
 /** Settings > Playback over now playing, opened at its DSD group (the output page's DSD step). */
 private const val PLAYBACK_AT_DSD = "playback:dsd"
+
+/** From the Level meter's tiles: the equalizer at its pre-amp, Settings > Playback at its Audio signal group. */
+private const val LEVEL_EQUALIZER = "level-equalizer"
+private const val LEVEL_REPLAYGAIN = "playback:signal"
 
 /** The snackbar's sentence for each kind of failed track (the title in bold; NO_DECODER also names the format). */
 private fun PlaybackProblem.Kind.message(): Int = when (this) {

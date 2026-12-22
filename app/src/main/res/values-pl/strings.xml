@@ -823,6 +823,9 @@
     <string name="label_no_peak_yet">Jeszcze nic nie zmierzono</string>
     <string name="label_over_zero">Powyżej 0 dBFS</string>
     <string name="label_overs_none">Ani razu</string>
+    <string name="label_tile_preamp">Przedwzmacniacz %1$s dB</string>
+    <string name="label_tile_clipping_on">Bez przesterów: wł.</string>
+    <string name="label_tile_clipping_off">Bez przesterów: wył.</string>
     <plurals name="label_over_count">
         <item quantity="one">%d raz</item>
         <item quantity="few">%d razy</item>

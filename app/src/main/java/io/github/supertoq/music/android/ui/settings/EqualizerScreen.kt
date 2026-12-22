@@ -48,16 +48,20 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -78,6 +82,7 @@ import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.ln
 import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -121,9 +126,17 @@ import io.github.supertoq.music.android.ui.player.decibels
  *
  * @param topInsets false over now playing, which has taken the status bar's inset already
  * @param appliesTo false when opened from a device's page, where the preset is that device's matter alone
+ * @param atPreamp Opens scrolled to the pre-amp, from the Level meter's Equalizer tile (owner's request 22.12.2026)
  */
 @Composable
-fun EqualizerScreen(onBack: () -> Unit, snackbars: SnackbarHostState, messageScope: CoroutineScope, topInsets: Boolean = true, appliesTo: Boolean = true) {
+fun EqualizerScreen(
+    onBack: () -> Unit,
+    snackbars: SnackbarHostState,
+    messageScope: CoroutineScope,
+    topInsets: Boolean = true,
+    appliesTo: Boolean = true,
+    atPreamp: Boolean = false,
+) {
     val app = LocalContext.current.applicationContext as MusicApplication
     val store = app.equalizer
     val state by store.state.collectAsStateWithLifecycle()
@@ -151,6 +164,18 @@ fun EqualizerScreen(onBack: () -> Unit, snackbars: SnackbarHostState, messageSco
     var errorShown by remember { mutableStateOf<ErrorDetails?>(null) }
     // The preset being exported while the system picker is open: "b:{id}" built-in, "o:{name}" the user's own
     var exporting by rememberSaveable { mutableStateOf<String?>(null) }
+    val scrollState = rememberScrollState()
+    var preampTop by remember { mutableIntStateOf(-1) }
+    // Scrolled once the page was laid out: the pre-amp's top within the page's padding, so it sits under the curve as the
+    // first group does. With the equalizer off, left at the top, where it is switched on; decided once, so switching it
+    // on here doesn't move the page
+    val toPreamp = remember { atPreamp && store.state.value.enabled }
+    if (toPreamp) {
+        LaunchedEffect(Unit) {
+            withFrameNanos {}
+            if (preampTop >= 0) scrollState.scrollTo(preampTop)
+        }
+    }
 
     fun plain(template: Int, vararg names: String) = AnnotatedString.fromHtml(resources.getString(template).format(*names.map { it.htmlEncode() }.toTypedArray())).text
 
@@ -276,6 +301,7 @@ fun EqualizerScreen(onBack: () -> Unit, snackbars: SnackbarHostState, messageSco
                 subtitle = devices.firstOrNull { it.key == playingOn }?.let { outputName(it.output) },
                 onBack = onBack,
                 topInsets = topInsets,
+                scrollState = scrollState,
                 pinned = {
                     ResponseCurve(
                         settings = state.current,
@@ -345,7 +371,9 @@ fun EqualizerScreen(onBack: () -> Unit, snackbars: SnackbarHostState, messageSco
                         offerUndo(resources.getString(R.string.msg_changes_discarded), before)
                     },
                 )
-                Preamp(state.current.preampDb) { db -> store.update { it.withPreamp(db) } }
+                Preamp(state.current.preampDb, Modifier.onGloballyPositioned { preampTop = it.positionInParent().y.roundToInt() }) { db ->
+                    store.update { it.withPreamp(db) }
+                }
                 val peak = Equalizer.peakDb(state.current)
                 if (peak > 0f) {
                     Column {
@@ -487,8 +515,8 @@ fun EqualizerScreen(onBack: () -> Unit, snackbars: SnackbarHostState, messageSco
 
 /** The pre-amp (§5.2): the exact value in a stepper field, and a slider to move it by ear. */
 @Composable
-private fun Preamp(db: Float, onChange: (Float) -> Unit) {
-    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+private fun Preamp(db: Float, modifier: Modifier = Modifier, onChange: (Float) -> Unit) {
+    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             GainControl(stringResource(R.string.label_eq_preamp), db, onChange)
         }

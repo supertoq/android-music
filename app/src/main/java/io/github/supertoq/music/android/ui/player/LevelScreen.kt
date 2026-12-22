@@ -2,10 +2,14 @@
 
 package io.github.supertoq.music.android.ui.player
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -14,12 +18,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +41,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -45,12 +52,17 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import io.github.supertoq.music.android.MusicApplication
 import io.github.supertoq.music.android.R
 import io.github.supertoq.music.android.playback.LevelMeter
+import io.github.supertoq.music.android.playback.ReplayGainMode
+import io.github.supertoq.music.android.ui.components.RowIcon
 import io.github.supertoq.music.android.ui.components.SettingsDescription
 import io.github.supertoq.music.android.ui.components.SettingsGroup
 import io.github.supertoq.music.android.ui.components.SettingsPage
+import io.github.supertoq.music.android.ui.components.groupShapes
 import io.github.supertoq.music.android.ui.components.settingsRowColors
 import java.util.Locale
 import kotlin.math.abs
@@ -60,13 +72,16 @@ import kotlinx.coroutines.delay
 /**
  * The Level meter page, from the output page's Level meter step (owner's request 19.12.2026): left and right on a dBFS scale, each
  * with its peak held for a while as a mark and a number, so it shows whether and by how much it goes over 0 dBFS; the
- * highest peak and how often it went over since the page was opened or reset. Only to look at, measured only while on
- * screen.
+ * highest peak and how often it went over since the page was opened or reset. Measured only while on screen. Below, two
+ * tiles lead to where a level going over is set right: the equalizer's pre-amp and ReplayGain's Audio signal group (owner's
+ * request 22.12.2026), each with what counts for it; Back returns here, the meter starting afresh.
  *
- * @param asFile Bit-perfect: the file's own level, nothing in Music changes it
+ * @param asFile Bit-perfect: the file's own level, nothing in Music changes it (and no tiles)
+ * @param onOpenEqualizer The equalizer of the device playing now, at its pre-amp
+ * @param onOpenReplayGain Settings > Playback at its Audio signal group: Pre-amp for files without tags and Prevent clipping
  */
 @Composable
-fun LevelScreen(asFile: Boolean, onBack: () -> Unit, topInsets: Boolean = true) {
+fun LevelScreen(asFile: Boolean, onBack: () -> Unit, onOpenEqualizer: () -> Unit, onOpenReplayGain: () -> Unit, topInsets: Boolean = true) {
     val levels = rememberChannelLevels()
     val colors = meterColors()
     val over = METER_OVER_COLOR
@@ -122,7 +137,62 @@ fun LevelScreen(asFile: Boolean, onBack: () -> Unit, topInsets: Boolean = true) 
                 }
             }
         }
+        if (!asFile) LevelTiles(onOpenEqualizer, onOpenReplayGain)
         SettingsDescription(stringResource(if (asFile) R.string.msg_level_file else R.string.msg_level))
+    }
+}
+
+/**
+ * The tiles side by side, always shown (owner's decision 22.12.2026): the equalizer with its pre-amp, ReplayGain with
+ * whether Prevent clipping is on; "Off" when the stage is off. The same height, also when a text takes two lines.
+ */
+@Composable
+private fun LevelTiles(onOpenEqualizer: () -> Unit, onOpenReplayGain: () -> Unit) {
+    val app = LocalContext.current.applicationContext as MusicApplication
+    val equalizer by app.equalizer.state.collectAsStateWithLifecycle()
+    // From DataStore a moment later: no line until it came, rather than a wrong one
+    val gain by app.preferences.gain.collectAsStateWithLifecycle(null)
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(TILE_GAP)) {
+        LevelTile(
+            R.drawable.ic_equalizer,
+            stringResource(R.string.title_equalizer),
+            if (equalizer.enabled) stringResource(R.string.label_tile_preamp, decibels(equalizer.current.preampDb)) else stringResource(R.string.label_eq_off),
+            onOpenEqualizer,
+            Modifier.weight(1f),
+        )
+        LevelTile(
+            R.drawable.ic_graphic_eq,
+            stringResource(R.string.title_replaygain),
+            gain?.let {
+                stringResource(
+                    when {
+                        it.mode == ReplayGainMode.OFF -> R.string.label_rg_off
+                        it.preventClipping -> R.string.label_tile_clipping_on
+                        else -> R.string.label_tile_clipping_off
+                    },
+                )
+            }.orEmpty(),
+            onOpenReplayGain,
+            Modifier.weight(1f),
+        )
+    }
+}
+
+/** A tile: the stage's icon in the rows' circle, its name and its value, on the groups' color and outer corners. */
+@Composable
+private fun LevelTile(@DrawableRes icon: Int, title: String, value: String, onClick: () -> Unit, modifier: Modifier) {
+    Surface(
+        onClick = onClick,
+        shape = groupShapes(0, 1).shape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = modifier.fillMaxHeight(),
+    ) {
+        Column(Modifier.padding(TILE_PADDING)) {
+            RowIcon(icon)
+            Spacer(Modifier.height(12.dp))
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -329,6 +399,8 @@ private const val HOLD_NS = 3_000_000_000L
 private const val HOLD_FALL_DB_PER_S = 20f
 
 private val SCALE_MARKS = listOf(-40, -30, -20, -10, -6, 0, 6)
+private val TILE_GAP = 8.dp
+private val TILE_PADDING = 16.dp
 private val BAR_HEIGHT = 12.dp
 private val LETTER_WIDTH = 20.dp
 private val VALUE_WIDTH = 52.dp
