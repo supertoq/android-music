@@ -6,12 +6,14 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -27,10 +29,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -60,6 +60,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -84,6 +85,7 @@ import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -239,8 +241,8 @@ fun NowPlayingScreen(
         }
         // Part of the text block when the format stands in it, and grows with it then
         Spacer(Modifier.height(if (formatPosition == FormatLabelPosition.ABOVE_TITLE) COVER_TO_TITLE * textScale else COVER_TO_TITLE))
-        // The generous bottom margin keeps a thumb on pause away from the system's navigation buttons
-        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 48.dp)) {
+        // Ends in the generous bottom margin (Controls)
+        Column(Modifier.padding(horizontal = 24.dp)) {
             Controls(track, details, gain, state, player, volumeBar, formatPosition, formatOpacity, textScale, { height -> titleBlock = height to textPercent }, lyricsEnabled, lyrics is LyricsState.Found, onGoToArtist, onGoToAlbum, onDetails, onQueue, onOutputSettings, onOutput)
         }
     }
@@ -318,23 +320,42 @@ private fun ColumnScope.Controls(
     val bitPerfect by (LocalContext.current.applicationContext as MusicApplication).bitPerfect.active.collectAsStateWithLifecycle()
     // The output music plays on, or would play on before anything has (SPEC-output-and-grid §A2)
     val outputs by (LocalContext.current.applicationContext as MusicApplication).outputs.system.collectAsStateWithLifecycle()
-    // Queue and volume at the sides; between them the chips, each opening what it is about: the output's or the playback settings
-    QueueVolumeRow(volumeBar, outputs.current, onOutput = onOutput, onQueue = onQueue) {
-        LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            // Sent to the USB DAC unchanged: ReplayGain doesn't apply, so its chip gives way (SPEC §9.3)
-            // A DSD file goes out bit-perfect only as DoP (converted to PCM it is float, never bit-perfect): the chip says which
-            if (bitPerfect) item {
-                val label = if (details?.codec == AudioCodec.DSD) R.string.label_dop else R.string.label_bit_perfect
-                AssistChip(onClick = onOutputSettings, label = { Text(stringResource(label)) })
-            }
-        }
-    }
+    // Queue and volume at the sides; Bit-perfect, once between them, is under the play button now (owner's request 22.12.2026)
+    QueueVolumeRow(volumeBar, outputs.current, onOutput = onOutput, onQueue = onQueue)
     Spacer(Modifier.height(8.dp))
     // The gain actually applied, while ReplayGain is on, shown under the bar (SPEC §9.3); not with bit-perfect output
     val gainText = if (gain != null && !bitPerfect) stringResource(R.string.label_replaygain_applied, decibels(gain.db)) else null
     SeekBar(state, player, track?.durationMs, gainText)
     Spacer(Modifier.height(16.dp))
     Transport(state, player)
+    // The generous bottom margin keeps a thumb on pause away from the system's navigation buttons. At its top, when the
+    // file goes to the USB DAC unchanged (ReplayGain doesn't apply then, so its line under the seek bar gives way, SPEC
+    // §9.3): Bit-perfect, or DoP for a DSD file (converted to PCM it is float, never bit-perfect). Within the margin, so
+    // nothing moves when it comes or goes
+    Box(Modifier.fillMaxWidth().height(BOTTOM_MARGIN), contentAlignment = Alignment.TopCenter) {
+        if (bitPerfect) OutputBadge(if (details?.codec == AudioCodec.DSD) R.string.label_dop else R.string.label_bit_perfect, onOutputSettings)
+    }
+}
+
+/**
+ * Bit-perfect or DoP under the play button: as small as the ReplayGain line (12 sp), in the first accent with a thin
+ * frame of it (owner's request 22.12.2026). A tap opens Settings > Devices, as the chip it was did.
+ */
+@Composable
+private fun OutputBadge(@StringRes label: Int, onClick: () -> Unit) {
+    val accent = LocalAccent.current
+    val shape = RoundedCornerShape(4.dp)
+    Text(
+        stringResource(label),
+        style = MaterialTheme.typography.bodySmall,
+        color = accent,
+        modifier = Modifier
+            .padding(top = BADGE_GAP)
+            .clip(shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .border(1.dp, accent, shape)
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+    )
 }
 
 /** The seek bar's played part: in the accent where Settings > UI and behavior > Seek bar color says so, else the theme's. */
@@ -374,8 +395,10 @@ fun SeekBarPreview(accentPlayed: Boolean, fraction: Float, modifier: Modifier = 
     val state = remember { SliderState(value = fraction) }
     val played = playedColor(accentPlayed)
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+        // This Material version wants onValueChange with a state; never called, as the bar is disabled
         Slider(
             state = state,
+            onValueChange = {},
             enabled = false,
             thumb = { SeekThumb(SEEK_DOT) },
             track = { current -> SeekTrack(current, played) },
@@ -721,6 +744,10 @@ private val COVER_TO_TITLE = 20.dp
 
 /** How far below the cover's edge the format starts when it stands between cover and title. */
 private val FORMAT_BELOW_COVER = 3.dp
+
+/** The room under the play button, and how far below it Bit-perfect stands. */
+private val BOTTOM_MARGIN = 48.dp
+private val BADGE_GAP = 11.dp
 
 /** The seek bar's handle, and the height of the touch area around it in Now playing. */
 private val SEEK_DOT = 14.dp
