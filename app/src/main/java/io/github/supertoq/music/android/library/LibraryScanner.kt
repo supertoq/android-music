@@ -3,6 +3,8 @@ package io.github.supertoq.music.android.library
 import android.content.ContentResolver
 import android.content.SharedPreferences
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
+import android.util.Log
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import java.io.IOException
@@ -74,7 +76,7 @@ class LibraryScanner(
 
     private val _lastScan = MutableStateFlow(stamps.getLong(LAST_SCAN, 0L).takeIf { it > 0 })
 
-    /** When the last scan of all folders ended (Settings › Music folders › Scan now); null before the first. */
+    /** When the last scan of all folders ended (Settings > Music folders > Scan now); null before the first. */
     val lastScan: StateFlow<Long?> = _lastScan.asStateFlow()
 
     private val _lastManualScan = MutableStateFlow<Long?>(null)
@@ -92,6 +94,23 @@ class LibraryScanner(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val parsing = Dispatchers.IO.limitedParallelism(PARALLEL_READS)
+
+    /**
+     * The scan when the app opens (MainActivity). Skipped, with only the folders' access checked ([refreshAccess]), when
+     * Manual scan is on ([enabled] false, owner's request 22.12.2026: then Scan now decides) or the last scan reached
+     * every folder less than [START_SCAN_GAP_MS] ago (the app closed and opened again).
+     */
+    fun requestStartScan(enabled: Boolean) {
+        val last = _lastScan.value
+        val now = System.currentTimeMillis()
+        val recent = last != null && now - last in 0 until START_SCAN_GAP_MS && !stamps.getBoolean(LAST_SCAN_INCOMPLETE, false)
+        if (enabled && !recent) {
+            requestScan()
+            return
+        }
+        Log.i(TAG, if (enabled) "Start scan skipped: the last one ended ${(now - (last ?: now)) / 1000} s ago" else "Manual scan is on, no scan at start")
+        scope.launch { refreshAccess() }
+    }
 
     /** Starts a scan of all folders; a request during a scan runs one more scan after it. [manual]: Scan now. */
     fun requestScan(manual: Boolean = false) {
@@ -121,6 +140,9 @@ class LibraryScanner(
     }
 
     private suspend fun scanAll() = withContext(Dispatchers.IO) {
+        val started = SystemClock.elapsedRealtime()
+        // Unfinished until it ends: a scan cut short (the app closed meanwhile) is run again at the next start
+        stamps.edit { putBoolean(LAST_SCAN_INCOMPLETE, true) }
         val all = folders.all()
         _progress.value = all.associate { it.treeUri to FolderScan() }
         val failed = mutableSetOf<String>()
@@ -140,9 +162,15 @@ class LibraryScanner(
             // Only a scan of something: no stamp means no folder was ever scanned (the first run)
             if (all.isNotEmpty()) {
                 val now = System.currentTimeMillis()
-                stamps.edit { putLong(LAST_SCAN, now) }
+                // Ended; whether a folder couldn't be listed: then the next start scans again, however soon
+                stamps.edit {
+                    putLong(LAST_SCAN, now)
+                    putBoolean(LAST_SCAN_INCOMPLETE, failed.isNotEmpty())
+                }
                 _lastScan.value = now
             }
+            // How long a scan takes, to compare (adb logcat -s LibraryScanner)
+            Log.i(TAG, "Scan of ${all.size} folders took ${SystemClock.elapsedRealtime() - started} ms, ${failed.size} not reached")
         } finally {
             _progress.value = emptyMap()
             listingFailed = failed.filterTo(HashSet()) { LibraryFolders.isGranted(resolver, it) }
@@ -251,7 +279,17 @@ class LibraryScanner(
 
     private companion object {
         const val PARALLEL_READS = 4
+        private const val TAG = "LibraryScanner"
         private const val LAST_SCAN = "last_scan"
+
+        /**
+         * Whether the last scan didn't end or missed a folder (couldn't list it): the next start scans then, however soon
+         * it comes.
+         */
+        private const val LAST_SCAN_INCOMPLETE = "last_scan_incomplete"
+
+        /** A start this soon after a scan that reached every folder doesn't scan again. */
+        const val START_SCAN_GAP_MS = 10L * 60 * 1000
         private const val PARSER_VERSION = "parser_version"
         /** The formats the phone lacked a decoder for at the last scan, comma-separated AudioCodec names. */
         private const val MISSING_DECODERS = "missing_decoders"

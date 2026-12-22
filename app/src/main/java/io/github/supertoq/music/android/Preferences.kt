@@ -271,6 +271,7 @@ class Preferences(private val context: Context) {
             ),
             exportFormat = prefs[exportFormatKey],
             skipShorterThanSeconds = prefs[skipShortKey] ?: 0,
+            manualScan = prefs[manualScanKey],
             artistsWithAlbumsOnly = prefs[artistsWithAlbumsKey],
             albumsAsList = prefs[albumsAsListKey],
             appearance = BackupSettings.Appearance(
@@ -309,6 +310,8 @@ class Preferences(private val context: Context) {
         val playerTextBefore = prefs[playerTextScaleKey] to prefs[playerTextRoomKey]
         // A backup from before the Albums list option doesn't touch it
         val albumsAsListBefore = if (backup.albumsAsList == null) prefs[albumsAsListKey] else null
+        // A backup from before Manual scan doesn't touch it
+        val manualScanBefore = if (backup.manualScan == null) prefs[manualScanKey] else null
         // A backup from before Appearance doesn't touch it
         val appearanceBefore = if (backup.appearance == null) {
             Triple(prefs[appearanceBaseKey], prefs[appearanceAccent1Key] to prefs[appearanceAccent2Key], prefs[formatLabelPositionKey])
@@ -333,6 +336,7 @@ class Preferences(private val context: Context) {
         (lyricsBefore[2] as String?)?.let { prefs[lyricsFoldersKey] = it }
         (backup.lyrics?.enabled ?: lyricsBefore[3] as Boolean?)?.let { prefs[lyricsEnabledKey] = it }
         (backup.albumsAsList ?: albumsAsListBefore)?.let { prefs[albumsAsListKey] = it }
+        (backup.manualScan ?: manualScanBefore)?.let { prefs[manualScanKey] = it }
         if (appearanceBefore != null) {
             appearanceBefore.first?.let { prefs[appearanceBaseKey] = it }
             appearanceBefore.second.first?.let { prefs[appearanceAccent1Key] = it }
@@ -395,6 +399,16 @@ class Preferences(private val context: Context) {
     val skipShortSeconds: Flow<Int> = context.settings.data.map { prefs -> prefs[skipShortKey]?.takeIf { it in SKIP_SHORT_CHOICES } ?: 0 }
 
     suspend fun setSkipShortSeconds(seconds: Int) = context.settings.edit { it[skipShortKey] = seconds }
+
+    private val manualScanKey = booleanPreferencesKey("manual_scan")
+
+    /**
+     * Settings > Music folders > Manual scan (owner's request 22.12.2026): on, opening the app doesn't look for new and
+     * changed files, only Scan now and adding or removing a folder scan; off by default, so the app scans at each start.
+     */
+    val manualScan: Flow<Boolean> = context.settings.data.map { it[manualScanKey] ?: false }
+
+    suspend fun setManualScan(on: Boolean) = context.settings.edit { it[manualScanKey] = on }
 
     private val viewOrderKey = stringPreferencesKey("library_view_order")
     private val startViewKey = stringPreferencesKey("library_start_view")

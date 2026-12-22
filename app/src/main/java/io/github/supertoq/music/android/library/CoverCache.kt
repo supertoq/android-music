@@ -172,7 +172,7 @@ class CoverCache(context: Context) {
         /** Larger folder images (print scans) are left out; the embedded-picture parser has its own bound. */
         const val MAX_IMAGE_BYTES = 32L * 1024 * 1024
 
-        fun sha1(text: String): String =
-            MessageDigest.getInstance("SHA-1").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
+        /** The hex of the text's SHA-1, lower case: the thumbnails' file names (Hex keeps them as they were). */
+        fun sha1(text: String): String = Hex.of(MessageDigest.getInstance("SHA-1").digest(text.toByteArray()))
     }
 }

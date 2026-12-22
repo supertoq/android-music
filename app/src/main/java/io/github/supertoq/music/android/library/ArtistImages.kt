@@ -23,8 +23,9 @@ import io.github.supertoq.music.android.data.TrackDao
  *
  * Looked for only for artists that are shown, one listing of their folder each. What was found (or that there is
  * nothing) is kept in the library's database (artist_image), so a restart shows it at once; an entry is looked at again
- * after Settings › Music folders › Scan now and at least once a day, when the artist is shown, so a picture added or
- * replaced later comes up.
+ * after Settings > Music folders > Scan now and at least once a day, when the artist is shown, so a picture added or
+ * replaced later comes up. Within a run the answer is kept in memory by the same rules, so a row scrolled into view
+ * again doesn't ask the database (owner's request 22.12.2026).
  */
 object ArtistImages {
     private val EXTENSIONS = listOf("png", "jpg", "jpeg", "webp")
@@ -42,7 +43,12 @@ object ArtistImages {
     /** What was read or found in this run, by id: the first frame of a row shows it without waiting. */
     private val known = java.util.concurrent.ConcurrentHashMap<String, Known>()
 
-    private class Known(val found: Found?)
+    /** What is known for an artist, and when it was looked for in their folder (0: not looked at, ask again). */
+    private class Known(val found: Found?, val checkedAt: Long)
+
+    /** Whether an answer looked for at [checkedAt] still stands: less than a day old and not older than the last Scan now. */
+    private fun fresh(checkedAt: Long, now: Long, lastScan: Long?) =
+        checkedAt > 0 && now - checkedAt in 0 until RECHECK_MS && (lastScan == null || checkedAt >= lastScan)
 
     private fun id(artist: Artist, place: Place) = artist.key + "\u0000" + place.key
 
@@ -57,11 +63,12 @@ object ArtistImages {
         val place = place(artist) ?: return@withContext null.also { Log.d(TAG, "${artist.name}: no own album folder") }
         val id = id(artist, place)
         val now = System.currentTimeMillis()
+        // Asked before in this run: the answer stands as long as it would in the database
+        known[id]?.let { if (fresh(it.checkedAt, now, lastScan)) return@withContext it.found }
         val stored = tracks.artistImage(id)
         val storedFound = stored?.image?.let { Found(it, stored.folderUri) }
-        val fresh = stored != null && now - stored.checkedAt in 0 until RECHECK_MS && (lastScan == null || stored.checkedAt >= lastScan)
-        if (fresh) {
-            known[id] = Known(storedFound)
+        if (stored != null && fresh(stored.checkedAt, now, lastScan)) {
+            known[id] = Known(storedFound, stored.checkedAt)
             return@withContext storedFound
         }
         val found = try {
@@ -69,12 +76,12 @@ object ArtistImages {
         } catch (e: Exception) {
             Log.w(TAG, "${artist.name}: looking failed", e)
             // Not reachable now (access lost, provider gone): keep what was known, try again next time
-            known[id] = Known(storedFound)
+            known[id] = Known(storedFound, 0)
             return@withContext storedFound
         }
         Log.d(TAG, "${artist.name}: in ${place.segments.joinToString("/")} found ${found?.cover?.uri ?: "nothing"}")
         tracks.upsertArtistImage(ArtistImage(id, place.folderUri, now, found?.cover))
-        known[id] = Known(found)
+        known[id] = Known(found, now)
         found
     }
 

@@ -137,6 +137,17 @@ class BackupTest {
     }
 
     @Test
+    fun `Manual scan travels in a backup and is absent in one from before it`() {
+        val file = sample.copy(settings = sample.settings.copy(manualScan = true))
+        val read = (Backup.check(Backup.encode(file)) as BackupCheck.Valid).backup
+        assertEquals(true, read.settings.manualScan)
+        val older = Backup.check(
+            """{"format":"io.github.supertoq.music.android.backup","formatVersion":1,"appVersion":"0.7.1","appVersionCode":15,"createdAt":"2026-12-21T00:00:00Z","settings":{},"playlists":[]}""",
+        ) as BackupCheck.Valid
+        assertNull(older.backup.settings.manualScan)
+    }
+
+    @Test
     fun `a backup from before the equalizer has none`() {
         val read = Backup.check("""{"format":"io.github.supertoq.music.android.backup","formatVersion":1,"appVersion":"0.1.0","appVersionCode":1,"createdAt":"2026-01-01T00:00:00Z","settings":{},"playlists":[]}""") as BackupCheck.Valid
         assertFalse(read.hasEqualizer)

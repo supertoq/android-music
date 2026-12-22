@@ -25,7 +25,7 @@ import io.github.supertoq.music.android.data.ShortFile
 import io.github.supertoq.music.android.data.SkippedFile
 import io.github.supertoq.music.android.library.FolderScan
 
-/** A picked folder as Settings › Library shows it. */
+/** A picked folder as Settings > Library shows it. */
 data class FolderRow(
     val folder: LibraryFolder,
     val location: String?,
@@ -71,6 +71,13 @@ class LibraryViewModel(private val app: MusicApplication) : ViewModel() {
 
     /** Skip short files, in seconds; 0 = off. */
     val skipShortSeconds: StateFlow<Int> = app.preferences.skipShortSeconds.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+
+    /** Manual scan: on, opening the app doesn't scan; off by default. */
+    val manualScan: StateFlow<Boolean> = app.preferences.manualScan.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun setManualScan(on: Boolean) {
+        viewModelScope.launch { app.preferences.setManualScan(on) }
+    }
 
     /** When the last full scan ended; null before the first. */
     val lastScan: StateFlow<Long?> = scanner.lastScan

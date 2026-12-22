@@ -419,7 +419,7 @@
     <string name="label_volume_slider_capsule">Capsule</string>
     <string name="label_volume_slider_scale">Scale</string>
     <string name="label_volume_slider_segments">Segments</string>
-    <string name="desc_cover_star">Starring stays in the three-dot menu.</string>
+    <string name="desc_cover_star">Starring stays in the three-dot menu</string>
     <string name="label_cover_star">Star button on the cover</string>
     <string name="desc_sample_guard">Pauses before invalid audio turns into loud noise</string>
     <string name="title_settings_appearance">Theming</string>
@@ -515,6 +515,8 @@
     <!-- Settings v2: scanning and short files -->
     <string name="title_scanning_group">Scanning</string>
     <string name="label_scan_now">Scan now</string>
+    <string name="label_manual_scan">Manual scan</string>
+    <string name="desc_manual_scan">No startup scan</string>
     <string name="label_last_scan">Last scan: %s</string>
     <string name="label_never_scanned">never</string>
     <string name="label_scanning_headline">Scanning…</string>

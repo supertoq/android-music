@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import io.github.supertoq.music.android.about.WhatsNew
@@ -55,16 +56,18 @@ class MainActivity : ComponentActivity() {
         val initialIcon = runBlocking { preferences.appIcon.first() }
         initialIcon?.let { AppIcon.apply(this, it) }
         super.onCreate(savedInstanceState)
-        // Picks up files added or changed since the last start; not again on rotation.
+        // Picks up files added or changed since the last start, unless Manual scan is on or the last scan was moments
+        // ago (LibraryScanner.requestStartScan); not again on rotation.
         if (savedInstanceState == null) {
-            (application as MusicApplication).scanner.requestScan()
+            val app = application as MusicApplication
+            app.appScope.launch { app.scanner.requestStartScan(enabled = !app.preferences.manualScan.first()) }
             WhatsNew.recordStart(this)
             handle(intent)
         }
         setContent {
             val appearance by preferences.appearance.collectAsStateWithLifecycle(initialAppearance)
             LaunchedEffect(appearance.base) { applySystemBars(appearance.base) }
-            // Chosen in Settings › Theming or restored from a backup while the app is open
+            // Chosen in Settings > Theming or restored from a backup while the app is open
             val appIcon by preferences.appIcon.collectAsStateWithLifecycle(initialIcon)
             LaunchedEffect(appIcon) { appIcon?.let { AppIcon.apply(this@MainActivity, it) } }
             MusicTheme(appearance) {

@@ -21,6 +21,7 @@ import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,8 +59,8 @@ import io.github.supertoq.music.android.ui.components.settingsRowColors
 import io.github.supertoq.music.android.ui.theme.LocalAccent
 
 /**
- * Settings › Music folders: the picked folders, their scans and access, and adding one; then
- * Scanning – Scan now and Skip short files (SPEC-settings-v2 §5).
+ * Settings > Music folders: the picked folders, their scans and access, and adding one; then
+ * Scanning – Scan now, Skip short files and Manual scan (SPEC-settings-v2 §5).
  */
 @Composable
 fun LibrarySettingsScreen(viewModel: LibraryViewModel, onBack: () -> Unit, onOpenFolder: (String) -> Unit) {
@@ -67,6 +68,7 @@ fun LibrarySettingsScreen(viewModel: LibraryViewModel, onBack: () -> Unit, onOpe
     val scan by viewModel.scanStatus.collectAsStateWithLifecycle()
     val lastScan by viewModel.lastScan.collectAsStateWithLifecycle()
     val skipShort by viewModel.skipShortSeconds.collectAsStateWithLifecycle()
+    val manualScan by viewModel.manualScan.collectAsStateWithLifecycle()
     var choosingSkip by rememberSaveable { mutableStateOf(false) }
     // The folder being picked again after it lost access; saved across the picker's activity
     var replacing by rememberSaveable { mutableStateOf<String?>(null) }
@@ -113,6 +115,21 @@ fun LibrarySettingsScreen(viewModel: LibraryViewModel, onBack: () -> Unit, onOpe
                         skipValue(skipShort),
                         onClick = { choosingSkip = true },
                     )
+                }
+                // Below Skip short files, in its style (owner's request 22.12.2026): switched on by whoever wants no scan
+                // at start; then only Scan now and adding or removing a folder scan
+                row { shapes ->
+                    SegmentedListItem(
+                        checked = manualScan,
+                        onCheckedChange = viewModel::setManualScan,
+                        shapes = shapes,
+                        colors = settingsRowColors(),
+                        leadingContent = { RowIcon(R.drawable.ic_back_hand) },
+                        trailingContent = { Switch(checked = manualScan, onCheckedChange = null) },
+                        supportingContent = { Text(stringResource(R.string.desc_manual_scan)) },
+                    ) {
+                        Text(stringResource(R.string.label_manual_scan))
+                    }
                 }
             }
         }
