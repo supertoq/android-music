@@ -18,7 +18,7 @@
 
     <!-- Library and Search -->
     <string name="msg_library_filling">Utwory pojawiają się tutaj w miarę odczytywania plików.</string>
-    <string name="msg_search_empty">Wpisz tytuł, wykonawcę, album lub nazwę playlisty.</string>
+    <string name="msg_search_empty">Wpisz tytuł, wykonawcę, album\nlub nazwę playlisty.</string>
 
     <!-- Settings root -->
     <string name="title_settings">Ustawienia</string>
