@@ -482,6 +482,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                             track = currentTrack,
                             state = playerState,
                             onPlayPause = playerModel.player::togglePlayPause,
+                            onReplay = playerModel.player::playFromStart,
                             onNext = playerModel.player::next,
                             onOpen = { openNowPlaying() },
                         )

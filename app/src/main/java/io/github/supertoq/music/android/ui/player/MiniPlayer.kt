@@ -35,12 +35,16 @@ import io.github.supertoq.music.android.playback.PlayerState
 import io.github.supertoq.music.android.ui.components.Cover
 import io.github.supertoq.music.android.ui.components.TooltipIconButton
 
-/** The bar above the navigation bar while something is queued (SPEC §9.1). */
+/**
+ * The bar above the navigation bar while something is queued (SPEC §9.1). Once the queue has ended its play button
+ * plays it again from the start, as Now playing's does, with the same icon (owner's request 22.12.2026).
+ */
 @Composable
 fun MiniPlayer(
     track: LibraryTrack?,
     state: PlayerState,
     onPlayPause: () -> Unit,
+    onReplay: () -> Unit,
     onNext: () -> Unit,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
@@ -48,7 +52,13 @@ fun MiniPlayer(
     val title = track?.displayTitle.orEmpty()
     val artists = track?.artists?.joinToString(", ").orEmpty()
     val description = stringResource(R.string.content_description_now_playing, title, artists)
-    val playLabel = stringResource(if (state.isPlaying) R.string.content_description_pause else R.string.content_description_play)
+    val (playIcon, playText) = when {
+        state.ended -> R.drawable.ic_replay to R.string.content_description_replay
+        state.isPlaying -> R.drawable.ic_pause to R.string.content_description_pause
+        else -> R.drawable.ic_play_arrow to R.string.content_description_play
+    }
+    val playLabel = stringResource(playText)
+    val onPlay = if (state.ended) onReplay else onPlayPause
     val nextLabel = stringResource(R.string.content_description_next)
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -74,7 +84,7 @@ fun MiniPlayer(
                 modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {
                     contentDescription = description
                     customActions = listOf(
-                        CustomAccessibilityAction(playLabel) { onPlayPause(); true },
+                        CustomAccessibilityAction(playLabel) { onPlay(); true },
                         CustomAccessibilityAction(nextLabel) { onNext(); true },
                     )
                 },
@@ -88,7 +98,7 @@ fun MiniPlayer(
                     Text(artists, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            TooltipIconButton(if (state.isPlaying) R.drawable.ic_pause else R.drawable.ic_play_arrow, playLabel, onPlayPause)
+            TooltipIconButton(playIcon, playLabel, onPlay)
             TooltipIconButton(R.drawable.ic_skip_next, nextLabel, onNext, enabled = state.hasNext)
         }
     }
