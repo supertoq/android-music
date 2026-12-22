@@ -419,6 +419,8 @@
     <string name="label_volume_slider_capsule">Capsule</string>
     <string name="label_volume_slider_scale">Scale</string>
     <string name="label_volume_slider_segments">Segments</string>
+    <string name="desc_cover_star">Starring stays in the three-dot menu.</string>
+    <string name="label_cover_star">Star button on the cover</string>
     <string name="desc_sample_guard">Pauses before invalid audio turns into loud noise</string>
     <string name="title_settings_appearance">Theming</string>
     <string name="desc_settings_appearance_row">Choose theme and colors</string>

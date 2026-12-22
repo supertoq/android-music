@@ -92,6 +92,8 @@ data class BackupSettings(
         val pageCovers: Boolean? = null,
         /** The volume slider's look in Now playing: "CAPSULE", "SCALE" or "SEGMENTS"; absent in backups from before the choice. */
         val volumeSlider: String? = null,
+        /** The star button on the cover in Now playing; absent in backups from before the switch. */
+        val coverStar: Boolean? = null,
     )
 
     @Serializable

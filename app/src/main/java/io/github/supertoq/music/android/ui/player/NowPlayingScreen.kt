@@ -182,6 +182,7 @@ fun NowPlayingScreen(
     val lyricsOpacity by preferences.lyricsOpacity.collectAsStateWithLifecycle(LYRICS_OPACITY_DEFAULT)
     val lyricsScale by preferences.lyricsTextScale.collectAsStateWithLifecycle(LYRICS_TEXT_SCALE_DEFAULT)
     val lyricsEnabled by preferences.lyricsEnabled.collectAsStateWithLifecycle(false)
+    val coverStar by preferences.coverStar.collectAsStateWithLifecycle(true)
     // Switched off in Settings: nothing is shown, nothing is looked for
     LaunchedEffect(lyricsEnabled) { if (!lyricsEnabled) LyricsSession.visible = false }
     // Looked for once when a track starts (not while it plays), whether the overlay is shown or not: the menu needs to know
@@ -214,7 +215,8 @@ fun NowPlayingScreen(
                     LyricsOverlay(lyrics, state, player, appearance.base, lyricsOpacity, lyricsScale, onClose = { LyricsSession.visible = false })
                 }
                 // Over the cover: the handle as high as it goes, the file's format at the bottom start (text only, no button;
-                // the details are in the track's menu) and the star at the bottom end
+                // the details are in the track's menu) and the star at the bottom end, unless it is switched off under
+                // Settings > UI and behavior (starring stays in the three-dot menu)
                 CoverHandle(onClose, Modifier.align(Alignment.TopCenter))
                 // One row along the bottom edge, so the format and the star share their bottom line (the format's backdrop
                 // ends where the star's disc does)
@@ -228,7 +230,7 @@ fun NowPlayingScreen(
                     Box(Modifier.weight(1f).graphicsLayer { alpha = formatAlpha }) {
                         if (details != null && formatPosition == FormatLabelPosition.COVER && formatAlpha > 0f) FormatLabel(details, formatOpacity, scale = 1f)
                     }
-                    if (track != null) StarButton(track)
+                    if (track != null && coverStar) StarButton(track)
                 }
             }
         }

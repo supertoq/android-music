@@ -184,8 +184,9 @@ fun AppearanceScreen(onBack: () -> Unit) {
 
 /**
  * Settings > UI and behavior: the player's text size, where the codec label stands, how the volume slider looks, the
- * seek bar and how the Now playing sheet follows the finger, then Visibility: what else shows in the app. The player's
- * settings on the same cards as Theming, the volume slider and Visibility as rows like Playback's.
+ * seek bar and how the Now playing sheet follows the finger, then Visibility: what shows in the app, the star button on
+ * the cover among it. The player's settings on the same cards as Theming, the volume slider and Visibility as rows like
+ * Playback's.
  */
 @Composable
 fun DisplayBehaviorScreen(onBack: () -> Unit) {
@@ -200,10 +201,11 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
     val equalizerInSettings by preferences.equalizerInSettings.collectAsStateWithLifecycle(false)
     val pageCovers by preferences.pageCovers.collectAsStateWithLifecycle(true)
     val volumeSlider by preferences.volumeSlider.collectAsStateWithLifecycle(VolumeSliderStyle.CAPSULE)
+    val coverStar by preferences.coverStar.collectAsStateWithLifecycle(true)
     SettingsPage(title = stringResource(R.string.title_settings_display_behavior), onBack = onBack) {
-        // The player's groups first, in the order its parts stand from top to bottom: the text, the codec label, the
-        // volume slider, the seek bar; then how the sheet follows the finger, and Visibility, which isn't about the
-        // player, last (owner's decision 22.12.2026). Each title stands above its card, like a group's.
+        // The player's groups first: the size of its text, then its parts in the order they stand from top to bottom:
+        // the codec label, the volume slider, the seek bar; then how the sheet follows the finger, and Visibility, what
+        // is shown or not, last (owner's decision 22.12.2026). Each title stands above its card, like a group's.
         // Title, artist, album and codec label together, only as far as the player measured room below the cover
         Column {
             SettingsGroupHeader(stringResource(R.string.title_player_text_size))
@@ -279,16 +281,17 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                 SheetFollowSlider(sheetFollow, label = stringResource(R.string.title_sheet_follow), onChange = { scope.launch { preferences.setSheetFollow(it) } })
             }
         }
-        // What shows elsewhere in the app, each switched on or off here (owner's request 20.12.2026): the equalizer's own
-        // row under Settings > Sound, the pictures at the top of artist and genre pages (21.12.2026). Last, as it isn't
-        // about the player. A group's rows as in Playback, each with its description (21.12.2026)
+        // What shows in the app, each switched on or off here (owner's request 20.12.2026), in this order (22.12.2026): the
+        // star button on the cover in Now playing (starring stays in its three-dot menu), the pictures at the top of
+        // artist and genre pages, the equalizer's own row under Settings > Sound. Last, after the player's groups. A
+        // group's rows as in Playback, each with its description (21.12.2026)
         Column(Modifier.padding(top = 16.dp, bottom = 24.dp)) {
             SettingsGroup(stringResource(R.string.title_visibility)) {
                 row { shapes ->
                     VisibilityRow(
-                        shapes, stringResource(R.string.label_equalizer_in_settings), stringResource(R.string.desc_equalizer_in_settings),
-                        checked = equalizerInSettings,
-                        onChange = { on -> scope.launch { preferences.setEqualizerInSettings(on) } },
+                        shapes, stringResource(R.string.label_cover_star), stringResource(R.string.desc_cover_star),
+                        checked = coverStar,
+                        onChange = { on -> scope.launch { preferences.setCoverStar(on) } },
                     )
                 }
                 row { shapes ->
@@ -296,6 +299,13 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                         shapes, stringResource(R.string.label_page_covers), stringResource(R.string.desc_page_covers),
                         checked = pageCovers,
                         onChange = { on -> scope.launch { preferences.setPageCovers(on) } },
+                    )
+                }
+                row { shapes ->
+                    VisibilityRow(
+                        shapes, stringResource(R.string.label_equalizer_in_settings), stringResource(R.string.desc_equalizer_in_settings),
+                        checked = equalizerInSettings,
+                        onChange = { on -> scope.launch { preferences.setEqualizerInSettings(on) } },
                     )
                 }
             }
