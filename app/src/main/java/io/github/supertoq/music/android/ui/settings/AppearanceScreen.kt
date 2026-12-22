@@ -183,9 +183,9 @@ fun AppearanceScreen(onBack: () -> Unit) {
 }
 
 /**
- * Settings > UI and behavior: where the codec label stands, the seek bar, how the Now playing sheet follows the finger,
- * the player's text size, Visibility: what else shows in the app, and how the volume slider looks; on the same cards
- * as Theming.
+ * Settings > UI and behavior: the player's text size, where the codec label stands, how the volume slider looks, the
+ * seek bar and how the Now playing sheet follows the finger, then Visibility: what else shows in the app. The player's
+ * settings on the same cards as Theming, the volume slider and Visibility as rows like Playback's.
  */
 @Composable
 fun DisplayBehaviorScreen(onBack: () -> Unit) {
@@ -201,41 +201,11 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
     val pageCovers by preferences.pageCovers.collectAsStateWithLifecycle(true)
     val volumeSlider by preferences.volumeSlider.collectAsStateWithLifecycle(VolumeSliderStyle.CAPSULE)
     SettingsPage(title = stringResource(R.string.title_settings_display_behavior), onBack = onBack) {
-        // The title stands above its card, like a group's
+        // The player's groups first, in the order its parts stand from top to bottom: the text, the codec label, the
+        // volume slider, the seek bar; then how the sheet follows the finger, and Visibility, which isn't about the
+        // player, last (owner's decision 22.12.2026). Each title stands above its card, like a group's.
+        // Title, artist, album and codec label together, only as far as the player measured room below the cover
         Column {
-            SettingsGroupHeader(stringResource(R.string.title_format_label))
-            ColorSection(title = null, description = null) {
-                Column(Modifier.selectableGroup()) {
-                    listOf(FormatLabelPosition.COVER to R.string.label_format_on_cover, FormatLabelPosition.ABOVE_TITLE to R.string.label_format_above_title).forEach { (position, label) ->
-                        CardRadioRow(stringResource(label), selected = formatPosition == position, onSelect = {
-                            scope.launch { preferences.setFormatLabelPosition(position) }
-                        })
-                    }
-                }
-                PercentSlider(
-                    formatOpacity, FORMAT_LABEL_OPACITY_RANGE, label = stringResource(R.string.label_format_opacity),
-                    onChange = { scope.launch { preferences.setFormatLabelOpacity(it) } },
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-            }
-        }
-        // The player's seek bar
-        Column(Modifier.padding(top = 16.dp)) {
-            SettingsGroupHeader(stringResource(R.string.title_seek_bar))
-            ColorSection(title = null, description = null) {
-                CardSwitchRow(stringResource(R.string.label_seek_bar_accent), checked = seekBarAccent, onChange = { on -> scope.launch { preferences.setSeekBarAccent(on) } })
-            }
-        }
-        // How closely now playing follows the finger when it is swiped up out of the mini player or down to close
-        Column(Modifier.padding(top = 16.dp)) {
-            SettingsGroupHeader(stringResource(R.string.title_sheet_follow))
-            ColorSection(title = null, description = stringResource(R.string.desc_sheet_follow)) {
-                SheetFollowSlider(sheetFollow, label = stringResource(R.string.title_sheet_follow), onChange = { scope.launch { preferences.setSheetFollow(it) } })
-            }
-        }
-        // Title, artist, album and codec label together, only as far as the player measured room below the cover.
-        // Kept last of the player's groups (owner's decision): what comes later for the player goes above it
-        Column(Modifier.padding(top = 16.dp)) {
             SettingsGroupHeader(stringResource(R.string.title_player_text_size))
             ColorSection(title = null, description = stringResource(R.string.desc_player_text_size)) {
                 val top = textRoom?.coerceAtMost(PLAYER_TEXT_SCALE_RANGE.last)
@@ -254,30 +224,26 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                 }
             }
         }
-        // What shows elsewhere in the app, each switched on or off here (owner's request 20.12.2026): the equalizer's own
-        // row under Settings > Sound, the pictures at the top of artist and genre pages (21.12.2026). Below the player's
-        // groups, as it isn't about the player. A group's rows as in Playback, each with its description (21.12.2026)
+        // Where the codec label stands and how opaque its backdrop is
         Column(Modifier.padding(top = 16.dp)) {
-            SettingsGroup(stringResource(R.string.title_visibility)) {
-                row { shapes ->
-                    VisibilityRow(
-                        shapes, stringResource(R.string.label_equalizer_in_settings), stringResource(R.string.desc_equalizer_in_settings),
-                        checked = equalizerInSettings,
-                        onChange = { on -> scope.launch { preferences.setEqualizerInSettings(on) } },
-                    )
+            SettingsGroupHeader(stringResource(R.string.title_format_label))
+            ColorSection(title = null, description = null) {
+                Column(Modifier.selectableGroup()) {
+                    listOf(FormatLabelPosition.COVER to R.string.label_format_on_cover, FormatLabelPosition.ABOVE_TITLE to R.string.label_format_above_title).forEach { (position, label) ->
+                        CardRadioRow(stringResource(label), selected = formatPosition == position, onSelect = {
+                            scope.launch { preferences.setFormatLabelPosition(position) }
+                        })
+                    }
                 }
-                row { shapes ->
-                    VisibilityRow(
-                        shapes, stringResource(R.string.label_page_covers), stringResource(R.string.desc_page_covers),
-                        checked = pageCovers,
-                        onChange = { on -> scope.launch { preferences.setPageCovers(on) } },
-                    )
-                }
+                PercentSlider(
+                    formatOpacity, FORMAT_LABEL_OPACITY_RANGE, label = stringResource(R.string.label_format_opacity),
+                    onChange = { scope.launch { preferences.setFormatLabelOpacity(it) } },
+                    modifier = Modifier.padding(top = 8.dp),
+                )
             }
         }
-        // How the volume slider in Now playing looks, each choice with a small picture of it. Below Visibility at the
-        // owner's wish (22.12.2026), though it is about the player; rows as in Playback
-        Column(Modifier.padding(top = 16.dp, bottom = 24.dp).selectableGroup()) {
+        // How the volume slider in Now playing looks, each choice with a small picture of it; rows as in Playback
+        Column(Modifier.padding(top = 16.dp).selectableGroup()) {
             SettingsGroup(stringResource(R.string.title_volume_slider)) {
                 listOf(
                     VolumeSliderStyle.CAPSULE to R.string.label_volume_slider_capsule,
@@ -296,6 +262,41 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                             Text(stringResource(label))
                         }
                     }
+                }
+            }
+        }
+        // The player's seek bar
+        Column(Modifier.padding(top = 16.dp)) {
+            SettingsGroupHeader(stringResource(R.string.title_seek_bar))
+            ColorSection(title = null, description = null) {
+                CardSwitchRow(stringResource(R.string.label_seek_bar_accent), checked = seekBarAccent, onChange = { on -> scope.launch { preferences.setSeekBarAccent(on) } })
+            }
+        }
+        // How closely now playing follows the finger when it is swiped up out of the mini player or down to close
+        Column(Modifier.padding(top = 16.dp)) {
+            SettingsGroupHeader(stringResource(R.string.title_sheet_follow))
+            ColorSection(title = null, description = stringResource(R.string.desc_sheet_follow)) {
+                SheetFollowSlider(sheetFollow, label = stringResource(R.string.title_sheet_follow), onChange = { scope.launch { preferences.setSheetFollow(it) } })
+            }
+        }
+        // What shows elsewhere in the app, each switched on or off here (owner's request 20.12.2026): the equalizer's own
+        // row under Settings > Sound, the pictures at the top of artist and genre pages (21.12.2026). Last, as it isn't
+        // about the player. A group's rows as in Playback, each with its description (21.12.2026)
+        Column(Modifier.padding(top = 16.dp, bottom = 24.dp)) {
+            SettingsGroup(stringResource(R.string.title_visibility)) {
+                row { shapes ->
+                    VisibilityRow(
+                        shapes, stringResource(R.string.label_equalizer_in_settings), stringResource(R.string.desc_equalizer_in_settings),
+                        checked = equalizerInSettings,
+                        onChange = { on -> scope.launch { preferences.setEqualizerInSettings(on) } },
+                    )
+                }
+                row { shapes ->
+                    VisibilityRow(
+                        shapes, stringResource(R.string.label_page_covers), stringResource(R.string.desc_page_covers),
+                        checked = pageCovers,
+                        onChange = { on -> scope.launch { preferences.setPageCovers(on) } },
+                    )
                 }
             }
         }
