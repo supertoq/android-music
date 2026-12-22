@@ -67,13 +67,13 @@ fun SettingsRootScreen(
             row { shapes ->
                 SettingsNavigationRow(
                     shapes,
-                    R.drawable.ic_volume_up,
+                    R.drawable.ic_tape,
                     stringResource(R.string.title_settings_playback),
                     stringResource(R.string.label_settings_replaygain_value, stringResource(gain.mode.label())),
                     onClick = onOpenPlayback,
                 )
             }
-            // Only when switched on in UI and behavior › Visibility (owner's request 20.12.2026): otherwise the equalizer is
+            // Only when switched on in UI and behavior > Visibility (owner's request 20.12.2026): otherwise the equalizer is
             // opened from the devices
             if (equalizerInSettings) row { shapes ->
                 SettingsNavigationRow(shapes, R.drawable.ic_equalizer, stringResource(R.string.title_equalizer), equalizerSummary(equalizer, bitPerfectActive), onClick = onOpenEqualizer)
@@ -91,7 +91,7 @@ fun SettingsRootScreen(
                 SettingsNavigationRow(shapes, R.drawable.ic_palette, stringResource(R.string.title_settings_appearance), stringResource(R.string.desc_settings_appearance_row), onClick = onOpenAppearance)
             }
             row { shapes ->
-                SettingsNavigationRow(shapes, R.drawable.ic_tune, stringResource(R.string.title_settings_display_behavior), stringResource(R.string.desc_settings_display_behavior_row), onClick = onOpenDisplayBehavior)
+                SettingsNavigationRow(shapes, R.drawable.ic_display_settings, stringResource(R.string.title_settings_display_behavior), stringResource(R.string.desc_settings_display_behavior_row), onClick = onOpenDisplayBehavior)
             }
             row { shapes ->
                 SettingsNavigationRow(shapes, R.drawable.ic_translate, stringResource(R.string.title_settings_language), stringResource(language.name), onClick = onOpenLanguage)

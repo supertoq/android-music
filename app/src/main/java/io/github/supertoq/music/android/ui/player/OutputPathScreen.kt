@@ -190,7 +190,7 @@ fun OutputPathScreen(
                         }
                     }
                 }
-                Step(R.drawable.ic_tune, stringResource(R.string.title_step_in_music), if (path.changes) NodeLook.CHANGES else NodeLook.NEUTRAL) {
+                Step(R.drawable.ic_tune_vertical, stringResource(R.string.title_step_in_music), if (path.changes) NodeLook.CHANGES else NodeLook.NEUTRAL) {
                     SettingsGroup {
                         path.dsd?.let { dsd ->
                             row { shapes ->

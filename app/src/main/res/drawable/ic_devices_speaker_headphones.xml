@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings › Devices: the speaker of ic_mobile_speaker with the headphones of ic_headphones behind it in place of the
+<!-- Settings > Devices: the speaker of ic_mobile_speaker with the headphones of ic_headphones behind it in place of the
      phone (owner's request 19.12.2026): the devices are speakers and/or headphones. The speaker sits in the right cup, as it sat on the
-     phone; the headphones are cut back around it, so they stand apart. -->
+     phone; the headphones are cut back around it, so they stand apart: the right cup's inner wall goes on in full and ends
+     straight, its outer wall ends slanting towards the speaker (owner's drawing 22.12.2026). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="960"
     android:viewportHeight="960">
   <group>
-    <clip-path android:pathData="M0,0L960,0L960,960L0,960Z M447.2,522.1L447.2,895.9L670.4,895.9L670.4,992.7A285.6,285.6 0,0 0,670.4,421.5L670.4,522.1Z"/>
+    <clip-path android:pathData="M0,0L960,0L960,960L0,960Z M420,588L420,895.9L670.4,895.9L670.4,992.7A285.6,285.6 0,0 0,670.4,421.5L670.4,452L575,528L506,528L506,588Z"/>
     <group
         android:translateX="-72"
         android:translateY="-72"
