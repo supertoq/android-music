@@ -74,6 +74,7 @@ import io.github.supertoq.music.android.ui.components.SettingsNote
 import io.github.supertoq.music.android.ui.components.SettingsPage
 import io.github.supertoq.music.android.ui.components.SettingsRadioRow
 import io.github.supertoq.music.android.ui.player.FormatLabelPosition
+import io.github.supertoq.music.android.ui.player.SeekBarPreview
 import io.github.supertoq.music.android.ui.player.VolumeSliderStyle
 import io.github.supertoq.music.android.ui.player.VolumeTrackPreview
 import io.github.supertoq.music.android.ui.theme.AccentColor
@@ -121,6 +122,8 @@ fun AppearanceScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val appearance by preferences.appearance.collectAsStateWithLifecycle(AppearanceSettings())
     val formatOpacity by preferences.formatLabelOpacity.collectAsStateWithLifecycle(FORMAT_LABEL_OPACITY_DEFAULT)
+    // The seek bar in the preview as UI and behavior > Seek bar color has it
+    val seekBarAccent by preferences.seekBarAccent.collectAsStateWithLifecycle(false)
     SettingsPage(title = stringResource(R.string.title_settings_appearance), onBack = onBack) {
         Column(Modifier.selectableGroup()) {
             SettingsGroup(stringResource(R.string.title_appearance_base)) {
@@ -146,7 +149,7 @@ fun AppearanceScreen(onBack: () -> Unit) {
             }
             SettingsNote(stringResource(R.string.desc_appearance_icon), modifier = Modifier.padding(top = 8.dp))
         }
-        Preview(formatOpacity)
+        Preview(formatOpacity, seekBarAccent)
         Column(Modifier.padding(top = 16.dp, bottom = 24.dp)) {
             SettingsGroupHeader(stringResource(R.string.title_color_customization))
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -399,6 +402,9 @@ private fun CardSwitchRow(text: String, checked: Boolean, onChange: (Boolean) ->
     }
 }
 
+/** Where the preview's seek bar stands: short of the progress bar's 0.6, so the two don't line up. */
+private const val PREVIEW_SEEK = 0.4f
+
 /** Where the previews of the volume slider stand: about a third, so both sides of it show. */
 private const val PREVIEW_VOLUME = 0.35f
 
@@ -432,9 +438,12 @@ private fun CardRadioRow(label: String, selected: Boolean, onSelect: () -> Unit)
     }
 }
 
-/** Samples of what the accents color: the format label over a cover, a progress bar, a stage that changes the sound. */
+/**
+ * Samples of what the accents color: the format label over a cover, the seek bar (its played part in the accent only
+ * where Seek bar color says so, owner's request 22.12.2026), a progress bar, a stage that changes the sound.
+ */
 @Composable
-private fun Preview(formatOpacity: Int) {
+private fun Preview(formatOpacity: Int, seekBarAccent: Boolean) {
     // A thin outline around title and card: the card itself is part of the preview
     Column(
         Modifier
@@ -450,6 +459,7 @@ private fun Preview(formatOpacity: Int) {
             Box(Modifier.clip(RoundedCornerShape(4.dp)).background(Color.Black.copy(alpha = formatOpacity / 100f)).padding(horizontal = 6.dp, vertical = 2.dp)) {
                 Text(stringResource(R.string.label_preview_format), color = LocalAccentOnCover.current, style = MaterialTheme.typography.labelLarge)
             }
+            SeekBarPreview(seekBarAccent, PREVIEW_SEEK)
             LinearProgressIndicator(
                 progress = { 0.6f },
                 modifier = Modifier.fillMaxWidth(),

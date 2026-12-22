@@ -39,6 +39,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Slider
@@ -47,6 +48,7 @@ import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -82,6 +84,7 @@ import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -334,13 +337,60 @@ private fun ColumnScope.Controls(
     Transport(state, player)
 }
 
+/** The seek bar's played part: in the accent where Settings > UI and behavior > Seek bar color says so, else the theme's. */
+@Composable
+private fun playedColor(accent: Boolean): Color = if (accent) LocalAccent.current else MaterialTheme.colorScheme.secondary
+
+/** The seek bar's handle: a dot, centred in a box [height] tall (in Now playing the bar's tall touch area). */
+@Composable
+private fun SeekThumb(height: Dp) {
+    Box(Modifier.size(DpSize(SEEK_DOT, height)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(SEEK_DOT).background(MaterialTheme.colorScheme.primary, CircleShape))
+    }
+}
+
+/** The seek bar's thin, quiet track, the played part in [played]. */
+@Composable
+private fun SeekTrack(state: SliderState, played: Color) {
+    SliderDefaults.Track(
+        sliderState = state,
+        modifier = Modifier.height(4.dp),
+        colors = SliderDefaults.colors(
+            activeTrackColor = played,
+            inactiveTrackColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+        ),
+        drawStopIndicator = null,
+        thumbTrackGapSize = 4.dp,
+    )
+}
+
+/**
+ * The seek bar as Now playing draws it, standing still at [fraction], for the preview in Settings > Theming (owner's
+ * request 22.12.2026); [accentPlayed] as Seek bar color is set. Only to look at: no touch, no touch area of its own
+ * (just as tall as the dot), nothing for TalkBack.
+ */
+@Composable
+fun SeekBarPreview(accentPlayed: Boolean, fraction: Float, modifier: Modifier = Modifier) {
+    val state = remember { SliderState(value = fraction) }
+    val played = playedColor(accentPlayed)
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+        Slider(
+            state = state,
+            enabled = false,
+            thumb = { SeekThumb(SEEK_DOT) },
+            track = { current -> SeekTrack(current, played) },
+            modifier = modifier.fillMaxWidth().clearAndSetSemantics {},
+        )
+    }
+}
+
 /** Slider with elapsed and total time; the label follows a drag, the seek happens on release. */
 @Composable
 private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDurationMs: Long?, gainText: String?) {
-    // The played part in the accent where Settings > UI and behavior > Seek bar says so, else as the theme has it
+    // The played part in the accent where Settings > UI and behavior > Seek bar color says so, else as the theme has it
     val context = LocalContext.current
     val accentPlayed by remember(context) { (context.applicationContext as MusicApplication).preferences.seekBarAccent }.collectAsStateWithLifecycle(false)
-    val playedColor = if (accentPlayed) LocalAccent.current else MaterialTheme.colorScheme.secondary
+    val playedColor = playedColor(accentPlayed)
     // Read again for a new track: the previous track's position must not be drawn against the new
     // track's length
     var position by remember(state.currentId) { mutableLongStateOf(player.positionMs()) }
@@ -382,23 +432,8 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDuratio
         },
         interactionSource = interaction,
         // A dot as the handle (the box around it keeps the tall touch area) on a thin, quiet track
-        thumb = {
-            Box(Modifier.size(DpSize(14.dp, 44.dp)), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(14.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
-            }
-        },
-        track = { current ->
-            SliderDefaults.Track(
-                sliderState = current,
-                modifier = Modifier.height(4.dp),
-                colors = SliderDefaults.colors(
-                    activeTrackColor = playedColor,
-                    inactiveTrackColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
-                ),
-                drawStopIndicator = null,
-                thumbTrackGapSize = 4.dp,
-            )
-        },
+        thumb = { SeekThumb(SEEK_TOUCH_HEIGHT) },
+        track = { current -> SeekTrack(current, playedColor) },
         modifier = Modifier.semantics {
             stateDescription = value
             customActions = listOf(
@@ -686,6 +721,10 @@ private val COVER_TO_TITLE = 20.dp
 
 /** How far below the cover's edge the format starts when it stands between cover and title. */
 private val FORMAT_BELOW_COVER = 3.dp
+
+/** The seek bar's handle, and the height of the touch area around it in Now playing. */
+private val SEEK_DOT = 14.dp
+private val SEEK_TOUCH_HEIGHT = 44.dp
 
 /** [this] with its sizes times [factor] (sp only); unchanged at 1, so 100 % is exactly the style itself. */
 private fun TextStyle.scaledBy(factor: Float): TextStyle = if (factor == 1f) this else copy(
