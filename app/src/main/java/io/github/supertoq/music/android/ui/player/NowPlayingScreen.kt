@@ -66,8 +66,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.layout.AlignmentLine
@@ -125,6 +127,7 @@ import io.github.supertoq.music.android.ui.library.AddRequest
 import io.github.supertoq.music.android.ui.library.LocalAddToPlaylist
 import io.github.supertoq.music.android.ui.library.LocalStarring
 import io.github.supertoq.music.android.ui.theme.AppearanceSettings
+import io.github.supertoq.music.android.ui.theme.Contrast
 import io.github.supertoq.music.android.ui.theme.LocalAccent
 import io.github.supertoq.music.android.ui.theme.LocalAccentOnCover
 
@@ -173,7 +176,7 @@ fun NowPlayingScreen(
     val textPercent = minOf(textChosen, textRoom ?: textRoomStored ?: PLAYER_TEXT_SCALE_RANGE.first)
         .coerceIn(PLAYER_TEXT_SCALE_RANGE)
     val textScale = textPercent / 100f
-    // For Settings › UI and behavior, which shows the slider only as far as it goes
+    // For Settings > UI and behavior, which shows the slider only as far as it goes
     LaunchedEffect(textRoom) { textRoom?.let { if (it != textRoomStored) preferences.setPlayerTextRoom(it) } }
     val appearance by preferences.appearance.collectAsStateWithLifecycle(AppearanceSettings())
     val lyricsOpacity by preferences.lyricsOpacity.collectAsStateWithLifecycle(LYRICS_OPACITY_DEFAULT)
@@ -268,6 +271,7 @@ private fun ColumnScope.Controls(
             details,
             formatOpacity,
             scale = textScale,
+            onPage = true,
             modifier = Modifier.layout { measurable, constraints ->
                 val placeable = measurable.measure(constraints)
                 layout(placeable.width, 0) { placeable.place(0, -(COVER_TO_TITLE * textScale - FORMAT_BELOW_COVER).roundToPx()) }
@@ -276,7 +280,7 @@ private fun ColumnScope.Controls(
     }
     // Title block and the track's actions: the actions button sits a little lower, below the title's line, so the
     // title can run to the right edge; artist and album stop before the button. The block keeps its height
-    // Grown by textScale (Settings › UI and behavior) upward from its bottom: it lies on what follows
+    // Grown by textScale (Settings > UI and behavior) upward from its bottom: it lies on what follows
     Box(Modifier.fillMaxWidth().heightIn(min = 76.dp * textScale).onSizeChanged { onTitleBlockHeight(it.height) }) {
         Column(Modifier.fillMaxWidth()) {
             // A title too long for the line scrolls after a moment, pauses at its start and goes again; a new
@@ -331,7 +335,7 @@ private fun ColumnScope.Controls(
 /** Slider with elapsed and total time; the label follows a drag, the seek happens on release. */
 @Composable
 private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDurationMs: Long?, gainText: String?) {
-    // The played part in the accent where Settings › UI and behavior › Seek bar says so, else as the theme has it
+    // The played part in the accent where Settings > UI and behavior > Seek bar says so, else as the theme has it
     val context = LocalContext.current
     val accentPlayed by remember(context) { (context.applicationContext as MusicApplication).preferences.seekBarAccent }.collectAsStateWithLifecycle(false)
     val playedColor = if (accentPlayed) LocalAccent.current else MaterialTheme.colorScheme.secondary
@@ -411,16 +415,31 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDuratio
     }
 }
 
-/** The file's format as text on black at [opacity] % (Settings › UI and behavior), in the first accent color; no button (the details are in the track's menu). */
+/**
+ * The file's format as text on black at [opacity] % (Settings > UI and behavior), in the first accent color; no button
+ * (the details are in the track's menu).
+ *
+ * @param onPage Between cover and title, where the backdrop lies on the page and not on the cover
+ */
 @Composable
-private fun FormatLabel(details: Track, opacity: Int, scale: Float, modifier: Modifier = Modifier) {
+private fun FormatLabel(details: Track, opacity: Int, scale: Float, modifier: Modifier = Modifier, onPage: Boolean = false) {
     // The backdrop is as wide as the text and only a little more: it grows and shrinks with it
     val style = MaterialTheme.typography.labelLarge.scaledBy(scale)
     val label = techLabel(details)
     val ink = rememberInk(label, style)
+    // Over the cover, which is dark, the chosen color. On the page the backdrop is as light or dark as its opacity
+    // makes it: of the chosen color and the page's (darker on the light base) the one that stands out more from it,
+    // so on the light base the color changes with the opacity (owner's decision 21.12.2026)
+    val chosen = LocalAccentOnCover.current
+    val page = LocalAccent.current
+    val surface = MaterialTheme.colorScheme.surface
+    val color = if (!onPage) chosen else remember(chosen, page, surface, opacity) {
+        val backdrop = Color.Black.copy(alpha = opacity / 100f).compositeOver(surface)
+        Color(Contrast.clearer(backdrop.toArgb(), chosen.toArgb(), page.toArgb()))
+    }
     Text(
         label,
-        color = LocalAccentOnCover.current,
+        color = color,
         style = style,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,

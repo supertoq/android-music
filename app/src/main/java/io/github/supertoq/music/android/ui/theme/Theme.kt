@@ -11,6 +11,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
@@ -28,10 +29,10 @@ private val BlackColorScheme = darkColorScheme(
     onSecondary = Color(0xFF000000),
     secondaryContainer = Color(0xFF2B2B2B),
     onSecondaryContainer = Color(0xFFF2F2F2),
-    tertiary = SecondAccentColor,
+    tertiary = SecondAccentDefault,
     onTertiary = Color(0xFF000000),
-    tertiaryContainer = Color(0xFF3A3722),
-    onTertiaryContainer = SecondAccentColor,
+    tertiaryContainer = Color(0xFF404040),
+    onTertiaryContainer = SecondAccentDefault,
     background = Color(0xFF000000),
     onBackground = Color(0xFFF2F2F2),
     surface = Color(0xFF000000),
@@ -115,7 +116,7 @@ private val LightColorScheme = lightColorScheme(
 /** The base of the app: black or light gray. */
 enum class AppBase { DARK, LIGHT }
 
-/** What Settings › Theming sets: the base and the two accents (as stored, before any adjustment for the base). */
+/** What Settings > Theming sets: the base and the two accents (as stored, before any adjustment for the base). */
 data class AppearanceSettings(
     val base: AppBase = AppBase.DARK,
     val accent1: Color = AccentColor,
@@ -123,22 +124,36 @@ data class AppearanceSettings(
     val accent2: Color? = null,
 )
 
-/** The first accent as the app's own surfaces draw it (bars, curve, loading indicators). */
+/** The first accent as the app's own surfaces draw it (bars, curve, loading indicators): on the light base darker (see firstAccentOn). */
 val LocalAccent = compositionLocalOf { AccentColor }
 
-/** The first accent for text over the cover, which is always dark; the same color as [LocalAccent]. */
+/** The first accent for text over the cover, which is always dark: the chosen color on either base, where [LocalAccent] is darker on the light one. */
 val LocalAccentOnCover = compositionLocalOf { AccentColor }
 
 /**
- * The second accent as [base] draws it. On the light base two of its swatches would hardly show: the soft yellow is
- * drawn a little darker ([SecondAccentYellowOnLight]) and white as black, its counterpart. What is stored stays the
- * chosen color, so on the black base they are yellow and white again.
+ * The contrast the first accent keeps against the light base's rows: enough for bars, curves and icons, and readable
+ * as text, if below text's 4.5 : 1 (owner's decision 21.12.2026, to keep the orange an orange).
  */
-fun secondAccentOn(base: AppBase, color: Color): Color = when {
-    base != AppBase.LIGHT -> color
-    color.toArgb() == SecondAccentColor.toArgb() -> SecondAccentYellowOnLight
-    color.toArgb() == Color.White.toArgb() -> Color.Black
-    else -> color
+private const val FIRST_ACCENT_CONTRAST = 3.0
+
+/**
+ * The first accent as [base] draws it on the app's own surfaces. On the light base a color too light for it (the
+ * orange among them) is darkened until it has [FIRST_ACCENT_CONTRAST] against the rows: the same hue, less lightness.
+ * What is stored stays the chosen color, and the swatches, the codec label over the cover and the widgets show it.
+ */
+fun firstAccentOn(base: AppBase, color: Color): Color =
+    if (base != AppBase.LIGHT) color
+    else Color(Contrast.darkened(color.toArgb(), LightColorScheme.surfaceContainer.toArgb(), FIRST_ACCENT_CONTRAST))
+
+/**
+ * The second accent as [base] draws it: on the light base each of its colors darker ([SecondAccent.onLight]), white as
+ * black. What is stored stays the chosen color, so on the black base it is as chosen again. A color saved by an
+ * earlier version that is no longer on offer is drawn as it is on both bases.
+ */
+fun secondAccentOn(base: AppBase, color: Color): Color {
+    if (base != AppBase.LIGHT) return color
+    val argb = color.toArgb()
+    return SecondAccents.firstOrNull { it.color.toArgb() == argb }?.onLight ?: color
 }
 
 private fun schemeFor(settings: AppearanceSettings): ColorScheme {
@@ -155,11 +170,12 @@ private fun schemeFor(settings: AppearanceSettings): ColorScheme {
     )
 }
 
-/** The base and accents from Settings › Theming (black, orange and white by default; black instead of white on the light base), independent of the system's colors. */
+/** The base and accents from Settings > Theming (black, orange and white by default; on the light base both accents darker, white as black), independent of the system's colors. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MusicTheme(settings: AppearanceSettings = AppearanceSettings(), content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalAccent provides settings.accent1, LocalAccentOnCover provides settings.accent1) {
+    val accent = remember(settings.base, settings.accent1) { firstAccentOn(settings.base, settings.accent1) }
+    CompositionLocalProvider(LocalAccent provides accent, LocalAccentOnCover provides settings.accent1) {
         MaterialExpressiveTheme(
             colorScheme = schemeFor(settings),
             shapes = SmallerShapes,

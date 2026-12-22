@@ -31,6 +31,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.ListItemShapes
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,6 +68,7 @@ import kotlinx.coroutines.launch
 import io.github.supertoq.music.android.MusicApplication
 import io.github.supertoq.music.android.R
 import io.github.supertoq.music.android.ui.components.SettingsGroup
+import io.github.supertoq.music.android.ui.components.settingsRowColors
 import io.github.supertoq.music.android.ui.components.SettingsGroupHeader
 import io.github.supertoq.music.android.ui.components.SettingsNote
 import io.github.supertoq.music.android.ui.components.SettingsPage
@@ -78,9 +81,8 @@ import io.github.supertoq.music.android.ui.theme.LauncherIcon
 import io.github.supertoq.music.android.ui.theme.AppearanceSettings
 import io.github.supertoq.music.android.ui.theme.LocalAccent
 import io.github.supertoq.music.android.ui.theme.LocalAccentOnCover
-import io.github.supertoq.music.android.ui.theme.SecondAccentColor
-import io.github.supertoq.music.android.ui.theme.SecondAccentColorLight
 import io.github.supertoq.music.android.ui.theme.SecondAccentDefault
+import io.github.supertoq.music.android.ui.theme.SecondAccents
 import io.github.supertoq.music.android.ui.theme.secondAccentOn
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Slider
@@ -100,8 +102,11 @@ private val SWATCHES = listOf(AccentColor) + listOf(
     0xFF4DB6AC, 0xFF4DD0E1, 0xFF64B5F6, 0xFFE0E0E0,
 ).map { Color(it) }
 
-/** The few colors on offer for "Output view accent": white, yellow, turquoise, blue and pink (on the light base the yellow darker, the white as black). */
-private val IN_MUSIC_SWATCHES = listOf(SecondAccentDefault, SecondAccentColor) + listOf(0xFF4DD0E1, 0xFF64B5F6).map { Color(it) } + SecondAccentColorLight
+/** The colors on offer for "Output page accent color" (on the light base each drawn darker, the white as black). */
+private val IN_MUSIC_SWATCHES = SecondAccents.map { it.color }
+
+/** Both pickers in two even rows: ten swatches each (the first accent's nine and its own color). */
+private const val SWATCHES_PER_ROW = 5
 
 /**
  * Settings > Theming: the base (dark or light), the launcher icon, the two accents with a preview, and a way back to their defaults.
@@ -157,7 +162,7 @@ fun AppearanceScreen(onBack: () -> Unit) {
                         swatches = IN_MUSIC_SWATCHES,
                         chosen = appearance.accent2 ?: SecondAccentDefault,
                         withHexField = false,
-                        // On the light base the yellow and the white show as they are drawn there: darker yellow, black
+                        // On the light base each shows as it is drawn there: darker, the white as black
                         shown = { secondAccentOn(appearance.base, it) },
                         onChoose = { scope.launch { preferences.setAppearanceAccent2(it) } },
                     )
@@ -247,20 +252,23 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
         }
         // What shows elsewhere in the app, each switched on or off here (owner's request 20.12.2026): the equalizer's own
         // row under Settings > Sound, the pictures at the top of artist and genre pages (21.12.2026). Below the player's
-        // groups, as it isn't about the player
+        // groups, as it isn't about the player. A group's rows as in Playback, each with its description (21.12.2026)
         Column(Modifier.padding(top = 16.dp, bottom = 24.dp)) {
-            SettingsGroupHeader(stringResource(R.string.title_visibility))
-            ColorSection(title = null, description = null) {
-                CardSwitchRow(
-                    stringResource(R.string.label_equalizer_in_settings),
-                    checked = equalizerInSettings,
-                    onChange = { on -> scope.launch { preferences.setEqualizerInSettings(on) } },
-                )
-                CardSwitchRow(
-                    stringResource(R.string.label_page_covers),
-                    checked = pageCovers,
-                    onChange = { on -> scope.launch { preferences.setPageCovers(on) } },
-                )
+            SettingsGroup(stringResource(R.string.title_visibility)) {
+                row { shapes ->
+                    VisibilityRow(
+                        shapes, stringResource(R.string.label_equalizer_in_settings), stringResource(R.string.desc_equalizer_in_settings),
+                        checked = equalizerInSettings,
+                        onChange = { on -> scope.launch { preferences.setEqualizerInSettings(on) } },
+                    )
+                }
+                row { shapes ->
+                    VisibilityRow(
+                        shapes, stringResource(R.string.label_page_covers), stringResource(R.string.desc_page_covers),
+                        checked = pageCovers,
+                        onChange = { on -> scope.launch { preferences.setPageCovers(on) } },
+                    )
+                }
             }
         }
     }
@@ -352,6 +360,21 @@ private fun CardSwitchRow(text: String, checked: Boolean, onChange: (Boolean) ->
     }
 }
 
+/** A switch under Visibility: a row of its group, as Playback has them, with its label and what it does. */
+@Composable
+private fun VisibilityRow(shapes: ListItemShapes, label: String, description: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    SegmentedListItem(
+        checked = checked,
+        onCheckedChange = onChange,
+        shapes = shapes,
+        colors = settingsRowColors(),
+        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
+        supportingContent = { Text(description) },
+    ) {
+        Text(label)
+    }
+}
+
 /** A choice on a card: a radio button and its label, without a row background of its own. */
 @Composable
 private fun CardRadioRow(label: String, selected: Boolean, onSelect: () -> Unit) {
@@ -421,7 +444,11 @@ private fun AccentPicker(swatches: List<Color>, chosen: Color, withHexField: Boo
     // With a hex field: the typed color, or else the chosen one when it is none of the swatches
     val extra = if (withHexField) (typed ?: chosen).takeUnless { isSwatch(it) } else null
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            maxItemsInEachRow = SWATCHES_PER_ROW,
+        ) {
             swatches.forEach { color ->
                 Swatch(shown(color), selected = chosen.toArgb() == color.toArgb(), description = hex(shown(color)), onClick = {
                     // Even when it is the chosen one already: what was typed gives way to its value

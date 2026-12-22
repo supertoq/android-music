@@ -408,11 +408,13 @@
     <string name="title_settings_group_app">App</string>
     <string name="title_settings_group_data">Data</string>
     <string name="label_sample_guard">Pause on invalid audio</string>
-    <string name="title_seek_bar">Seek bar</string>
+    <string name="title_seek_bar">Seek bar color</string>
     <string name="label_seek_bar_accent">Played part in accent color</string>
     <string name="title_visibility">Visibility</string>
-    <string name="label_equalizer_in_settings">Make the equalizer available under Settings › Sound, not only from each device</string>
-    <string name="label_page_covers">Show pictures at the top of artist and genre pages</string>
+    <string name="label_equalizer_in_settings">Equalizer in Settings</string>
+    <string name="desc_equalizer_in_settings">Under Settings › Sound, not only from each device</string>
+    <string name="label_page_covers">Pictures on pages</string>
+    <string name="desc_page_covers">At the top of artist and genre pages</string>
     <string name="desc_sample_guard">Pauses before invalid audio turns into loud noise</string>
     <string name="title_settings_appearance">Theming</string>
     <string name="desc_settings_appearance_row">Choose theme and colors</string>
