@@ -467,12 +467,13 @@ private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, onTouch: () -> 
                     },
             )
             // Always there: it is the way to the output page and, from it, to the equalizer; while Android names no
-            // output (it may, for a moment) a generic icon
+            // output (it may, for a moment) a generic icon. In the text's color: white on the dark base, dark on the light
+            // one (owner's decision 22.12.2026, no longer in the second accent); the mute button keeps the icon buttons' gray
             IconButton(onClick = onOutput, modifier = Modifier.size(40.dp)) {
                 if (output != null) {
-                    Icon(painterResource(outputIcon(output.kind)), contentDescription = stringResource(R.string.content_description_output, outputName(output)), tint = MaterialTheme.colorScheme.tertiary)
+                    Icon(painterResource(outputIcon(output.kind)), contentDescription = stringResource(R.string.content_description_output, outputName(output)), tint = MaterialTheme.colorScheme.onSurface)
                 } else {
-                    Icon(painterResource(R.drawable.ic_devices), contentDescription = stringResource(R.string.title_output), tint = MaterialTheme.colorScheme.tertiary)
+                    Icon(painterResource(R.drawable.ic_devices), contentDescription = stringResource(R.string.title_output), tint = MaterialTheme.colorScheme.onSurface)
                 }
             }
         }
