@@ -469,7 +469,7 @@
     <string name="label_volume_slider_capsule">Kapsuła</string>
     <string name="label_volume_slider_scale">Skala</string>
     <string name="label_volume_slider_segments">Segmenty</string>
-    <string name="desc_cover_star">Nadal w menu z trzema kropkami</string>
+    <string name="desc_cover_star">Gwiazdka w menu z kropkami</string>
     <string name="label_cover_star">Przycisk gwiazdki na okładce</string>
     <string name="desc_sample_guard">Wstrzymuje, zanim nieprawidłowy dźwięk zamieni się w głośny szum</string>
     <string name="title_settings_appearance">Motyw</string>
