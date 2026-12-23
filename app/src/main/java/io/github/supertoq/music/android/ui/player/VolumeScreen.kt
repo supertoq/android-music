@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -110,8 +111,20 @@ fun VolumeScreen(onBack: () -> Unit, topInsets: Boolean = true) {
                     }
                 },
                 slider = { VolumeSlider(volume, state) },
-                // Only the key: the hint under it is gone (owner's decision 23.12.2026), the slider takes the room
-                bottom = { if (!volume.fixed) MuteKey(volume, Modifier.padding(top = 20.dp)) },
+                // Under the key one line in the small type of the notes; "At 0 dB nothing changes" is gone (owner's
+                // decision 23.12.2026)
+                bottom = {
+                    if (!volume.fixed) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        MuteKey(volume, Modifier.padding(top = 20.dp))
+                        Text(
+                            stringResource(R.string.msg_system_volume),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                        )
+                    }
+                },
             )
         }
     }

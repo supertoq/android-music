@@ -857,6 +857,7 @@
     <!-- The key under the slider, shown in capitals -->
     <string name="label_volume_mute">Wycisz</string>
     <!-- Two lines on purpose; "0 dB" kept together -->
+    <string name="msg_system_volume">Android ścisza dźwięk cyfrowo</string>
     <string name="label_kind_wired">Przewodowo</string>
     <string name="desc_path_mixer">%1$s, System: 32 bit float, %2$s kHz</string>
     <string name="desc_path_mixer_plain">System: 32 bit float, %1$s kHz</string>

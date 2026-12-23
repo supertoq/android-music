@@ -266,9 +266,10 @@ fun OutputPathScreen(
                     }
                     if (path != null && path.route is SoundPath.Route.Mixer) {
                         val note = listOfNotNull(path.why?.let { whyText(it) }, stringResource(R.string.msg_system_may_convert)).joinToString(" ")
+                        // In the small type of the notes (owner's request 23.12.2026)
                         Text(
                             note,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
                         )

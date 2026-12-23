@@ -802,6 +802,7 @@
     <string name="label_volume_panel">Volume</string>
     <!-- The key under the slider, shown in capitals -->
     <string name="label_volume_mute">Mute</string>
+    <string name="msg_system_volume">Android lowers the sound digitally</string>
     <string name="label_kind_wired">Wired</string>
     <string name="desc_path_mixer">%1$s, System: 32 bit float, %2$s kHz</string>
     <string name="desc_path_mixer_plain">System: 32 bit float, %1$s kHz</string>
