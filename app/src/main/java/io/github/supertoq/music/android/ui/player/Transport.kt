@@ -306,11 +306,11 @@ fun rememberMediaVolume(): MediaVolume {
     return volume
 }
 
-/** What lies over the cover (the star, the file's format): black at 50 % opacity, so the cover shows through. */
+/** What lies over the cover (the star, the file's format): black at 56 % opacity, so the cover shows through. */
 internal val OVER_COVER_CONTAINER = Color.Black.copy(alpha = 0.56f)
 
-/** How long the volume bar stays after the last touch (§4.2). */
-private const val VOLUME_BAR_MS = 5_000L
+/** How long the volume bar stays after the last touch (§4.2; 6 s, owner's request 23.12.2026). */
+private const val VOLUME_BAR_MS = 6_000L
 
 /** Whether the volume bar is open and where it is, shared with the screen that closes it on outside taps. */
 @Stable
@@ -338,7 +338,7 @@ fun Modifier.closesVolumeBar(state: VolumeBarState): Modifier = composed {
 
 /**
  * Queue (start) and Volume (end), [middle] between them; Volume grows into the volume bar (§4), which closes on Back, a tap
- * outside it, or 5 s after the last touch. The output music plays on is a button of that bar
+ * outside it, or 6 s after the last touch. The output music plays on is a button of that bar
  * (owner's decision 23.11.2026, over SPEC-output-and-grid §A2: the row keeps its symmetry); the
  * equalizer is reached from the output's page, its stage there (owner's decision 27.11.2026).
  */
