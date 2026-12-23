@@ -60,7 +60,7 @@ import io.github.supertoq.music.android.ui.theme.LocalAccent
 
 /**
  * Settings > Music folders: the picked folders, their scans and access, and adding one; then
- * Scanning – Scan now, Skip short files and Manual scan (SPEC-settings-v2 §5).
+ * Scanning – Scan now, Skip short files and Manual scan only, with a note on the last below (SPEC-settings-v2 §5).
  */
 @Composable
 fun LibrarySettingsScreen(viewModel: LibraryViewModel, onBack: () -> Unit, onOpenFolder: (String) -> Unit) {
@@ -132,6 +132,8 @@ fun LibrarySettingsScreen(viewModel: LibraryViewModel, onBack: () -> Unit, onOpe
                     }
                 }
             }
+            // Always shown, naming the switch it is about (owner's choice 23.12.2026)
+            SettingsNote(stringResource(R.string.msg_manual_scan_only))
         }
     }
 

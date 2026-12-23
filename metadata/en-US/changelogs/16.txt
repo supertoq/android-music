@@ -7,7 +7,7 @@ New:
 - Choice of three volume sliders in UI and behavior.
 - Switch to hide the star button on the cover, in UI and behavior > Visibility.
 - Replay button in the mini player once the queue has ended.
-- Manual scan switch in Settings > Music folders, for no scan at start.
+- Manual scan only switch in Settings > Music folders, for no scan at start.
 - Equalizer and ReplayGain tiles on the Level meter page, leading to the pre-amp and Prevent clipping.
 - Seek bar in the Theming preview, following Seek bar color.
 

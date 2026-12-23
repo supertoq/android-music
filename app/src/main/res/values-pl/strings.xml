@@ -559,8 +559,9 @@
     <!-- Ustawienia v2: skanowanie i krótkie pliki -->
     <string name="title_scanning_group">Skanowanie</string>
     <string name="label_scan_now">Skanuj teraz</string>
-    <string name="label_manual_scan">Skanowanie ręczne</string>
+    <string name="label_manual_scan">Tylko ręczny skan</string>
     <string name="desc_manual_scan">Bez skanowania przy starcie</string>
+    <string name="msg_manual_scan_only">Przy „Tylko ręczny skan” nowe pliki pojawiają się po skanowaniu.</string>
     <string name="label_last_scan">Ostatnie skanowanie: %s</string>
     <string name="label_never_scanned">jeszcze nie wykonano</string>
     <string name="label_scanning_headline">Skanowanie…</string>

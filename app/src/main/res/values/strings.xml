@@ -515,8 +515,9 @@
     <!-- Settings v2: scanning and short files -->
     <string name="title_scanning_group">Scanning</string>
     <string name="label_scan_now">Scan now</string>
-    <string name="label_manual_scan">Manual scan</string>
+    <string name="label_manual_scan">Manual scan only</string>
     <string name="desc_manual_scan">No startup scan</string>
+    <string name="msg_manual_scan_only">With Manual scan only, new files appear after a scan.</string>
     <string name="label_last_scan">Last scan: %s</string>
     <string name="label_never_scanned">never</string>
     <string name="label_scanning_headline">Scanning…</string>
