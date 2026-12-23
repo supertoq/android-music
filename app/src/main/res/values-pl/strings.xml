@@ -833,8 +833,8 @@
         <item quantity="other">%d razy</item>
     </plurals>
     <string name="button_reset">Wyzeruj</string>
-    <string name="msg_level">Szczyt próbki każdego kanału po ReplayGain, korektorze i Crossfeed, przed regulacją głośności. Szczyt każdego kanału pozostaje przez 3 sekundy jako znacznik i liczba. Powyżej 0 dBFS przetwornik urządzenia obcina sygnał; jeśli zdarza się to często, obniż przedwzmacniacz korektora.</string>
-    <string name="msg_level_file">Bit-perfect: poziom taki jak w pliku, nic w Music go nie zmienia. Szczyt każdego kanału pozostaje przez 3 sekundy jako znacznik i liczba.</string>
+    <string name="msg_level">Szczyt próbki każdego kanału po ReplayGain, korektorze i Crossfeed, przed regulacją głośności. Powyżej 0 dBFS przetwornik urządzenia obcina sygnał; jeśli zdarza się to często, obniż przedwzmacniacz korektora.</string>
+    <string name="msg_level_file">Bit-perfect: poziom taki jak w pliku, nic w Music go nie zmienia.</string>
     <string name="label_stage_volume">Głośność systemowa</string>
     <string name="label_skipped_bit_perfect">Pominięty (bit-perfect)</string>
     <string name="label_gain_album">%1$s dB (album)</string>
