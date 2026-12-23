@@ -122,10 +122,10 @@ fun trackLine(track: LibraryTrack): String? =
         .joinToString(" – ").ifEmpty { null }
 
 /**
- * Tracks with count, sort chip and fast scroller: the Tracks view (hidden for now), an artist's "Show all" page and
- * No artist.
+ * Tracks with count, sort chip and fast scroller: the Tracks view (hidden for now) and No artist.
  *
- * @param headers Section headers between the groups: the Tracks view has them, an artist's page doesn't
+ * @param headers Section headers between the groups: the Tracks view has them, No artist doesn't
+ * @param sortable The sort chip; No artist hides it (owner's request 23.12.2026): its tracks mostly have no tags to sort by
  */
 @Composable
 fun TrackList(
@@ -135,6 +135,7 @@ fun TrackList(
     navigation: TrackNavigation,
     modifier: Modifier = Modifier,
     headers: Boolean = false,
+    sortable: Boolean = true,
 ) {
     val sort by viewModel.trackSort.collectAsStateWithLifecycle()
     val current by viewModel.playState.collectAsStateWithLifecycle(null to false)
@@ -145,9 +146,12 @@ fun TrackList(
                 ListHeader(
                     pluralStringResource(R.plurals.label_track_count, sorted.items.size, formatCount(sorted.items.size)),
                     Modifier.padding(horizontal = 16.dp),
-                ) {
-                    SortChip(TrackSort.entries, sort, { stringResource(it.label()) }, viewModel::setTrackSort)
-                }
+                    sort = if (sortable) {
+                        { SortChip(TrackSort.entries, sort, { stringResource(it.label()) }, viewModel::setTrackSort) }
+                    } else {
+                        null
+                    },
+                )
             }
             items(
                 rows,

@@ -196,9 +196,12 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
         artist?.let { Tracks.sort(it.tracks, sort, locale, counts) }
     }.flowOn(Dispatchers.Default)
 
-    /** The tracks without an artist ("No artist"), with the Tracks view's sort, as an artist's Show all. */
-    fun tracksWithoutArtist(): Flow<Sorted<LibraryTrack>?> = combine(repository.tracksWithoutArtist, trackSort, countsForSort, listLocale) { tracks, sort, counts, locale ->
-        tracks?.let { Tracks.sort(it, sort, locale, counts) }
+    /**
+     * The tracks without an artist ("No artist"), always by title: they mostly have no tags to sort by otherwise, so the
+     * page has no sort chip (owner's request 23.12.2026) and the Tracks view's sort doesn't apply.
+     */
+    fun tracksWithoutArtist(): Flow<Sorted<LibraryTrack>?> = combine(repository.tracksWithoutArtist, listLocale) { tracks, locale ->
+        tracks?.let { Tracks.sort(it, TrackSort.TITLE, locale) }
     }.flowOn(Dispatchers.Default)
 
     val playlistSort: StateFlow<PlaylistSort> = app.preferences.playlistSort

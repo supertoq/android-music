@@ -235,7 +235,8 @@ fun PlayButtons(onPlay: () -> Unit, onShuffle: () -> Unit, addLabel: String? = n
 
 /**
  * An artist's tracks, all of them, with the Tracks view's sort (SPEC §6.2 "Show all"). An empty [name] ([Artists.NONE])
- * shows the tracks without an artist as "No artist" (owner's request 23.12.2026).
+ * shows the tracks without an artist as "No artist" (owner's request 23.12.2026): by title (the file name where there
+ * is no title tag), without the sort chip.
  */
 @Composable
 fun ArtistTracksScreen(viewModel: BrowseViewModel, name: String, navigation: TrackNavigation, onBack: () -> Unit) {
@@ -247,7 +248,7 @@ fun ArtistTracksScreen(viewModel: BrowseViewModel, name: String, navigation: Tra
             title = { Text(if (none) stringResource(R.string.label_no_artist) else name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             navigationIcon = { TooltipIconButton(R.drawable.ic_arrow_back, stringResource(R.string.content_description_back), onBack) },
         )
-        tracks?.let { TrackList(viewModel, it, state, navigation) }
+        tracks?.let { TrackList(viewModel, it, state, navigation, sortable = !none) }
     }
 }
 
