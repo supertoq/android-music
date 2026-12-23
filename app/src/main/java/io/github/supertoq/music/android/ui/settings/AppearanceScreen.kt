@@ -235,12 +235,17 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                 }
             }
         }
-        // Where the codec label stands and how opaque its backdrop is
+        // Where the codec label stands, if anywhere, and how opaque its backdrop is (kept for when it shows again)
         Column(Modifier.padding(top = 16.dp)) {
             SettingsGroupHeader(stringResource(R.string.title_format_label))
             ColorSection(title = null, description = null) {
                 Column(Modifier.selectableGroup()) {
-                    listOf(FormatLabelPosition.COVER to R.string.label_format_on_cover, FormatLabelPosition.ABOVE_TITLE to R.string.label_format_above_title).forEach { (position, label) ->
+                    listOf(
+                        FormatLabelPosition.OFF to R.string.label_format_off,
+                        FormatLabelPosition.COVER to R.string.label_format_on_cover,
+                        FormatLabelPosition.ABOVE_TITLE to R.string.label_format_above_title,
+                        FormatLabelPosition.ABOVE_SEEK_BAR to R.string.label_format_above_seek_bar,
+                    ).forEach { (position, label) ->
                         CardRadioRow(stringResource(label), selected = formatPosition == position, onSelect = {
                             scope.launch { preferences.setFormatLabelPosition(position) }
                         })

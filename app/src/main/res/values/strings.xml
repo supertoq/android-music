@@ -453,6 +453,7 @@
     <string name="desc_sheet_follow">How closely the sheet follows your finger</string>
     <string name="label_sheet_follow_soft">Soft</string>
     <string name="label_sheet_follow_exact">Exact</string>
+    <string name="label_format_off">Off</string>
     <string name="label_format_on_cover">On the cover</string>
     <string name="label_format_opacity">Background opacity</string>
     <string name="title_player_text_size">Now playing text size</string>
@@ -461,6 +462,7 @@
     <string name="msg_player_text_no_room">There is no room below the cover on this device.</string>
     <string name="msg_player_text_unknown">Open Now playing once to find out how much room there is.</string>
     <string name="label_format_above_title">Between cover and title</string>
+    <string name="label_format_above_seek_bar">Above the seek bar</string>
     <string name="title_app_icon">App icon</string>
     <string name="label_icon_white_orange">White, orange note</string>
     <string name="label_icon_black_orange">Black, orange note</string>

@@ -73,7 +73,8 @@ data class BackupSettings(
 
     /**
      * [theme] "DARK" or "LIGHT"; the colors "#RRGGBB"; [inMusicColor] absent while it is the default (white, black on
-     * light); [codecLabel] "COVER" or "ABOVE_TITLE". Anything else (from a later version) is the default on restore.
+     * light); [codecLabel] "OFF", "COVER", "ABOVE_TITLE" or "ABOVE_SEEK_BAR". Anything else (from a later version) is
+     * the default on restore.
      */
     @Serializable
     data class Appearance(

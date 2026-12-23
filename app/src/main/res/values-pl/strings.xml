@@ -503,6 +503,7 @@
     <string name="desc_sheet_follow">Jak dokładnie arkusz podąża za palcem</string>
     <string name="label_sheet_follow_soft">Płynnie</string>
     <string name="label_sheet_follow_exact">Dokładnie</string>
+    <string name="label_format_off">Wyłączona</string>
     <string name="label_format_on_cover">Na okładce</string>
     <string name="label_format_opacity">Krycie tła</string>
     <string name="title_player_text_size">Rozmiar tekstu w „Teraz gra”</string>
@@ -511,6 +512,7 @@
     <string name="msg_player_text_no_room">Na tym urządzeniu nie ma miejsca pod okładką.</string>
     <string name="msg_player_text_unknown">Otwórz raz „Teraz gra”, aby sprawdzić, ile jest miejsca.</string>
     <string name="label_format_above_title">Między okładką a tytułem</string>
+    <string name="label_format_above_seek_bar">Nad paskiem przewijania</string>
     <string name="title_app_icon">Ikona aplikacji</string>
     <string name="label_icon_white_orange">Biała, pomarańczowa nuta</string>
     <string name="label_icon_black_orange">Czarna, pomarańczowa nuta</string>
