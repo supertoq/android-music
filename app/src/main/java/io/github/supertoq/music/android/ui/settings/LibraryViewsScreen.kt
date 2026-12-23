@@ -46,6 +46,7 @@ import io.github.supertoq.music.android.ui.components.SETTINGS_GROUP_GAP
 import io.github.supertoq.music.android.ui.components.SETTINGS_ROW_GAP
 import io.github.supertoq.music.android.ui.components.SettingsGroup
 import io.github.supertoq.music.android.ui.components.SettingsGroupHeader
+import io.github.supertoq.music.android.ui.components.SettingsNote
 import io.github.supertoq.music.android.ui.components.SettingsRadioRow
 import io.github.supertoq.music.android.ui.components.dragHandle
 import io.github.supertoq.music.android.ui.components.groupShapes
@@ -141,6 +142,10 @@ fun LibraryViewsScreen(viewModel: BrowseViewModel, onBack: () -> Unit) {
                     handleModifier = Modifier.dragHandle(reorder, view),
                 )
             }
+        }
+        // Under the order, where one would look for Tracks: why there is no such view (owner's request 23.12.2026)
+        item(key = "order-note", contentType = "note") {
+            SettingsNote(stringResource(R.string.desc_views_order), modifier = Modifier.padding(top = 8.dp))
         }
         item(key = "opens-on", contentType = "group") {
             Column(Modifier.padding(top = SETTINGS_GROUP_GAP).selectableGroup()) {
