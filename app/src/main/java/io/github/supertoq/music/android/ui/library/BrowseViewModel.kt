@@ -150,10 +150,14 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
     /**
      * The Artists view's list: with the filter on, only artists with at least one album under their
      * own name – those who are only on compilations or others' albums stay out (they are still on
-     * those albums' pages, in Search and on their own page).
+     * those albums' pages, in Search and on their own page). With All artists, "No artist" comes last, when there are
+     * tracks without one (owner's request 23.12.2026).
      */
-    val artists: StateFlow<Sorted<Artist>?> = combine(repository.artists, artistsWithAlbumsOnly, listLocale) { list, withAlbums, locale ->
-        list?.let { all -> Artists.sort(if (withAlbums) all.filter { it.ownAlbums.isNotEmpty() } else all, locale) }
+    val artists: StateFlow<Sorted<Artist>?> = combine(repository.artists, repository.tracksWithoutArtist, artistsWithAlbumsOnly, listLocale) { list, loose, withAlbums, locale ->
+        list?.let { all ->
+            val none = if (withAlbums) null else loose?.takeIf { it.isNotEmpty() }?.let(Artists::none)
+            Artists.sort(if (withAlbums) all.filter { it.ownAlbums.isNotEmpty() } else all, locale, none)
+        }
     }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -190,6 +194,11 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
     /** An artist's tracks in the Tracks view's order (the "Show all" page). */
     fun artistTracks(name: String): Flow<Sorted<LibraryTrack>?> = combine(artist(name), trackSort, countsForSort, listLocale) { artist, sort, counts, locale ->
         artist?.let { Tracks.sort(it.tracks, sort, locale, counts) }
+    }.flowOn(Dispatchers.Default)
+
+    /** The tracks without an artist ("No artist"), with the Tracks view's sort, as an artist's Show all. */
+    fun tracksWithoutArtist(): Flow<Sorted<LibraryTrack>?> = combine(repository.tracksWithoutArtist, trackSort, countsForSort, listLocale) { tracks, sort, counts, locale ->
+        tracks?.let { Tracks.sort(it, sort, locale, counts) }
     }.flowOn(Dispatchers.Default)
 
     val playlistSort: StateFlow<PlaylistSort> = app.preferences.playlistSort

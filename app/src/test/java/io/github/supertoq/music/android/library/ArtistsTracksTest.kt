@@ -3,6 +3,7 @@ package io.github.supertoq.music.android.library
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import io.github.supertoq.music.android.data.LibraryTrack
 
@@ -27,6 +28,27 @@ class ArtistsTracksTest {
         track("x/1", "Singiel", listOf("Łona")),
         track("b/1", "Help", listOf("The Beatles"), "Help!", year = 1965),
     )
+
+    @Test
+    fun aTrackWithoutAnyArtistIsUnderNoArtistAndOnlyThat() {
+        assertTrue(Artists.hasNone(track("n/1", "Bez nikogo", emptyList(), "Album")))
+        assertTrue(Artists.hasNone(track("n/2", "Puste", listOf(" "), albumArtists = listOf(""))))
+        // An album artist leads to it (their album), so it isn't without one
+        assertFalse(Artists.hasNone(track("n/3", "Z albumu", emptyList(), "Album", listOf("Łona"))))
+        assertFalse(Artists.hasNone(track("n/4", "Własny", listOf("Łona"))))
+    }
+
+    @Test
+    fun noArtistComesLastUnderOther() {
+        val loose = listOf(track("n/1", "Bez nikogo", emptyList()))
+        val sorted = Artists.sort(Artists.build(library, Albums.group(library)), pl, Artists.none(loose))
+        assertEquals(listOf("The Beatles", "Lao Che", "Łona", "Webber", ""), sorted.items.map { it.name })
+        assertTrue(sorted.items.last().isNone)
+        assertEquals(Sections.OTHER, sorted.sections.last())
+        assertEquals(loose, sorted.items.last().tracks)
+        // Without it, the list is as before
+        assertFalse(Artists.sort(Artists.build(library, Albums.group(library)), pl).items.any { it.isNone })
+    }
 
     @Test
     fun artistsHaveOwnAlbumsAppearancesAndTracks() {

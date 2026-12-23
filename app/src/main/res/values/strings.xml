@@ -117,6 +117,7 @@
     </plurals>
     <!-- The tracks without a genre, last in the Genres view -->
     <string name="label_no_genre">No genre</string>
+    <string name="label_no_artist">No artist</string>
     <!-- On a genre's page, under its albums -->
     <string name="title_genre_loose_tracks">Tracks without an album</string>
     <plurals name="label_artist_appears_on">

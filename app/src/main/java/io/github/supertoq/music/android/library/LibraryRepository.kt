@@ -66,6 +66,12 @@ class LibraryRepository(private val dao: TrackDao, scanner: LibraryScanner, skip
         if (tracks == null || albums == null) null else Artists.build(tracks, albums)
     }.flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, null)
 
+    /** The tracks without any artist, own or album artist ([Artists.hasNone]): "No artist" in the Artists view. */
+    val tracksWithoutArtist: StateFlow<List<LibraryTrack>?> = tracks
+        .map { list -> list?.filter(Artists::hasNone) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(scope, SharingStarted.Eagerly, null)
+
     val artistsByKey: StateFlow<Map<String, Artist>> = artists
         .map { list -> list.orEmpty().associateBy { it.key } }
         .flowOn(Dispatchers.Default)

@@ -114,6 +114,7 @@ import io.github.supertoq.music.android.R
 import io.github.supertoq.music.android.about.WhatsNew
 import io.github.supertoq.music.android.data.LibraryTrack
 import io.github.supertoq.music.android.library.Albums
+import io.github.supertoq.music.android.library.Artists
 import io.github.supertoq.music.android.playback.PlaybackProblem
 import io.github.supertoq.music.android.ui.components.LocalBottomOverlay
 import io.github.supertoq.music.android.ui.components.TrackNavigation
@@ -579,7 +580,8 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                             summary = summary,
                             navigation = trackNavigation,
                             onOpenAlbum = { currentStack.add(Screen.Album(it)) },
-                            onOpenArtist = { currentStack.add(Screen.Artist(it)) },
+                            // "No artist" (an empty name) opens its tracks, as an artist's Show all does
+                            onOpenArtist = { currentStack.add(if (it == Artists.NONE) Screen.ArtistTracks(it) else Screen.Artist(it)) },
                             onOpenGenre = { currentStack.add(Screen.Genre(it)) },
                             onFolderPicked = { library.onFolderPicked(it) },
                             onSeeSkippedFiles = { openFolders(onlyFolder = true) },

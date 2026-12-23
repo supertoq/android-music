@@ -174,10 +174,18 @@ fun TrackList(
 fun ArtistRow(artist: Artist, avatarSize: Int = 48, onClick: () -> Unit) {
     ListItem(
         onClick = onClick,
-        leadingContent = { ArtistAvatar(artist, avatarSize) },
+        leadingContent = { if (artist.isNone) NoArtistAvatar(avatarSize) else ArtistAvatar(artist, avatarSize) },
         supportingContent = { Text(artistSummary(artist), maxLines = 1, overflow = TextOverflow.Ellipsis) },
     ) {
-        Text(artist.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(if (artist.isNone) stringResource(R.string.label_no_artist) else artist.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** "No artist": a file symbol where an artist has their picture (owner's choice 23.12.2026). */
+@Composable
+private fun NoArtistAvatar(size: Int) {
+    Box(Modifier.size(size.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
+        Icon(painterResource(R.drawable.ic_audio_file), contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
     }
 }
 

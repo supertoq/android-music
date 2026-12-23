@@ -325,8 +325,10 @@ private fun ArtistsView(viewModel: BrowseViewModel, state: LazyListState, onOpen
     Box(Modifier.fillMaxSize()) {
         LazyColumn(state = state, contentPadding = PaddingValues(bottom = 24.dp + LocalBottomOverlay.current), modifier = Modifier.fillMaxSize()) {
             item(key = LIST_HEADER_KEY, contentType = "header") {
+                // "No artist" isn't an artist: the count leaves it out, as the Genres view's leaves out "No genre"
+                val count = sorted.items.count { !it.isNone }
                 ListHeader(
-                    pluralStringResource(R.plurals.label_artist_count, sorted.items.size, formatCount(sorted.items.size)),
+                    pluralStringResource(R.plurals.label_artist_count, count, formatCount(count)),
                     Modifier.padding(horizontal = 16.dp),
                 ) {
                     // All artists: off by default, showing album artists only (the stored setting, inverted)

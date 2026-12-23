@@ -30,12 +30,27 @@ data class Artist(
         return ownTracks + appears + tracks.filter { it.documentUri !in listed }
     }
 
+    /** The tracks without an artist ([Artists.NONE]), shown as "No artist" (owner's request 23.12.2026). */
+    val isNone: Boolean get() = key == Artists.NONE
+
     /** This artist's tracks on [album], in the album's order. */
     fun tracksOn(album: Album): List<LibraryTrack> = album.tracks.filter { track -> track.artists.any { Artists.key(it) == key } }
 }
 
 object Artists {
     fun key(name: String): String = name.trim().lowercase(Locale.ROOT)
+
+    /** The key of the tracks without an artist: no name's key is empty. */
+    const val NONE = ""
+
+    /**
+     * Whether [track] has no artist at all, neither its own nor an album artist: then no artist leads to it, and it
+     * stands under "No artist" at the end of the Artists view with All artists on (owner's decision 23.12.2026).
+     */
+    fun hasNone(track: LibraryTrack): Boolean = track.artists.all { it.isBlank() } && track.albumArtists.all { it.isBlank() }
+
+    /** "No artist" as an entry of the list: the [tracks] without an artist, nothing else. */
+    fun none(tracks: List<LibraryTrack>): Artist = Artist(NONE, "", "", emptyList(), emptyList(), tracks)
 
     private val newestFirst = compareBy<Album, Int?>(nullsLast(reverseOrder())) { it.year }.thenByDescending { it.addedAt }
 
@@ -76,9 +91,10 @@ object Artists {
         }
     }
 
-    fun sort(artists: List<Artist>, locale: Locale): Sorted<Artist> {
+    /** By sort name; [none] ("No artist"), when given, last, under [Sections.OTHER], as Genres keeps "No genre". */
+    fun sort(artists: List<Artist>, locale: Locale, none: Artist? = null): Sorted<Artist> {
         val collator = Collator.getInstance(locale).apply { strength = Collator.SECONDARY }
-        val keyed = artists.map { it to collator.getCollationKey(it.sortName) }.sortedBy { it.second }.map { it.first }
-        return Sorted(keyed, keyed.map { Sections.letter(it.sortName, locale) })
+        val keyed = artists.map { it to collator.getCollationKey(it.sortName) }.sortedBy { it.second }.map { it.first } + listOfNotNull(none)
+        return Sorted(keyed, keyed.map { if (it.isNone) Sections.OTHER else Sections.letter(it.sortName, locale) })
     }
 }

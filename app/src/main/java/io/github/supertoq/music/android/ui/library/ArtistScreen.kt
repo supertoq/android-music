@@ -53,6 +53,7 @@ import io.github.supertoq.music.android.R
 import io.github.supertoq.music.android.data.LibraryTrack
 import io.github.supertoq.music.android.library.Album
 import io.github.supertoq.music.android.library.Artist
+import io.github.supertoq.music.android.library.Artists
 import io.github.supertoq.music.android.ui.components.Cover
 import io.github.supertoq.music.android.ui.components.LocalBottomOverlay
 import io.github.supertoq.music.android.ui.components.TooltipIconButton
@@ -232,14 +233,18 @@ fun PlayButtons(onPlay: () -> Unit, onShuffle: () -> Unit, addLabel: String? = n
     }
 }
 
-/** An artist's tracks, all of them, with the Tracks view's sort (SPEC §6.2 "Show all"). */
+/**
+ * An artist's tracks, all of them, with the Tracks view's sort (SPEC §6.2 "Show all"). An empty [name] ([Artists.NONE])
+ * shows the tracks without an artist as "No artist" (owner's request 23.12.2026).
+ */
 @Composable
 fun ArtistTracksScreen(viewModel: BrowseViewModel, name: String, navigation: TrackNavigation, onBack: () -> Unit) {
-    val tracks by remember(name) { viewModel.artistTracks(name) }.collectAsStateWithLifecycle(null)
+    val none = name == Artists.NONE
+    val tracks by remember(name) { if (none) viewModel.tracksWithoutArtist() else viewModel.artistTracks(name) }.collectAsStateWithLifecycle(null)
     val state = rememberLazyListState()
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            title = { Text(if (none) stringResource(R.string.label_no_artist) else name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             navigationIcon = { TooltipIconButton(R.drawable.ic_arrow_back, stringResource(R.string.content_description_back), onBack) },
         )
         tracks?.let { TrackList(viewModel, it, state, navigation) }
