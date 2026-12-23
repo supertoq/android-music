@@ -446,6 +446,7 @@
     <string name="title_appearance_base">Theme</string>
     <string name="title_appearance_preview">Preview</string>
     <string name="title_format_label">Codec label</string>
+    <string name="desc_format_label">Set the codec label position in Now playing.</string>
     <string name="title_queue_swipe">Queue swipe</string>
     <string name="label_queue_swipe">Swipe up to open the queue</string>
     <string name="desc_queue_swipe">Below the play button</string>

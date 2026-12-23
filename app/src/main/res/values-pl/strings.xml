@@ -496,6 +496,7 @@
     <string name="title_appearance_base">Motyw</string>
     <string name="title_appearance_preview">Podgląd</string>
     <string name="title_format_label">Etykieta kodeka</string>
+    <string name="desc_format_label">Ustaw położenie etykiety kodeka w „Teraz gra”.</string>
     <string name="title_queue_swipe">Przesuwanie kolejki</string>
     <string name="label_queue_swipe">Gest w górę otwiera kolejkę</string>
     <string name="desc_queue_swipe">Pod przyciskiem odtwarzania</string>

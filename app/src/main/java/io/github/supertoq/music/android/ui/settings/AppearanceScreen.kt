@@ -257,6 +257,8 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
+            // Under the group, small (owner's request 23.12.2026)
+            SettingsNote(stringResource(R.string.desc_format_label), modifier = Modifier.padding(top = 8.dp))
         }
         // How the volume slider in Now playing looks, each choice with a small picture of it; rows as in Playback
         Column(Modifier.padding(top = 16.dp).selectableGroup()) {
