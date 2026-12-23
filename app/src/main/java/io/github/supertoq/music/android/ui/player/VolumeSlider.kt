@@ -63,7 +63,7 @@ internal fun VolumeTrack(
     modifier: Modifier = Modifier.fillMaxWidth().height(VOLUME_TRACK_HEIGHT),
 ) {
     val (active, inactive) = thickTrackColors(enabled)
-    val off = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) OFF_DARK else OFF_LIGHT
+    val off = volumeOffColor()
     val colors = VolumeColors(
         active = active,
         inactive = inactive,
@@ -164,6 +164,10 @@ private const val LONG_EVERY = 10
 
 /** The gap between segments as a share of the track's width: 3 dp on the volume bar's track of about 208 dp. */
 private const val SEGMENT_GAP = 0.0144f
+
+/** The gray of what isn't lit, on the dark base or the light one; also the dot under the output icon when nothing changes. */
+@Composable
+internal fun volumeOffColor(): Color = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) OFF_DARK else OFF_LIGHT
 
 /** Marks and segments not lit, on the volume bar's surface. */
 private val OFF_DARK = Color(0xFF4A4A4A)

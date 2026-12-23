@@ -321,7 +321,8 @@ private fun ColumnScope.Controls(
     // The output music plays on, or would play on before anything has (SPEC-output-and-grid §A2)
     val outputs by (LocalContext.current.applicationContext as MusicApplication).outputs.system.collectAsStateWithLifecycle()
     // Queue and volume at the sides; Bit-perfect, once between them, is under the play button now (owner's request 22.12.2026)
-    QueueVolumeRow(volumeBar, outputs.current, onOutput = onOutput, onQueue = onQueue)
+    // Whether something in Processing is switched on, for the dot under the output icon in the volume bar
+    QueueVolumeRow(volumeBar, outputs.current, rememberProcessingOn(), onOutput = onOutput, onQueue = onQueue)
     Spacer(Modifier.height(8.dp))
     // The gain actually applied, while ReplayGain is on, shown under the bar (SPEC §9.3); not with bit-perfect output
     val gainText = if (gain != null && !bitPerfect) stringResource(R.string.label_replaygain_applied, decibels(gain.db)) else null

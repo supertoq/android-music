@@ -77,6 +77,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import io.github.supertoq.music.android.MusicApplication
@@ -257,10 +258,23 @@ class MediaVolume internal constructor(private val audio: AudioManager) {
         refresh()
     }
 
+    /**
+     * The mute key. At the lowest step the sound is off however it is set (Android may count it as muted or not), and
+     * unmuting alone would leave it there: then the key brings the sound back, at least 1 % up, as one step or, on a
+     * volume of more than 100 steps, the few that make 1 % (owner's request 23.12.2026).
+     */
     fun toggleMute() {
-        audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, 0)
+        if (index <= min && max > min) {
+            if (muted) audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0)
+            audio.setStreamVolume(AudioManager.STREAM_MUSIC, (min + stepsForOnePercent).coerceAtMost(max), 0)
+        } else {
+            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, 0)
+        }
         refresh()
     }
+
+    /** How many steps make at least 1 % of the range: one on most phones (15 to 100 steps), more on finer volumes. */
+    private val stepsForOnePercent: Int get() = ceil((max - min) / 100f).toInt().coerceAtLeast(1)
 
     val silent: Boolean get() = muted || index <= min
     val percent: Int get() = if (max == min) 100 else ((index - min) * 100f / (max - min)).roundToInt()
@@ -309,6 +323,13 @@ fun rememberMediaVolume(): MediaVolume {
 /** What lies over the cover (the star, the file's format): black at 56 % opacity, so the cover shows through. */
 internal val OVER_COVER_CONTAINER = Color.Black.copy(alpha = 0.56f)
 
+/**
+ * The dot under the output icon: 4 dp, its top 33 dp down the 40 dp button, 2 dp under the lowest of the output icons
+ * (the speaker's ends 30.8 dp down: 8 dp to the icon's square, 22.8 dp within it).
+ */
+private val SOUND_DOT = 4.dp
+private val SOUND_DOT_TOP = 33.dp
+
 /** How long the volume bar stays after the last touch (§4.2; 6 s, owner's request 23.12.2026). */
 private const val VOLUME_BAR_MS = 6_000L
 
@@ -346,6 +367,8 @@ fun Modifier.closesVolumeBar(state: VolumeBarState): Modifier = composed {
 fun QueueVolumeRow(
     bar: VolumeBarState,
     output: AudioOutput?,
+    /** Whether something in Processing is switched on: the dot under the output icon; null, no dot. */
+    processingOn: Boolean?,
     onOutput: () -> Unit,
     onQueue: () -> Unit,
     modifier: Modifier = Modifier,
@@ -379,6 +402,7 @@ fun QueueVolumeRow(
                 VolumeBar(
                     volume,
                     output,
+                    processingOn,
                     onTouch = { bar.touched++ },
                     onOutput = { bar.open = false; onOutput() },
                     modifier = shared.onGloballyPositioned { bar.bounds = it.boundsInRoot() },
@@ -410,7 +434,7 @@ fun CoverHandle(onClose: () -> Unit, modifier: Modifier = Modifier) {
  * segments, each one passed is a tick to the finger, as on the System volume page.
  */
 @Composable
-private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, onTouch: () -> Unit, onOutput: () -> Unit, modifier: Modifier) {
+private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, processingOn: Boolean?, onTouch: () -> Unit, onOutput: () -> Unit, modifier: Modifier) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(8.dp), modifier = modifier.fillMaxWidth().height(48.dp)) {
         Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (!volume.fixed) {
@@ -473,10 +497,20 @@ private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, onTouch: () -> 
             // output (it may, for a moment) a generic icon. In the text's color: white on the dark base, dark on the light
             // one (owner's decision 22.12.2026, no longer in the second accent); the mute button keeps the icon buttons' gray
             IconButton(onClick = onOutput, modifier = Modifier.size(40.dp)) {
-                if (output != null) {
-                    Icon(painterResource(outputIcon(output.kind)), contentDescription = stringResource(R.string.content_description_output, outputName(output)), tint = MaterialTheme.colorScheme.onSurface)
-                } else {
-                    Icon(painterResource(R.drawable.ic_devices), contentDescription = stringResource(R.string.title_output), tint = MaterialTheme.colorScheme.onSurface)
+                Box(Modifier.size(40.dp)) {
+                    if (output != null) {
+                        Icon(painterResource(outputIcon(output.kind)), contentDescription = stringResource(R.string.content_description_output, outputName(output)), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.align(Alignment.Center))
+                    } else {
+                        Icon(painterResource(R.drawable.ic_devices), contentDescription = stringResource(R.string.title_output), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.align(Alignment.Center))
+                    }
+                    // Whether something in Processing is switched on (owner's request 23.12.2026): the second accent
+                    // itself if so (the color of the Processing node's icon; its container is only a faint tint of it),
+                    // the unlit gray of the slider if not. Under the middle of the icon's square, the same place for
+                    // every output's icon, clear of the lowest of them (the speaker's)
+                    if (processingOn != null) {
+                        val color = if (processingOn) MaterialTheme.colorScheme.tertiary else volumeOffColor()
+                        Box(Modifier.align(Alignment.TopCenter).padding(top = SOUND_DOT_TOP).size(SOUND_DOT).background(color, CircleShape))
+                    }
                 }
             }
         }

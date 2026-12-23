@@ -73,7 +73,6 @@ import io.github.supertoq.music.android.playback.DecoderDiagnostics
 import io.github.supertoq.music.android.playback.LevelMeter
 import io.github.supertoq.music.android.playback.OutputKind
 import io.github.supertoq.music.android.playback.SoundPath
-import io.github.supertoq.music.android.playback.gainTags
 import io.github.supertoq.music.android.tags.AudioCodec
 import io.github.supertoq.music.android.ui.components.SettingsGroup
 import io.github.supertoq.music.android.ui.components.SettingsPage
@@ -142,31 +141,8 @@ fun OutputPathScreen(
         val dsdBoost = dsdBoostRead ?: return@SettingsPage
         // One child of the page's column: its 16 dp gaps would break the timeline's line between the steps
         Column(Modifier.fillMaxWidth()) {
-            val usbSwitchOn = output?.kind == OutputKind.USB && devices.deviceFor(output).bitPerfect
             val crossfeed = devices.crossfeedFor(output)
-            val path = details?.let {
-                SoundPath.of(
-                    SoundPath.Input(
-                        dsdRate = it.sampleRate.takeIf { _ -> it.codec == AudioCodec.DSD },
-                        sampleRate = it.sampleRate,
-                        // Music's ALAC decoder hands 20-bit samples on as 24-bit ones (the low bits zero), carried exactly
-                        bits = it.bitsPerSample.takeIf { _ -> it.codec != AudioCodec.DSD }?.let { b -> if (it.codec == AudioCodec.ALAC && b == 20) 24 else b },
-                        channels = it.channels,
-                        usbSwitchOn = usbSwitchOn,
-                        stream = stream,
-                        gainMode = gainSettings.mode,
-                        gain = gain,
-                        // The same file the gain was computed from (PlayerViewModel.gain reads it from details)
-                        hasGainTags = it.gainTags().let { tags -> tags.trackGainDb != null || tags.albumGainDb != null },
-                        equalizerOn = equalizer.enabled,
-                        equalizerChanges = SoundPath.changes(equalizer.current),
-                        dsdPcmRate = dsdPcmRate,
-                        dsdBoost = dsdBoost,
-                        crossfeed = crossfeed,
-                        volumeAttenuates = volume.attenuates,
-                    ),
-                )
-            }
+            val path = details?.let { soundPathOf(it, gain, gainSettings, dsdPcmRate, dsdBoost, output, devices, stream, equalizer, volume.attenuates) }
             // The level leaving Music, after every processing step and before the volume control (only measured while this page is seen)
             val level = rememberOutputLevel()
             val meterColors = meterColors()
