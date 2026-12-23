@@ -43,7 +43,10 @@ object Albums {
     /** A disc's own folder inside an album's ("CD1", "Disc 2"). */
     fun isDiscFolder(name: String): Boolean = DISC_FOLDER.matches(name.trim())
 
-    /** Groups tracks into albums; tracks without an album tag stay out (they're in Tracks). */
+    /**
+     * Groups tracks into albums; tracks without an album tag stay out. They are on their artist's Show all, on their
+     * genre's page (or No genre's) and, without an artist too, under No artist; the Tracks view is hidden for now.
+     */
     fun group(tracks: List<LibraryTrack>): List<Album> =
         tracks.filter { !it.album.isNullOrBlank() }
             .groupBy(::keyOf)

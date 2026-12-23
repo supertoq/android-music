@@ -310,7 +310,7 @@ class Preferences(private val context: Context) {
         val playerTextBefore = prefs[playerTextScaleKey] to prefs[playerTextRoomKey]
         // A backup from before the Albums list option doesn't touch it
         val albumsAsListBefore = if (backup.albumsAsList == null) prefs[albumsAsListKey] else null
-        // A backup from before Manual scan doesn't touch it
+        // A backup from before Manual scan only doesn't touch it
         val manualScanBefore = if (backup.manualScan == null) prefs[manualScanKey] else null
         // A backup from before Appearance doesn't touch it
         val appearanceBefore = if (backup.appearance == null) {
@@ -403,7 +403,7 @@ class Preferences(private val context: Context) {
     private val manualScanKey = booleanPreferencesKey("manual_scan")
 
     /**
-     * Settings > Music folders > Manual scan (owner's request 22.12.2026): on, opening the app doesn't look for new and
+     * Settings > Music folders > Manual scan only (owner's request 22.12.2026): on, opening the app doesn't look for new and
      * changed files, only Scan now and adding or removing a folder scan; off by default, so the app scans at each start.
      */
     val manualScan: Flow<Boolean> = context.settings.data.map { it[manualScanKey] ?: false }

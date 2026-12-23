@@ -137,7 +137,7 @@ class BackupTest {
     }
 
     @Test
-    fun `Manual scan travels in a backup and is absent in one from before it`() {
+    fun `Manual scan only travels in a backup and is absent in one from before it`() {
         val file = sample.copy(settings = sample.settings.copy(manualScan = true))
         val read = (Backup.check(Backup.encode(file)) as BackupCheck.Valid).backup
         assertEquals(true, read.settings.manualScan)

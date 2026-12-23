@@ -72,7 +72,7 @@ class LibraryViewModel(private val app: MusicApplication) : ViewModel() {
     /** Skip short files, in seconds; 0 = off. */
     val skipShortSeconds: StateFlow<Int> = app.preferences.skipShortSeconds.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
 
-    /** Manual scan: on, opening the app doesn't scan; off by default. */
+    /** Manual scan only: on, opening the app doesn't scan; off by default. */
     val manualScan: StateFlow<Boolean> = app.preferences.manualScan.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun setManualScan(on: Boolean) {

@@ -46,7 +46,7 @@ data class BackupSettings(
     val playback: Playback = Playback(),
     val exportFormat: String? = null,
     val skipShorterThanSeconds: Int = 0,
-    /** Settings > Music folders > Manual scan; absent in backups from before the switch: a restore then leaves it as it is. */
+    /** Settings > Music folders > Manual scan only; absent in backups from before the switch: a restore then leaves it as it is. */
     val manualScan: Boolean? = null,
     /** The Artists view's "With albums only"; absent in backups from before it existed. */
     val artistsWithAlbumsOnly: Boolean? = null,

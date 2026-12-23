@@ -97,7 +97,7 @@ class LibraryScanner(
 
     /**
      * The scan when the app opens (MainActivity). Skipped, with only the folders' access checked ([refreshAccess]), when
-     * Manual scan is on ([enabled] false, owner's request 22.12.2026: then Scan now decides) or the last scan reached
+     * Manual scan only is on ([enabled] false, owner's request 22.12.2026: then Scan now decides) or the last scan reached
      * every folder less than [START_SCAN_GAP_MS] ago (the app closed and opened again).
      */
     fun requestStartScan(enabled: Boolean) {
@@ -108,7 +108,7 @@ class LibraryScanner(
             requestScan()
             return
         }
-        Log.i(TAG, if (enabled) "Start scan skipped: the last one ended ${(now - (last ?: now)) / 1000} s ago" else "Manual scan is on, no scan at start")
+        Log.i(TAG, if (enabled) "Start scan skipped: the last one ended ${(now - (last ?: now)) / 1000} s ago" else "Manual scan only is on, no scan at start")
         scope.launch { refreshAccess() }
     }
 

@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
         val initialIcon = runBlocking { preferences.appIcon.first() }
         initialIcon?.let { AppIcon.apply(this, it) }
         super.onCreate(savedInstanceState)
-        // Picks up files added or changed since the last start, unless Manual scan is on or the last scan was moments
+        // Picks up files added or changed since the last start, unless Manual scan only is on or the last scan was moments
         // ago (LibraryScanner.requestStartScan); not again on rotation.
         if (savedInstanceState == null) {
             val app = application as MusicApplication

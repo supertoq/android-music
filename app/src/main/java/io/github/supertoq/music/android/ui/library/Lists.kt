@@ -122,7 +122,8 @@ fun trackLine(track: LibraryTrack): String? =
         .joinToString(" – ").ifEmpty { null }
 
 /**
- * Tracks with count, sort chip and fast scroller: the Tracks view and an artist's "Show all" page.
+ * Tracks with count, sort chip and fast scroller: the Tracks view (hidden for now), an artist's "Show all" page and
+ * No artist.
  *
  * @param headers Section headers between the groups: the Tracks view has them, an artist's page doesn't
  */
