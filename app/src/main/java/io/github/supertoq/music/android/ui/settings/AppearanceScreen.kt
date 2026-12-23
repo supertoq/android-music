@@ -208,6 +208,7 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
     val equalizerInSettings by preferences.equalizerInSettings.collectAsStateWithLifecycle(false)
     val pageCovers by preferences.pageCovers.collectAsStateWithLifecycle(true)
     val volumeSlider by preferences.volumeSlider.collectAsStateWithLifecycle(VolumeSliderStyle.CAPSULE)
+    val volumeTicks by preferences.volumeTicks.collectAsStateWithLifecycle(false)
     val coverStar by preferences.coverStar.collectAsStateWithLifecycle(true)
     SettingsPage(title = stringResource(R.string.title_settings_display_behavior), onBack = onBack) {
         // The player's groups first: the size of its text, then its parts in the order they stand from top to bottom:
@@ -270,6 +271,18 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                         ) {
                             Text(stringResource(label))
                         }
+                    }
+                }
+                // Under the styles, off by default (owner's request 23.12.2026); Capsule has no marks, so it never ticks
+                row { shapes ->
+                    SegmentedListItem(
+                        checked = volumeTicks,
+                        onCheckedChange = { on -> scope.launch { preferences.setVolumeTicks(on) } },
+                        shapes = shapes,
+                        colors = settingsRowColors(),
+                        trailingContent = { Switch(checked = volumeTicks, onCheckedChange = null) },
+                    ) {
+                        Text(stringResource(R.string.label_volume_ticks))
                     }
                 }
             }

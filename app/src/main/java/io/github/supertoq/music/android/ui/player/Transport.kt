@@ -424,6 +424,9 @@ private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, onTouch: () -> 
             val context = LocalContext.current
             val style by remember(context) { (context.applicationContext as MusicApplication).preferences.volumeSlider }
                 .collectAsStateWithLifecycle(VolumeSliderStyle.CAPSULE)
+            // A tick on each mark only where UI and behavior > Volume slider > Ticks on each mark is on (off by default)
+            val ticks by remember(context) { (context.applicationContext as MusicApplication).preferences.volumeTicks }
+                .collectAsStateWithLifecycle(false)
             val view = LocalView.current
             val range = volume.min.toFloat()..volume.max.toFloat()
             fun fraction(value: Float): Float = if (range.endInclusive > range.start) (value - range.start) / (range.endInclusive - range.start) else 0f
@@ -443,7 +446,7 @@ private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, onTouch: () -> 
                     slider.value = value
                     volume.set(value.roundToInt())
                     onTouch()
-                    if (style.lit(fraction(value)) != before) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    if (ticks && style.lit(fraction(value)) != before) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 },
                 enabled = !volume.fixed,
                 interactionSource = interaction,

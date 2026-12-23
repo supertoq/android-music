@@ -96,6 +96,8 @@ data class BackupSettings(
         val volumeSlider: String? = null,
         /** The star button on the cover in Now playing; absent in backups from before the switch. */
         val coverStar: Boolean? = null,
+        /** Ticks on each mark of the volume slider in Now playing (UI and behavior > Volume slider); absent in backups from before the switch. */
+        val volumeTicks: Boolean? = null,
     )
 
     @Serializable

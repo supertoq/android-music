@@ -288,6 +288,7 @@ class Preferences(private val context: Context) {
                 pageCovers = prefs[pageCoversKey],
                 volumeSlider = prefs[volumeSliderKey],
                 coverStar = prefs[coverStarKey],
+                volumeTicks = prefs[volumeTicksKey],
             ),
             lyrics = BackupSettings.Lyrics(enabled = prefs[lyricsEnabledKey], textScale = prefs[lyricsTextScaleKey], opacity = prefs[lyricsOpacityKey]),
         )
@@ -324,6 +325,7 @@ class Preferences(private val context: Context) {
         val pageCoversBefore = if (backup.appearance == null) prefs[pageCoversKey] else null
         val volumeSliderBefore = if (backup.appearance == null) prefs[volumeSliderKey] else null
         val coverStarBefore = if (backup.appearance == null) prefs[coverStarKey] else null
+        val volumeTicksBefore = if (backup.appearance == null) prefs[volumeTicksKey] else null
         // A backup carries the lyrics switch, text size and opacity (each only once it was added): what it lacks is left as it is,
         // and so are the extra lyrics folders, which belong to this phone's storage
         val lyricsBefore = listOf(prefs[lyricsTextScaleKey], prefs[lyricsOpacityKey], prefs[lyricsFoldersKey], prefs[lyricsEnabledKey])
@@ -351,6 +353,7 @@ class Preferences(private val context: Context) {
         pageCoversBefore?.let { prefs[pageCoversKey] = it }
         volumeSliderBefore?.let { prefs[volumeSliderKey] = it }
         coverStarBefore?.let { prefs[coverStarKey] = it }
+        volumeTicksBefore?.let { prefs[volumeTicksKey] = it }
         backup.appearance?.let { appearance ->
             appearance.theme?.takeIf { name -> AppBase.entries.any { it.name == name } }?.let { prefs[appearanceBaseKey] = it }
             colorOf(appearance.accentColor)?.let { prefs[appearanceAccent1Key] = it }
@@ -364,6 +367,7 @@ class Preferences(private val context: Context) {
             appearance.pageCovers?.let { prefs[pageCoversKey] = it }
             appearance.volumeSlider?.takeIf { name -> VolumeSliderStyle.entries.any { it.name == name } }?.let { prefs[volumeSliderKey] = it }
             appearance.coverStar?.let { prefs[coverStarKey] = it }
+            appearance.volumeTicks?.let { prefs[volumeTicksKey] = it }
         }
         backup.sorts.albums?.let { prefs[albumSortKey] = it }
         backup.sorts.tracks?.let { prefs[trackSortKey] = it }
@@ -554,4 +558,15 @@ class Preferences(private val context: Context) {
     val coverStar: Flow<Boolean> = context.settings.data.map { prefs -> prefs[coverStarKey] ?: true }
 
     suspend fun setCoverStar(on: Boolean) = context.settings.edit { it[coverStarKey] = on }
+
+    private val volumeTicksKey = booleanPreferencesKey("volume_ticks")
+
+    /**
+     * Settings > UI and behavior > Volume slider > Ticks on each mark (off by default, owner's request 23.12.2026): a
+     * short tick as the volume slider in Now playing passes a mark of Scale or a segment of Segments. Capsule has none,
+     * and the System volume page's slider ticks either way.
+     */
+    val volumeTicks: Flow<Boolean> = context.settings.data.map { prefs -> prefs[volumeTicksKey] ?: false }
+
+    suspend fun setVolumeTicks(on: Boolean) = context.settings.edit { it[volumeTicksKey] = on }
 }
