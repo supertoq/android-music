@@ -4,18 +4,21 @@ Changes since v0.7.2
 
 New:
 
+- No artist at the end of the Artists view with All artists on, listing tracks without artist tags.
 - Choice of three volume sliders in UI and behavior.
-- Switch to hide the star button on the cover, in UI and behavior > Visibility.
-- Replay button in the mini player once the queue has ended.
 - Manual scan only switch in Settings > Music folders, for no scan at start.
+- Replay button in the mini player once the queue has ended.
+- Switch to hide the star button on the cover, in UI and behavior > Visibility.
 - Equalizer and ReplayGain tiles on the Level meter page, leading to the pre-amp and Prevent clipping.
-- Seek bar in the Theming preview, following Color seek bar.
+- Seek bar in the Theming preview in place of the progress bar.
 
 Changes:
 
 - Scanning sped up; no new scan when the app is opened again within ten minutes.
-- UI and behavior reordered to follow Now playing from top to bottom.
-- Output icon in the volume bar drawn in the text color.
 - Icons for Theming, Devices, Playback, Lyrics, Processing and UI and behavior reworked.
+- Seek bar color switch moved under the Theming preview, now Color seek bar.
+- UI and behavior reordered to follow Now playing from top to bottom.
 - Bit-perfect moved under the play button, framed in accent color 1.
-- Several texts reworded and made consistent.
+- Output icon in the volume bar drawn in the text color.
+- Several texts reworded and made consistent, some hints in smaller type.
+
