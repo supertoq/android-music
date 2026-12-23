@@ -9,7 +9,7 @@ New:
 - Replay button in the mini player once the queue has ended.
 - Manual scan only switch in Settings > Music folders, for no scan at start.
 - Equalizer and ReplayGain tiles on the Level meter page, leading to the pre-amp and Prevent clipping.
-- Seek bar in the Theming preview, following Seek bar color.
+- Seek bar in the Theming preview, following Color seek bar.
 
 Changes:
 

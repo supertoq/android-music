@@ -120,7 +120,7 @@ fun AppearanceScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val appearance by preferences.appearance.collectAsStateWithLifecycle(AppearanceSettings())
     val formatOpacity by preferences.formatLabelOpacity.collectAsStateWithLifecycle(FORMAT_LABEL_OPACITY_DEFAULT)
-    // The seek bar in the preview as UI and behavior > Seek bar color has it
+    // The seek bar in the preview as the Color seek bar switch under it has it
     val seekBarAccent by preferences.seekBarAccent.collectAsStateWithLifecycle(false)
     SettingsPage(title = stringResource(R.string.title_settings_appearance), onBack = onBack) {
         Column(Modifier.selectableGroup()) {
@@ -148,6 +148,13 @@ fun AppearanceScreen(onBack: () -> Unit) {
             SettingsNote(stringResource(R.string.desc_appearance_icon), modifier = Modifier.padding(top = 8.dp))
         }
         Preview(formatOpacity, seekBarAccent)
+        // Right under the preview, whose seek bar follows it; moved here from UI and behavior, without a group title
+        // (owner's request 23.12.2026)
+        Column(Modifier.padding(top = 8.dp)) {
+            ColorSection(title = null, description = null) {
+                CardSwitchRow(stringResource(R.string.label_seek_bar_accent), checked = seekBarAccent, onChange = { on -> scope.launch { preferences.setSeekBarAccent(on) } })
+            }
+        }
         Column(Modifier.padding(top = 16.dp, bottom = 24.dp)) {
             SettingsGroupHeader(stringResource(R.string.title_color_customization))
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -184,8 +191,8 @@ fun AppearanceScreen(onBack: () -> Unit) {
 }
 
 /**
- * Settings > UI and behavior: the player's text size, where the codec label stands, how the volume slider looks, the
- * seek bar and how the Now playing sheet follows the finger, then Visibility: what shows in the app, the star button on
+ * Settings > UI and behavior: the player's text size, where the codec label stands, how the volume slider looks and
+ * how the Now playing sheet follows the finger (the seek bar's color is under Theming now), then Visibility: what shows in the app, the star button on
  * the cover among it. The player's settings on the same cards as Theming, the volume slider and Visibility as rows like
  * Playback's.
  */
@@ -198,14 +205,13 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
     val formatOpacity by preferences.formatLabelOpacity.collectAsStateWithLifecycle(FORMAT_LABEL_OPACITY_DEFAULT)
     val textScale by preferences.playerTextScale.collectAsStateWithLifecycle(PLAYER_TEXT_SCALE_RANGE.first)
     val textRoom by preferences.playerTextRoom.collectAsStateWithLifecycle(null)
-    val seekBarAccent by preferences.seekBarAccent.collectAsStateWithLifecycle(false)
     val equalizerInSettings by preferences.equalizerInSettings.collectAsStateWithLifecycle(false)
     val pageCovers by preferences.pageCovers.collectAsStateWithLifecycle(true)
     val volumeSlider by preferences.volumeSlider.collectAsStateWithLifecycle(VolumeSliderStyle.CAPSULE)
     val coverStar by preferences.coverStar.collectAsStateWithLifecycle(true)
     SettingsPage(title = stringResource(R.string.title_settings_display_behavior), onBack = onBack) {
         // The player's groups first: the size of its text, then its parts in the order they stand from top to bottom:
-        // the codec label, the volume slider, the seek bar; then how the sheet follows the finger, and Visibility, what
+        // the codec label, the volume slider; then how the sheet follows the finger, and Visibility, what
         // is shown or not, last (owner's decision 22.12.2026). Each title stands above its card, like a group's.
         // Title, artist, album and codec label together, only as far as the player measured room below the cover
         Column {
@@ -266,13 +272,6 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                         }
                     }
                 }
-            }
-        }
-        // The player's seek bar
-        Column(Modifier.padding(top = 16.dp)) {
-            SettingsGroupHeader(stringResource(R.string.title_seek_bar))
-            ColorSection(title = null, description = null) {
-                CardSwitchRow(stringResource(R.string.label_seek_bar_accent), checked = seekBarAccent, onChange = { on -> scope.launch { preferences.setSeekBarAccent(on) } })
             }
         }
         // How closely now playing follows the finger when it is swiped up out of the mini player or down to close
@@ -395,7 +394,8 @@ private fun CardSwitchRow(text: String, checked: Boolean, onChange: (Boolean) ->
         Modifier.fillMaxWidth().toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f).padding(end = 16.dp))
+        // In the text color, white on dark (owner's request 23.12.2026)
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f).padding(end = 16.dp))
         Switch(checked = checked, onCheckedChange = null)
     }
 }
@@ -438,7 +438,7 @@ private fun CardRadioRow(label: String, selected: Boolean, onSelect: () -> Unit)
 
 /**
  * Samples of what the accents color: the format label over a cover, the seek bar (its played part in the accent only
- * where Seek bar color says so, owner's request 22.12.2026), a stage that changes the sound. The progress bar that
+ * where Color seek bar under it says so, owner's request 22.12.2026), a stage that changes the sound. The progress bar that
  * stood here is gone (owner's request 23.12.2026).
  */
 @Composable

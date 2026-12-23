@@ -459,8 +459,7 @@
     <string name="title_settings_group_app">Aplikacja</string>
     <string name="title_settings_group_data">Dane</string>
     <string name="label_sample_guard">Pauza przy błędnym dźwięku</string>
-    <string name="title_seek_bar">Kolor paska przewijania</string>
-    <string name="label_seek_bar_accent">Odtworzone w kolorze akcentu</string>
+    <string name="label_seek_bar_accent">Koloruj pasek przewijania</string>
     <string name="title_visibility">Widoczność</string>
     <string name="label_equalizer_in_settings">Korektor w Ustawieniach</string>
     <string name="desc_equalizer_in_settings">W Ustawieniach › Dźwięk, nie tylko z poziomu urządzeń</string>

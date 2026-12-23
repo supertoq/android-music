@@ -358,7 +358,7 @@ private fun OutputBadge(@StringRes label: Int, onClick: () -> Unit) {
     )
 }
 
-/** The seek bar's played part: in the accent where Settings > UI and behavior > Seek bar color says so, else the theme's. */
+/** The seek bar's played part: in the accent where Settings > Theming > Color seek bar says so, else the theme's. */
 @Composable
 private fun playedColor(accent: Boolean): Color = if (accent) LocalAccent.current else MaterialTheme.colorScheme.secondary
 
@@ -387,7 +387,7 @@ private fun SeekTrack(state: SliderState, played: Color) {
 
 /**
  * The seek bar as Now playing draws it, standing still at [fraction], for the preview in Settings > Theming (owner's
- * request 22.12.2026); [accentPlayed] as Seek bar color is set. Only to look at: no touch, no touch area of its own
+ * request 22.12.2026); [accentPlayed] as Color seek bar is set. Only to look at: no touch, no touch area of its own
  * (just as tall as the dot), nothing for TalkBack.
  */
 @Composable
@@ -410,7 +410,7 @@ fun SeekBarPreview(accentPlayed: Boolean, fraction: Float, modifier: Modifier = 
 /** Slider with elapsed and total time; the label follows a drag, the seek happens on release. */
 @Composable
 private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDurationMs: Long?, gainText: String?) {
-    // The played part in the accent where Settings > UI and behavior > Seek bar color says so, else as the theme has it
+    // The played part in the accent where Settings > Theming > Color seek bar says so, else as the theme has it
     val context = LocalContext.current
     val accentPlayed by remember(context) { (context.applicationContext as MusicApplication).preferences.seekBarAccent }.collectAsStateWithLifecycle(false)
     val playedColor = playedColor(accentPlayed)
