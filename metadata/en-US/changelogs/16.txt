@@ -18,3 +18,4 @@ Changes:
 - Output icon in the volume bar drawn in the text color.
 - Icons for Theming, Devices, Playback, Lyrics, Processing and UI and behavior reworked.
 - Bit-perfect moved under the play button, framed in accent color 1.
+- Several texts reworded and made consistent.

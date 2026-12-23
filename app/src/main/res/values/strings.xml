@@ -15,7 +15,7 @@
     <string name="content_description_back">Back</string>
 
     <!-- Library and Search (empty states until S2 and S6) -->
-    <string name="msg_library_filling">Your music appears here as it’s read.</string>
+    <string name="msg_library_filling">Your music appears here as it\'s read.</string>
     <string name="msg_search_empty">Type a title, artist, album\nor playlist name.</string>
 
     <!-- Settings root -->
@@ -48,7 +48,7 @@
     </plurals>
     <string name="msg_scan_listing">Looking for music files…</string>
     <string name="label_scanning_progress">Scanning… %1$s of %2$s files</string>
-    <string name="msg_folder_no_access">Music can’t read this folder anymore.</string>
+    <string name="msg_folder_no_access">Music can\'t read this folder anymore.</string>
     <string name="button_choose_folder_again">Choose the folder again</string>
     <string name="button_add_folder">Add folder</string>
     <string name="msg_folder_already_added"><![CDATA[<b>%s</b> is already in your library.]]></string>
@@ -57,13 +57,13 @@
     <!-- Folder page -->
     <string name="title_skipped_not_supported">Not supported</string>
     <string name="title_skipped_drm">Protected by DRM</string>
-    <string name="title_skipped_unreadable">Couldn’t be read</string>
-    <string name="msg_skipped_dsd">This DSD file isn’t supported (DST compression, for example).</string>
-    <string name="msg_skipped_format">This format isn’t supported.</string>
-    <string name="msg_skipped_drm">Copy-protected files can’t be played.</string>
-    <string name="msg_skipped_no_decoder">This format isn’t supported on this device.</string>
+    <string name="title_skipped_unreadable">Couldn\'t be read</string>
+    <string name="msg_skipped_dsd">This DSD file isn\'t supported (DST compression, for example).</string>
+    <string name="msg_skipped_format">This format isn\'t supported.</string>
+    <string name="msg_skipped_drm">Copy-protected files can\'t be played.</string>
+    <string name="msg_skipped_no_decoder">This format isn\'t supported on this device.</string>
     <string name="msg_skipped_damaged">The file is damaged or incomplete.</string>
-    <string name="msg_skipped_unreadable">Music couldn’t open this file.</string>
+    <string name="msg_skipped_unreadable">Music couldn\'t open this file.</string>
     <string name="msg_no_skipped_files">Every file in this folder plays.</string>
     <string name="button_show_all">Show all %s</string>
     <string name="button_remove_folder">Remove folder</string>
@@ -128,7 +128,7 @@
     <string name="title_artist_most_played">Most played</string>
     <string name="title_artist_recently_played">Recently played</string>
     <string name="msg_artist_not_played">Nothing of this artist has been listened to yet. Listens are counted when “Count plays” is on (Settings › Playback).</string>
-    <string name="msg_artist_appears_on_none">This artist appears on no other artist’s album.</string>
+    <string name="msg_artist_appears_on_none">This artist appears on no other artist\'s album.</string>
     <string name="title_artist_appears_on">Appears on</string>
     <string name="title_artist_tracks">Tracks</string>
     <plurals name="button_show_all_tracks">
@@ -214,7 +214,7 @@
     <string name="label_pcm_float">32 bit float</string>
     <string name="label_pcm_other">Encoding %1$d</string>
     <string name="msg_decoder_nothing_yet">Nothing has played yet</string>
-    <string name="msg_decoder_details">What last reached Music’s audio path. With gapless playback, this can already be the next track.</string>
+    <string name="msg_decoder_details">What last reached Music\'s audio path. With gapless playback, this can already be the next track.</string>
     <!-- Queue (S5) -->
     <string name="title_queue">Queue</string>
     <plurals name="label_queue_remaining">
@@ -242,13 +242,13 @@
         <item quantity="other">Show all %s artists</item>
     </plurals>
     <!-- S7: states, lost access, playback, licenses -->
-    <string name="msg_welcome">Music plays the files in the folders you choose. It can’t see anything else on your device and never goes online.</string>
+    <string name="msg_welcome">Music plays the files in the folders you choose. It can\'t see anything else on your device and never goes online.</string>
     <string name="msg_nothing_playable">None of the files in your folders can be played.</string>
     <string name="button_see_skipped_files">See skipped files</string>
-    <string name="msg_folder_lost_access"><![CDATA[Music can’t read <b>%s</b> anymore.]]></string>
+    <string name="msg_folder_lost_access"><![CDATA[Music can\'t read <b>%s</b> anymore.]]></string>
     <plurals name="msg_folders_lost_access">
-        <item quantity="one">Music can’t read %d of your folders anymore.</item>
-        <item quantity="other">Music can’t read %d of your folders anymore.</item>
+        <item quantity="one">Music can\'t read %d of your folders anymore.</item>
+        <item quantity="other">Music can\'t read %d of your folders anymore.</item>
     </plurals>
     <string name="button_fix">Fix</string>
     <string name="content_description_settings_attention">Settings, a folder needs attention</string>
@@ -260,7 +260,7 @@
     <string name="label_rg_track">Track</string>
     <string name="desc_rg_track">Every track at the same loudness</string>
     <string name="label_rg_album">Album</string>
-    <string name="desc_rg_album">Keeps the loudness differences between an album’s tracks</string>
+    <string name="desc_rg_album">Keeps the loudness differences between an album\'s tracks</string>
     <string name="label_rg_auto">Automatic</string>
     <string name="desc_rg_auto">As “Album” when playing in order, as “Track” otherwise</string>
     <string name="title_audio_signal">Audio signal</string>
@@ -268,7 +268,7 @@
     <string name="desc_preamp">For files without ReplayGain tags</string>
     <string name="label_db">%s dB</string>
     <string name="label_prevent_clipping">Prevent clipping</string>
-    <string name="desc_prevent_clipping">Lowers the gain where a track’s peak would clip</string>
+    <string name="desc_prevent_clipping">Lowers the gain where a track\'s peak would clip</string>
     <string name="label_replaygain_applied">ReplayGain: %s dB</string>
     <string name="label_licenses">Open-source licenses</string>
     <string name="desc_licenses">Open-source components used by Music</string>
@@ -344,8 +344,8 @@
         <item quantity="other"><![CDATA[Created <b>%1$s</b> with %2$d tracks]]></item>
     </plurals>
     <string name="content_description_add_album_to_playlist">Add album to playlist</string>
-    <string name="content_description_add_artist_to_playlist">Add artist’s tracks to playlist</string>
-    <string name="content_description_add_genre_to_playlist">Add genre’s tracks to playlist</string>
+    <string name="content_description_add_artist_to_playlist">Add artist\'s tracks to playlist</string>
+    <string name="content_description_add_genre_to_playlist">Add genre\'s tracks to playlist</string>
     <string name="button_save_as_playlist">Save as playlist</string>
     <string name="title_save_as_playlist">Save as playlist</string>
     <plurals name="msg_save_queue_what">
@@ -371,13 +371,13 @@
     <string name="menu_export">Export</string>
     <string name="msg_imported"><![CDATA[Imported <b>%1$s</b> – %2$s]]></string>
     <string name="msg_imported_missing"><![CDATA[Imported <b>%1$s</b> – %2$s, %3$s]]></string>
-    <string name="error_import_not_playlist"><![CDATA[<b>%s</b> isn’t a playlist Music can read.]]></string>
-    <string name="error_import_unreadable"><![CDATA[Music couldn’t read <b>%s</b>.]]></string>
+    <string name="error_import_not_playlist"><![CDATA[<b>%s</b> isn\'t a playlist Music can read.]]></string>
+    <string name="error_import_unreadable"><![CDATA[Music couldn\'t read <b>%s</b>.]]></string>
     <string name="error_import_empty"><![CDATA[<b>%s</b> has no tracks.]]></string>
     <string name="title_export"><![CDATA[Export <b>%s</b>]]></string>
     <string name="button_export">Export</string>
     <string name="msg_exported"><![CDATA[Exported <b>%s</b>]]></string>
-    <string name="error_export_write"><![CDATA[Music couldn’t write <b>%s</b>.]]></string>
+    <string name="error_export_write"><![CDATA[Music couldn\'t write <b>%s</b>.]]></string>
     <string name="button_show">Show</string>
     <string name="button_copy">Copy</string>
     <!-- Playlists, stage 6 -->
@@ -439,9 +439,9 @@
     <string name="title_lyrics_display">Lyrics on the cover</string>
     <string name="label_lyrics_text_size">Text size</string>
     <string name="label_lyrics_opacity">Background opacity</string>
-    <string name="desc_lyrics_opacity">The background over the cover follows the theme: white on light, black on dark.</string>
+    <string name="desc_lyrics_opacity">The background over the cover follows the theme: white on light, black on dark</string>
     <string name="label_percent">%1$d %%</string>
-    <string name="desc_lyrics_player">In the player, choose Lyrics in the three-dot menu: the text runs along with the song over the cover. Tap it to hide it. It is off after every start.</string>
+    <string name="desc_lyrics_player">In Now playing, choose Lyrics in the three-dot menu: the text runs along with the track over the cover. Tap it to hide it. It is off after every start.</string>
     <string name="title_appearance_base">Theme</string>
     <string name="title_appearance_preview">Preview</string>
     <string name="title_format_label">Codec label</string>
@@ -451,18 +451,18 @@
     <string name="label_sheet_follow_exact">Exact</string>
     <string name="label_format_on_cover">On the cover</string>
     <string name="label_format_opacity">Background opacity</string>
-    <string name="title_player_text_size">Player text size</string>
+    <string name="title_player_text_size">Now playing text size</string>
     <string name="desc_player_text_size">Title, artist, album and codec label grow upwards together, as far as there is room below the cover. Meant for small devices with a tall display, such as 21:9.</string>
     <string name="label_player_text_size">Size</string>
     <string name="msg_player_text_no_room">There is no room below the cover on this device.</string>
-    <string name="msg_player_text_unknown">Open the player once to find out how much room there is.</string>
+    <string name="msg_player_text_unknown">Open Now playing once to find out how much room there is.</string>
     <string name="label_format_above_title">Between cover and title</string>
     <string name="title_app_icon">App icon</string>
     <string name="label_icon_white_orange">White, orange note</string>
     <string name="label_icon_black_orange">Black, orange note</string>
     <string name="label_icon_black_amber">Black, amber note</string>
     <string name="label_icon_black_red">Black, red note</string>
-    <string name="desc_appearance_icon">The app’s screen will close when you switch.</string>
+    <string name="desc_appearance_icon">The app\'s screen will close when you switch</string>
     <string name="title_color_customization">Color customization</string>
     <string name="title_accent_1">Accent color</string>
     <string name="desc_accent_1">Gives its color to the codec label, the equalizer curve and the progress bars</string>
@@ -496,7 +496,7 @@
     <string name="msg_license_attribution_changes" translatable="false">Modified in 2026 by supertoq. The changes are described in the commit history at %1$s. They are marked by this notice as section 5 of the license requires and are released under the same license, whose text follows below.</string>
     <string name="title_about_source">Source code</string>
     <string name="msg_no_browser">No app to open the link</string>
-    <string name="whats_new_title">What’s new</string>
+    <string name="whats_new_title">What\'s new</string>
     <string name="whats_new_badge">New</string>
     <plurals name="whats_new_row_supporting">
         <item quantity="one">Version %1$s, %2$d change</item>
@@ -510,7 +510,7 @@
     <string name="title_views_order">Order</string>
     <string name="title_opens_on">Opens on</string>
     <string name="label_last_used">Last used</string>
-    <string name="label_views_preview">Preview of the Library tabs</string>
+    <string name="label_views_preview">Preview of the Library views</string>
     <string name="title_folders">Folders</string>
     <!-- Settings v2: scanning and short files -->
     <string name="title_scanning_group">Scanning</string>
@@ -527,7 +527,7 @@
     <string name="label_skip_off">Off</string>
     <string name="label_skip_value">%d s</string>
     <string name="label_shorter_than">Shorter than %d s</string>
-    <string name="msg_skip_short_explain">Leaves out sounds, jingles and voice notes kept in your music folders. They show on each folder’s page.</string>
+    <string name="msg_skip_short_explain">Leaves out sounds, jingles and voice notes kept in your music folders. They show on each folder\'s page.</string>
     <string name="title_skipped_short">Too short</string>
     <string name="msg_skipped_short">Shorter than %1$d s (%2$s)</string>
     <!-- Settings v2: backup and restore, first-run wizard -->
@@ -539,9 +539,9 @@
     <string name="label_saving_backup">Saving…</string>
     <string name="label_restore_backup">Restore from backup</string>
     <string name="desc_restore_backup">Replaces your settings, playlists and equalizer presets</string>
-    <string name="msg_backup_no_folders">Access to your music folders can’t be saved. After restoring on a new device, add your folders again – playlists find their tracks after the scan.</string>
+    <string name="msg_backup_no_folders">Access to your music folders can\'t be saved. After restoring on a new device, add your folders again – playlists find their tracks after the scan.</string>
     <string name="msg_backup_saved"><![CDATA[Backup saved as <b>%s</b>]]></string>
-    <string name="error_backup_write"><![CDATA[Music couldn’t write <b>%s</b>.]]></string>
+    <string name="error_backup_write"><![CDATA[Music couldn\'t write <b>%s</b>.]]></string>
     <string name="title_restore_confirm">Replace your settings and playlists?</string>
     <string name="msg_restore_from"><![CDATA[<b>%1$s</b> – made on %2$s with version %3$s. It contains:]]></string>
     <string name="msg_restore_settings">your settings</string>
@@ -549,9 +549,9 @@
     <string name="msg_restore_with_starred">%s, Starred included</string>
     <string name="msg_restore_replaces">Your current settings and all your playlists (%d) will be replaced. Folders and the library will stay as they are.</string>
     <string name="msg_restored">Restored your settings and playlists (%d)</string>
-    <string name="error_backup_not_ours"><![CDATA[<b>%s</b> isn’t a Music backup.]]></string>
+    <string name="error_backup_not_ours"><![CDATA[<b>%s</b> isn\'t a Music backup.]]></string>
     <string name="error_backup_newer">This backup was made by a newer version of Music. Update the app to restore it.</string>
-    <string name="error_backup_unreadable"><![CDATA[Music couldn’t read <b>%s</b>.]]></string>
+    <string name="error_backup_unreadable"><![CDATA[Music couldn\'t read <b>%s</b>.]]></string>
     <string name="title_welcome_wizard">Welcome to Music</string>
     <string name="label_welcome_question">What would you like to do?</string>
     <string name="label_welcome_add_folder">Add a music folder</string>
@@ -564,21 +564,21 @@
     <string name="desc_backup_item_settings">Sorting, Library views, playback, appearance, lyrics</string>
     <string name="label_backup_item_playlists">Playlists</string>
     <string name="desc_backup_item_playlists">Starred included</string>
-    <string name="label_backup_no_folders_title">Folder access isn’t in the backup.</string>
+    <string name="label_backup_no_folders_title">Folder access isn\'t in the backup.</string>
     <string name="label_backup_no_folders_body">Add the folders again, and playlists find their tracks after the scan.</string>
     <string name="button_backup_choose_file">Choose backup file</string>
     <string name="button_backup_choose_another">Choose another file</string>
     <string name="button_backup_change">Change</string>
     <string name="label_backup_unnamed_file">unnamed</string>
     <string name="label_backup_file_summary">Playlists: %1$d, tracks: %2$d (%3$s)</string>
-    <string name="error_backup_unreadable_title">Can’t read the file</string>
-    <string name="error_backup_unreadable_body">%1$s couldn’t be opened. Choose another one.</string>
+    <string name="error_backup_unreadable_title">Can\'t read the file</string>
+    <string name="error_backup_unreadable_body">%1$s couldn\'t be opened. Choose another one.</string>
     <string name="error_backup_not_ours_title">Not a Music backup</string>
     <string name="error_backup_not_ours_body">%1$s holds no Music settings or playlists. Choose a backup made in Settings.</string>
-    <string name="error_backup_newer_title">This backup can’t be restored</string>
+    <string name="error_backup_newer_title">This backup can\'t be restored</string>
     <string name="error_backup_newer_body">%1$s comes from a newer version of Music. Update the app or choose another file.</string>
     <string name="title_playlists_ready">Playlists ready: %d</string>
-    <string name="msg_playlists_ready">They’re empty for now. The tracks return once the folders with your music are added.</string>
+    <string name="msg_playlists_ready">They\'re empty for now. The tracks return once the folders with your music are added.</string>
     <string name="msg_no_folders">No music folders yet.</string>
     <string name="menu_reorder">Change order</string>
     <string name="title_reorder">Change order</string>
@@ -672,7 +672,7 @@
     <string name="msg_preset_imported"><![CDATA[Imported <b>%1$s</b> (%2$s)]]></string>
     <string name="msg_import_left_out_type">%1$s; left out, type not supported: %2$d</string>
     <string name="msg_import_left_out_limit">%1$s; left out, more than 20: %2$d</string>
-    <string name="error_import_not_preset"><![CDATA[<b>%s</b> isn’t an equalizer preset Music can read.]]></string>
+    <string name="error_import_not_preset"><![CDATA[<b>%s</b> isn\'t an equalizer preset Music can read.]]></string>
     <!-- Output (bit-perfect B0) -->
     <string name="title_output">Output</string>
     <string name="title_devices">Devices</string>
@@ -706,8 +706,8 @@
     <string name="desc_bit_perfect_stream">USB, bit-perfect: %s</string>
     <string name="desc_usb_bit_perfect_on">USB, bit-perfect on</string>
     <string name="desc_through_mixer">USB, through the system mixer</string>
-    <string name="desc_not_supported_bit_perfect">%s isn’t supported in bit-perfect mode</string>
-    <string name="desc_rate_not_supported_bit_perfect">This format at %s kHz isn’t supported in bit-perfect mode</string>
+    <string name="desc_not_supported_bit_perfect">%s isn\'t supported in bit-perfect mode</string>
+    <string name="desc_rate_not_supported_bit_perfect">This format at %s kHz isn\'t supported in bit-perfect mode</string>
     <string name="desc_equalizer_preset">Equalizer: %s</string>
     <string name="desc_equalizer_off">Equalizer off</string>
     <string name="desc_crossfeed_level">Crossfeed: %s</string>
@@ -806,15 +806,15 @@
     <string name="desc_path_mixer">%1$s, System: 32 bit float, %2$s kHz</string>
     <string name="desc_path_mixer_plain">System: 32 bit float, %1$s kHz</string>
     <string name="desc_path_dop">USB, DoP: %1$s in %2$s kHz, %3$s</string>
-    <string name="msg_why_not_bit_perfect">This device doesn’t support %1$s, %2$s kHz in bit-perfect mode, so the file plays through the system mixer.</string>
-    <string name="msg_why_not_dop">DoP needs %1$s kHz in bit-perfect mode, which this device doesn’t support, so DSD is converted to PCM.</string>
+    <string name="msg_why_not_bit_perfect">This device doesn\'t support %1$s, %2$s kHz in bit-perfect mode, so the file plays through the system mixer.</string>
+    <string name="msg_why_not_dop">DoP needs %1$s kHz in bit-perfect mode, which this device doesn\'t support, so DSD is converted to PCM.</string>
     <string name="msg_why_depth">Bit-perfect mode in Music covers 16- and 24-bit files only, so this file plays through the system mixer.</string>
     <string name="msg_why_channels">Bit-perfect mode in Music covers mono and stereo files only, so this file plays through the system mixer.</string>
     <string name="msg_system_may_convert">The system may convert the audio further for this device.</string>
     <string name="label_bit_perfect_playing">Playing bit-perfect</string>
     <string name="label_eq_bypassed">%s (bypassed: bit-perfect)</string>
     <string name="label_curve_not_applied">Not applied</string>
-    <string name="msg_eq_bitperfect">Bit-perfect output is on, so the equalizer isn’t heard. Everything here stays as set.</string>
+    <string name="msg_eq_bitperfect">Bit-perfect output is on, so the equalizer isn\'t heard. Everything here stays as set.</string>
     <string name="label_dsd_boost">Play DSD as loud as PCM</string>
     <string name="desc_dsd_boost">Adds 6 dB when DSD is converted to PCM</string>
     <string name="msg_dsd_native">With bit-perfect output active, DSD goes to the DAC unconverted (DoP) when the device supports the required sample rate. These settings are then bypassed.</string>
@@ -824,18 +824,18 @@
     <string name="msg_soft_pause">With bit-perfect output active, soft pause and play is skipped, so the signal reaches the DAC unchanged.</string>
     <string name="label_count_plays">Count plays</string>
     <string name="desc_count_plays">A play is counted when at least half of the track has played</string>
-    <string name="msg_play_counts">The Most played sort order and each artist’s most played tracks rely on these counts. Turning counting off keeps the existing counts; they can be reset in Settings › Reset.</string>
-    <string name="desc_reset_play_counts">Every track’s play count returns to zero. The library and playlists stay as they are.</string>
+    <string name="msg_play_counts">The Most played sort order and each artist\'s most played tracks rely on these counts. Turning counting off keeps the existing counts; they can be reset in Settings › Reset.</string>
+    <string name="desc_reset_play_counts">Every track\'s play count returns to zero. The library and playlists stay as they are.</string>
     <string name="button_reset_play_counts">Reset play counts</string>
     <string name="msg_play_counts_reset">Play counts reset</string>
     <!-- The home screen widgets -->
     <string name="label_widget_now_playing">Now playing</string>
-    <string name="desc_widget_now_playing">The current track as a record sleeve. Tap the record to play or pause</string>
+    <string name="desc_widget_now_playing">The current track as a record sleeve. Tap the record to play or pause.</string>
     <string name="label_widget_nothing_playing">Nothing playing</string>
     <string name="desc_widget_tap_to_open">Tap to open Music</string>
     <string name="content_description_widget_now_playing">%1$s, %2$s. Opens Now playing</string>
     <string name="label_widget_playlist">Playlist</string>
-    <string name="desc_widget_playlist">A playlist on a cassette. Tap left for the previous track, the middle to play or pause, right for the next</string>
+    <string name="desc_widget_playlist">A playlist on a cassette. Tap left for the previous track, the middle to play or pause, right for the next.</string>
     <string name="label_widget_playlist_deleted">Playlist deleted</string>
     <string name="title_playlist_widget">Playlist widget</string>
     <string name="button_add_widget">Add widget</string>
@@ -852,21 +852,21 @@
     <string name="label_widget_shuffled">Shuffled</string>
     <string name="content_description_widget_cassette">%1$s: play or pause</string>
     <string name="label_widget_player">Player</string>
-    <string name="desc_widget_player">The player on your home screen, four cells wide. Pull it taller for more: from a mini player to the whole player</string>
+    <string name="desc_widget_player">The player on your home screen, four cells wide. Pull it taller for more: from a mini player to the whole player.</string>
     <string name="title_player_widget">Player widget</string>
     <string name="label_widget_background">Background</string>
     <string name="label_widget_opacity">Opacity</string>
     <string name="desc_widget_opacity">How much of the black shows over the wallpaper</string>
     <!-- A track the player couldn't play and skipped (or stopped at); %1$s the track's title, %2$s the format's name (ALAC, MP2) -->
-    <string name="error_play_no_decoder"><![CDATA[Couldn’t play <b>%1$s</b>: %2$s isn’t supported on this device.]]></string>
-    <string name="error_play_no_decoder_unknown"><![CDATA[Couldn’t play <b>%1$s</b>: its format isn’t supported on this device.]]></string>
-    <string name="error_play_missing"><![CDATA[Couldn’t play <b>%1$s</b>: the file no longer exists.]]></string>
-    <string name="error_play_no_access"><![CDATA[Couldn’t play <b>%1$s</b>: Music can’t read its folder anymore.]]></string>
-    <string name="error_play_damaged"><![CDATA[Couldn’t play <b>%1$s</b>: the file is damaged or incomplete.]]></string>
-    <string name="error_play_output"><![CDATA[Couldn’t play <b>%1$s</b>: the audio output isn’t responding.]]></string>
-    <string name="error_play_invalid_audio"><![CDATA[Paused <b>%1$s</b>: the device’s decoder delivered invalid audio.]]></string>
-    <string name="error_play_failed"><![CDATA[Couldn’t play <b>%1$s</b>.]]></string>
-    <string name="error_play_nothing">Couldn’t play any track in the queue.</string>
+    <string name="error_play_no_decoder"><![CDATA[Couldn\'t play <b>%1$s</b>: %2$s isn\'t supported on this device.]]></string>
+    <string name="error_play_no_decoder_unknown"><![CDATA[Couldn\'t play <b>%1$s</b>: its format isn\'t supported on this device.]]></string>
+    <string name="error_play_missing"><![CDATA[Couldn\'t play <b>%1$s</b>: the file no longer exists.]]></string>
+    <string name="error_play_no_access"><![CDATA[Couldn\'t play <b>%1$s</b>: Music can\'t read its folder anymore.]]></string>
+    <string name="error_play_damaged"><![CDATA[Couldn\'t play <b>%1$s</b>: the file is damaged or incomplete.]]></string>
+    <string name="error_play_output"><![CDATA[Couldn\'t play <b>%1$s</b>: the audio output isn\'t responding.]]></string>
+    <string name="error_play_invalid_audio"><![CDATA[Paused <b>%1$s</b>: the device\'s decoder delivered invalid audio.]]></string>
+    <string name="error_play_failed"><![CDATA[Couldn\'t play <b>%1$s</b>.]]></string>
+    <string name="error_play_nothing">Couldn\'t play any track in the queue.</string>
     <string name="title_play_counts_transfer">Play counts</string>
     <string name="label_save_play_counts">Save play counts</string>
     <string name="desc_save_play_counts">Number of plays and last play time of each track, in a separate file</string>
@@ -878,7 +878,7 @@
         <item quantity="other">Play counts of %1$d tracks saved to “%2$s”</item>
     </plurals>
     <string name="msg_play_counts_taken_over">Play counts imported: %1$d of %2$d tracks found</string>
-    <string name="error_play_counts_file">Music couldn’t read “%1$s”</string>
-    <string name="error_play_counts_not_ours">“%1$s” isn’t a Music play counts file</string>
+    <string name="error_play_counts_file">Music couldn\'t read “%1$s”</string>
+    <string name="error_play_counts_not_ours">“%1$s” isn\'t a Music play counts file</string>
     <string name="error_play_counts_newer">“%1$s” was saved by a newer version of Music</string>
 </resources>
