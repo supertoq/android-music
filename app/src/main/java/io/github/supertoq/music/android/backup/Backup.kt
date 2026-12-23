@@ -98,6 +98,8 @@ data class BackupSettings(
         val coverStar: Boolean? = null,
         /** Ticks on each mark of the volume slider in Now playing (UI and behavior > Volume slider); absent in backups from before the switch. */
         val volumeTicks: Boolean? = null,
+        /** A swipe up under the play button opens the queue (UI and behavior > Queue swipe); absent in backups from before the switch. */
+        val queueSwipe: Boolean? = null,
     )
 
     @Serializable

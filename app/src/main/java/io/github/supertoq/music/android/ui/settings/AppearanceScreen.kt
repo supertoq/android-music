@@ -209,11 +209,12 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
     val pageCovers by preferences.pageCovers.collectAsStateWithLifecycle(true)
     val volumeSlider by preferences.volumeSlider.collectAsStateWithLifecycle(VolumeSliderStyle.CAPSULE)
     val volumeTicks by preferences.volumeTicks.collectAsStateWithLifecycle(false)
+    val queueSwipe by preferences.queueSwipe.collectAsStateWithLifecycle(false)
     val coverStar by preferences.coverStar.collectAsStateWithLifecycle(true)
     SettingsPage(title = stringResource(R.string.title_settings_display_behavior), onBack = onBack) {
         // The player's groups first: the size of its text, then its parts in the order they stand from top to bottom:
-        // the codec label, the volume slider; then how the sheet follows the finger, and Visibility, what
-        // is shown or not, last (owner's decision 22.12.2026). Each title stands above its card, like a group's.
+        // the codec label, the volume slider; then the queue swipe and how the sheet follows the finger, and Visibility,
+        // what is shown or not, last (owner's decision 22.12.2026). Each title stands above its card, like a group's.
         // Title, artist, album and codec label together, only as far as the player measured room below the cover
         Column {
             SettingsGroupHeader(stringResource(R.string.title_player_text_size))
@@ -287,6 +288,18 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                 }
             }
         }
+        // A swipe up under the play button in Now playing opens the queue (off by default, owner's request 23.12.2026)
+        Column(Modifier.padding(top = 16.dp)) {
+            SettingsGroup(stringResource(R.string.title_queue_swipe)) {
+                row { shapes ->
+                    DescribedSwitchRow(
+                        shapes, stringResource(R.string.label_queue_swipe), stringResource(R.string.desc_queue_swipe),
+                        checked = queueSwipe,
+                        onChange = { on -> scope.launch { preferences.setQueueSwipe(on) } },
+                    )
+                }
+            }
+        }
         // How closely now playing follows the finger when it is swiped up out of the mini player or down to close
         Column(Modifier.padding(top = 16.dp)) {
             SettingsGroupHeader(stringResource(R.string.title_sheet_follow))
@@ -301,21 +314,21 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
         Column(Modifier.padding(top = 16.dp, bottom = 24.dp)) {
             SettingsGroup(stringResource(R.string.title_visibility)) {
                 row { shapes ->
-                    VisibilityRow(
+                    DescribedSwitchRow(
                         shapes, stringResource(R.string.label_cover_star), stringResource(R.string.desc_cover_star),
                         checked = coverStar,
                         onChange = { on -> scope.launch { preferences.setCoverStar(on) } },
                     )
                 }
                 row { shapes ->
-                    VisibilityRow(
+                    DescribedSwitchRow(
                         shapes, stringResource(R.string.label_page_covers), stringResource(R.string.desc_page_covers),
                         checked = pageCovers,
                         onChange = { on -> scope.launch { preferences.setPageCovers(on) } },
                     )
                 }
                 row { shapes ->
-                    VisibilityRow(
+                    DescribedSwitchRow(
                         shapes, stringResource(R.string.label_equalizer_in_settings), stringResource(R.string.desc_equalizer_in_settings),
                         checked = equalizerInSettings,
                         onChange = { on -> scope.launch { preferences.setEqualizerInSettings(on) } },
@@ -422,9 +435,9 @@ private const val PREVIEW_VOLUME = 0.35f
 /** How wide the previews of the volume slider are: about three quarters of the real one, beside the longest label. */
 private val PREVIEW_WIDTH = 150.dp
 
-/** A switch under Visibility: a row of its group, as Playback has them, with its label and what it does. */
+/** A switch as a row of its group, as Playback has them, with its label and what it does (Queue swipe, Visibility). */
 @Composable
-private fun VisibilityRow(shapes: ListItemShapes, label: String, description: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun DescribedSwitchRow(shapes: ListItemShapes, label: String, description: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     SegmentedListItem(
         checked = checked,
         onCheckedChange = onChange,

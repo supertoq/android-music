@@ -289,6 +289,7 @@ class Preferences(private val context: Context) {
                 volumeSlider = prefs[volumeSliderKey],
                 coverStar = prefs[coverStarKey],
                 volumeTicks = prefs[volumeTicksKey],
+                queueSwipe = prefs[queueSwipeKey],
             ),
             lyrics = BackupSettings.Lyrics(enabled = prefs[lyricsEnabledKey], textScale = prefs[lyricsTextScaleKey], opacity = prefs[lyricsOpacityKey]),
         )
@@ -326,6 +327,7 @@ class Preferences(private val context: Context) {
         val volumeSliderBefore = if (backup.appearance == null) prefs[volumeSliderKey] else null
         val coverStarBefore = if (backup.appearance == null) prefs[coverStarKey] else null
         val volumeTicksBefore = if (backup.appearance == null) prefs[volumeTicksKey] else null
+        val queueSwipeBefore = if (backup.appearance == null) prefs[queueSwipeKey] else null
         // A backup carries the lyrics switch, text size and opacity (each only once it was added): what it lacks is left as it is,
         // and so are the extra lyrics folders, which belong to this phone's storage
         val lyricsBefore = listOf(prefs[lyricsTextScaleKey], prefs[lyricsOpacityKey], prefs[lyricsFoldersKey], prefs[lyricsEnabledKey])
@@ -354,6 +356,7 @@ class Preferences(private val context: Context) {
         volumeSliderBefore?.let { prefs[volumeSliderKey] = it }
         coverStarBefore?.let { prefs[coverStarKey] = it }
         volumeTicksBefore?.let { prefs[volumeTicksKey] = it }
+        queueSwipeBefore?.let { prefs[queueSwipeKey] = it }
         backup.appearance?.let { appearance ->
             appearance.theme?.takeIf { name -> AppBase.entries.any { it.name == name } }?.let { prefs[appearanceBaseKey] = it }
             colorOf(appearance.accentColor)?.let { prefs[appearanceAccent1Key] = it }
@@ -368,6 +371,7 @@ class Preferences(private val context: Context) {
             appearance.volumeSlider?.takeIf { name -> VolumeSliderStyle.entries.any { it.name == name } }?.let { prefs[volumeSliderKey] = it }
             appearance.coverStar?.let { prefs[coverStarKey] = it }
             appearance.volumeTicks?.let { prefs[volumeTicksKey] = it }
+            appearance.queueSwipe?.let { prefs[queueSwipeKey] = it }
         }
         backup.sorts.albums?.let { prefs[albumSortKey] = it }
         backup.sorts.tracks?.let { prefs[trackSortKey] = it }
@@ -569,4 +573,14 @@ class Preferences(private val context: Context) {
     val volumeTicks: Flow<Boolean> = context.settings.data.map { prefs -> prefs[volumeTicksKey] ?: false }
 
     suspend fun setVolumeTicks(on: Boolean) = context.settings.edit { it[volumeTicksKey] = on }
+
+    private val queueSwipeKey = booleanPreferencesKey("queue_swipe")
+
+    /**
+     * Settings > UI and behavior > Queue swipe (off by default, owner's request 23.12.2026): a swipe up in the room under
+     * the play button in Now playing opens the queue, as its button does.
+     */
+    val queueSwipe: Flow<Boolean> = context.settings.data.map { prefs -> prefs[queueSwipeKey] ?: false }
+
+    suspend fun setQueueSwipe(on: Boolean) = context.settings.edit { it[queueSwipeKey] = on }
 }

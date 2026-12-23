@@ -99,7 +99,7 @@ fun ArtistScreen(
                 PlayButtons(
                     onPlay = { viewModel.play(order, shuffle = false) },
                     onShuffle = { viewModel.play(order, shuffle = true) },
-                    addLabel = stringResource(R.string.content_description_add_artist_to_playlist),
+                    addLabel = stringResource(R.string.content_description_add_artist_to_list),
                     onAddToPlaylist = { addToPlaylist(AddRequest.Group(shown.name, order)) },
                 )
             }

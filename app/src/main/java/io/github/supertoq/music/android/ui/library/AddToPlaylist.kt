@@ -2,6 +2,7 @@
 
 package io.github.supertoq.music.android.ui.library
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -49,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
@@ -90,7 +92,7 @@ sealed class AddRequest(val tracks: List<LibraryTrack>) {
     class Group(val name: String, tracks: List<LibraryTrack>) : AddRequest(tracks)
 }
 
-/** Opens the Add to playlist sheet from anywhere (track menus, now playing, album and artist pages). */
+/** Opens the Add to list sheet from anywhere (track menus, now playing, album, artist and genre pages). */
 val LocalAddToPlaylist = staticCompositionLocalOf<(AddRequest) -> Unit> { {} }
 
 /** A message with names in bold (escaped), as plain text for a snackbar. */
@@ -98,7 +100,7 @@ private fun message(template: String, vararg args: Any): String =
     AnnotatedString.fromHtml(template.format(*args.map { if (it is String) it.htmlEncode() else it }.toTypedArray())).text
 
 /**
- * The sheet and dialogs of Add to playlist and Save as playlist, shown over the whole app. Their
+ * The sheet and dialogs of Add to list and Save as playlist, shown over the whole app. Their
  * snackbars run in [scope], which outlives the sheet.
  */
 @Composable
@@ -113,7 +115,9 @@ fun PlaylistActionsHost(
     onOpenPlaylist: (Long) -> Unit,
 ) {
     val resources = LocalResources.current
+    val context = LocalContext.current
     val undo = stringResource(R.string.button_undo)
+    val addedToQueue = stringResource(R.string.msg_added_to_queue)
     var newFor by remember { mutableStateOf<AddRequest?>(null) }
 
     fun show(text: String, action: String?, onAction: () -> Unit) = scope.launch {
@@ -126,6 +130,12 @@ fun PlaylistActionsHost(
             viewModel,
             addRequest,
             onDismiss = onAddDone,
+            // To the end of the queue, as Add to queue in a track's menu does, with its note (owner's request 23.12.2026)
+            onQueue = {
+                onAddDone()
+                viewModel.addToQueue(addRequest.tracks)
+                Toast.makeText(context, addedToQueue, Toast.LENGTH_SHORT).show()
+            },
             onNew = { newFor = addRequest },
         ) { summary ->
             onAddDone()
@@ -185,12 +195,16 @@ fun PlaylistActionsHost(
     }
 }
 
-/** The sheet (§7.2): what is added, New playlist first, then playlists; one tap adds and closes. */
+/**
+ * The sheet (§7.2), Add to list: what is added, Add to queue first (owner's request 23.12.2026; from a track's menu too,
+ * which has its own), then New playlist, then playlists; one tap adds and closes.
+ */
 @Composable
 private fun AddToPlaylistSheet(
     viewModel: BrowseViewModel,
     request: AddRequest,
     onDismiss: () -> Unit,
+    onQueue: () -> Unit,
     onNew: () -> Unit,
     onPick: (PlaylistSummary) -> Unit,
 ) {
@@ -198,7 +212,7 @@ private fun AddToPlaylistSheet(
     val single = (request as? AddRequest.Track)?.track
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp)) {
-            Text(stringResource(R.string.title_add_to_playlist), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            Text(stringResource(R.string.title_add_to_list), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             val what = when (request) {
                 is AddRequest.Track -> listOfNotNull(request.track.displayTitle, request.track.artists.joinToString(", ").ifEmpty { null }).joinToString(" – ")
                 is AddRequest.Group -> pluralStringResource(R.plurals.label_adding_tracks, request.tracks.size, request.name, request.tracks.size)
@@ -207,6 +221,15 @@ private fun AddToPlaylistSheet(
         }
         val colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+            item(key = "queue") {
+                ListItem(
+                    onClick = onQueue,
+                    colors = colors,
+                    leadingContent = {
+                        RowIcon(R.drawable.ic_queue_music)
+                    },
+                ) { Text(stringResource(R.string.menu_add_to_queue)) }
+            }
             item(key = "new") {
                 ListItem(
                     onClick = onNew,

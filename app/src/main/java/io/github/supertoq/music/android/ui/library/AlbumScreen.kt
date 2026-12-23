@@ -71,7 +71,7 @@ fun AlbumScreen(viewModel: BrowseViewModel, key: String, navigation: TrackNaviga
                 PlayButtons(
                     onPlay = { viewModel.play(shown.tracks, shuffle = false) },
                     onShuffle = { viewModel.play(shown.tracks, shuffle = true) },
-                    addLabel = stringResource(R.string.content_description_add_album_to_playlist),
+                    addLabel = stringResource(R.string.content_description_add_album_to_list),
                     onAddToPlaylist = { addToPlaylist(AddRequest.Group(shown.title, shown.tracks)) },
                 )
             }

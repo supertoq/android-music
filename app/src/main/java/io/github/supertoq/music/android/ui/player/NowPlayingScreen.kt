@@ -14,21 +14,28 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.verticalDrag
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenuGroup
@@ -57,6 +64,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,9 +83,14 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -332,9 +345,61 @@ private fun ColumnScope.Controls(
     // The generous bottom margin keeps a thumb on pause away from the system's navigation buttons. At its top, when the
     // file goes to the USB DAC unchanged (ReplayGain doesn't apply then, so its line under the seek bar gives way, SPEC
     // §9.3): Bit-perfect, or DoP for a DSD file (converted to PCM it is float, never bit-perfect). Within the margin, so
-    // nothing moves when it comes or goes
-    Box(Modifier.fillMaxWidth().height(BOTTOM_MARGIN), contentAlignment = Alignment.TopCenter) {
+    // nothing moves when it comes or goes. With Settings > UI and behavior > Queue swipe on (off by default), a swipe up
+    // in it opens the queue
+    val queueSwipe by (LocalContext.current.applicationContext as MusicApplication).preferences.queueSwipe.collectAsStateWithLifecycle(false)
+    Box(
+        Modifier.fillMaxWidth().height(BOTTOM_MARGIN).then(if (queueSwipe) Modifier.swipeUpToQueue(onQueue) else Modifier),
+        contentAlignment = Alignment.TopCenter,
+    ) {
         if (bitPerfect) OutputBadge(if (details?.codec == AudioCodec.DSD) R.string.label_dop else R.string.label_bit_perfect, onOutputSettings)
+    }
+}
+
+/**
+ * A swipe up opens the queue, as its button does (Settings > UI and behavior > Queue swipe, owner's request 23.12.2026).
+ * It never takes a swipe meant for Android: a touch counts only if it starts above the bottom edge the system keeps for
+ * its own gestures (Home and recent apps; with buttons, the navigation bar) and a gap of [QUEUE_SWIPE_GAP] above that
+ * edge. A swipe started a little too low then opens nothing, rather than the queue in place of Home. The queue opens once
+ * the finger is [QUEUE_SWIPE_DISTANCE] up or flicks up, and glides up by itself; a tap stays a tap (Bit-perfect).
+ */
+@Composable
+private fun Modifier.swipeUpToQueue(onQueue: () -> Unit): Modifier {
+    val open by rememberUpdatedState(onQueue)
+    val density = LocalDensity.current
+    // From the window's bottom, in px: the system's gesture edge, at least as tall as the navigation bar
+    val systemEdge = maxOf(WindowInsets.systemGestures.getBottom(density), WindowInsets.navigationBars.getBottom(density))
+    val node = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    return onGloballyPositioned { node[0] = it }.pointerInput(systemEdge) {
+        val gap = QUEUE_SWIPE_GAP.toPx()
+        val distance = QUEUE_SWIPE_DISTANCE.toPx()
+        val flingSpeed = QUEUE_SWIPE_FLING.toPx()
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            // Measured in the window, so it holds wherever the room stands above the system's edge
+            val coordinates = node[0]?.takeIf { it.isAttached } ?: return@awaitEachGesture
+            val windowHeight = coordinates.findRootCoordinates().size.height
+            if (coordinates.localToRoot(down.position).y > windowHeight - systemEdge - gap) return@awaitEachGesture
+            // Up past the touch slop; a move down is not taken, the finger may still turn up
+            val start = awaitVerticalTouchSlopOrCancellation(down.id) { change, over -> if (over < 0f) change.consume() }
+                ?: return@awaitEachGesture
+            val velocity = VelocityTracker()
+            velocity.addPosition(start.uptimeMillis, start.position)
+            var opened = false
+            fun openOnce() {
+                if (!opened) {
+                    opened = true
+                    open()
+                }
+            }
+            if (down.position.y - start.position.y >= distance) openOnce()
+            val finished = verticalDrag(start.id) { change ->
+                change.consume()
+                velocity.addPosition(change.uptimeMillis, change.position)
+                if (down.position.y - change.position.y >= distance) openOnce()
+            }
+            if (finished && velocity.calculateVelocity().y < -flingSpeed) openOnce()
+        }
     }
 }
 
@@ -749,6 +814,14 @@ private val FORMAT_BELOW_COVER = 3.dp
 /** The room under the play button, and how far below it Bit-perfect stands. */
 private val BOTTOM_MARGIN = 48.dp
 private val BADGE_GAP = 11.dp
+
+/**
+ * The queue swipe: the gap above the system's gesture edge where no swipe counts, how far up the finger opens the queue,
+ * and how fast a flick up does.
+ */
+private val QUEUE_SWIPE_GAP = 12.dp
+private val QUEUE_SWIPE_DISTANCE = 24.dp
+private val QUEUE_SWIPE_FLING = 700.dp
 
 /** The seek bar's handle, and the height of the touch area around it in Now playing. */
 private val SEEK_DOT = 14.dp
