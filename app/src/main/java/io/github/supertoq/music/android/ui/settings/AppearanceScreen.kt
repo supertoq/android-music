@@ -25,7 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -82,7 +81,6 @@ import io.github.supertoq.music.android.ui.theme.AppBase
 import io.github.supertoq.music.android.ui.theme.AppIcon
 import io.github.supertoq.music.android.ui.theme.LauncherIcon
 import io.github.supertoq.music.android.ui.theme.AppearanceSettings
-import io.github.supertoq.music.android.ui.theme.LocalAccent
 import io.github.supertoq.music.android.ui.theme.LocalAccentOnCover
 import io.github.supertoq.music.android.ui.theme.SecondAccentDefault
 import io.github.supertoq.music.android.ui.theme.SecondAccents
@@ -402,7 +400,7 @@ private fun CardSwitchRow(text: String, checked: Boolean, onChange: (Boolean) ->
     }
 }
 
-/** Where the preview's seek bar stands: short of the progress bar's 0.6, so the two don't line up. */
+/** Where the preview's seek bar stands: well inside, so both its parts show. */
 private const val PREVIEW_SEEK = 0.4f
 
 /** Where the previews of the volume slider stand: about a third, so both sides of it show. */
@@ -440,7 +438,8 @@ private fun CardRadioRow(label: String, selected: Boolean, onSelect: () -> Unit)
 
 /**
  * Samples of what the accents color: the format label over a cover, the seek bar (its played part in the accent only
- * where Seek bar color says so, owner's request 22.12.2026), a progress bar, a stage that changes the sound.
+ * where Seek bar color says so, owner's request 22.12.2026), a stage that changes the sound. The progress bar that
+ * stood here is gone (owner's request 23.12.2026).
  */
 @Composable
 private fun Preview(formatOpacity: Int, seekBarAccent: Boolean) {
@@ -460,12 +459,6 @@ private fun Preview(formatOpacity: Int, seekBarAccent: Boolean) {
                 Text(stringResource(R.string.label_preview_format), color = LocalAccentOnCover.current, style = MaterialTheme.typography.labelLarge)
             }
             SeekBarPreview(seekBarAccent, PREVIEW_SEEK)
-            LinearProgressIndicator(
-                progress = { 0.6f },
-                modifier = Modifier.fillMaxWidth(),
-                color = LocalAccent.current,
-                trackColor = LocalAccent.current.copy(alpha = 0.2f),
-            )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.tertiaryContainer), contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.ic_graphic_eq), contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer)
