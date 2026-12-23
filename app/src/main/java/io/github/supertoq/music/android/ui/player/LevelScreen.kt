@@ -59,8 +59,8 @@ import io.github.supertoq.music.android.R
 import io.github.supertoq.music.android.playback.LevelMeter
 import io.github.supertoq.music.android.playback.ReplayGainMode
 import io.github.supertoq.music.android.ui.components.RowIcon
-import io.github.supertoq.music.android.ui.components.SettingsDescription
 import io.github.supertoq.music.android.ui.components.SettingsGroup
+import io.github.supertoq.music.android.ui.components.SettingsNote
 import io.github.supertoq.music.android.ui.components.SettingsPage
 import io.github.supertoq.music.android.ui.components.groupShapes
 import io.github.supertoq.music.android.ui.components.settingsRowColors
@@ -138,7 +138,8 @@ fun LevelScreen(asFile: Boolean, onBack: () -> Unit, onOpenEqualizer: () -> Unit
             }
         }
         if (!asFile) LevelTiles(onOpenEqualizer, onOpenReplayGain)
-        SettingsDescription(stringResource(if (asFile) R.string.msg_level_file else R.string.msg_level))
+        // In the small type of the notes, as on the Backup and restore page (owner's request 23.12.2026)
+        SettingsNote(stringResource(if (asFile) R.string.msg_level_file else R.string.msg_level))
     }
 }
 
