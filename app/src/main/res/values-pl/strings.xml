@@ -734,7 +734,7 @@
     <string name="error_import_not_preset"><![CDATA[Plik <b>%s</b> nie jest presetem korektora w obsługiwanym formacie.]]></string>
     <!-- Output (bit-perfect B0) -->
     <string name="title_output">Wyjście</string>
-    <string name="title_devices">Urządzenia</string>
+    <string name="title_devices">Urządzenia wyjściowe</string>
     <string name="label_usb_audio">Urządzenie audio USB</string>
     <string name="label_output_speaker">Głośnik telefonu</string>
     <string name="label_output_wired">Słuchawki przewodowe</string>

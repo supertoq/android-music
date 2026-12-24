@@ -684,7 +684,7 @@
     <string name="error_import_not_preset"><![CDATA[<b>%s</b> isn\'t an equalizer preset Music can read.]]></string>
     <!-- Output (bit-perfect B0) -->
     <string name="title_output">Output</string>
-    <string name="title_devices">Devices</string>
+    <string name="title_devices">Output devices</string>
     <string name="label_usb_audio">USB audio</string>
     <string name="label_output_speaker">Device speaker</string>
     <string name="label_output_wired">Wired headphones</string>
