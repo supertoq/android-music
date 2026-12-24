@@ -244,7 +244,8 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                         FormatLabelPosition.OFF to R.string.label_format_off,
                         FormatLabelPosition.COVER to R.string.label_format_on_cover,
                         FormatLabelPosition.ABOVE_TITLE to R.string.label_format_above_title,
-                        FormatLabelPosition.ABOVE_SEEK_BAR to R.string.label_format_above_seek_bar,
+                        // Above the seek bar is hidden for now (owner's decision 24.12.2026); Now playing still draws it
+                        // where it was chosen before. Back with: FormatLabelPosition.ABOVE_SEEK_BAR to R.string.label_format_above_seek_bar
                     ).forEach { (position, label) ->
                         CardRadioRow(stringResource(label), selected = formatPosition == position, onSelect = {
                             scope.launch { preferences.setFormatLabelPosition(position) }
