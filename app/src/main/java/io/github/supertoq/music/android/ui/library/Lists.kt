@@ -4,6 +4,7 @@ package io.github.supertoq.music.android.ui.library
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -28,18 +29,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.positionOnScreen
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.supertoq.music.android.MusicApplication
 import io.github.supertoq.music.android.R
@@ -195,7 +201,7 @@ private fun NoArtistAvatar(size: Int) {
 }
 
 @Composable
-fun ArtistAvatar(artist: Artist, size: Int) {
+fun ArtistAvatar(artist: Artist, size: Int, onOpen: ((ImageBitmap, Rect) -> Unit)? = null) {
     // The artist's own picture from their folder (ArtistImages), else the newest own album's cover as before
     val context = LocalContext.current
     val app = context.applicationContext as MusicApplication
@@ -213,7 +219,20 @@ fun ArtistAvatar(artist: Artist, size: Int) {
     val own = picture
     val avatar = artist.avatar
     if (own != null) {
-        Image(own, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(size.dp).clip(CircleShape))
+        // Where [onOpen] is given (the artist page's header), a tap shows the picture large, zooming out of the circle
+        // (owner's request 23.12.2026); never on the album cover in its place
+        val bounds = remember { arrayOfNulls<Rect>(1) }
+        val open = onOpen?.let { open ->
+            Modifier
+                .onGloballyPositioned { bounds[0] = Rect(it.positionOnScreen(), it.size.toSize()) }
+                .clickable(role = Role.Button) { bounds[0]?.let { open(own, it) } }
+        } ?: Modifier
+        Image(
+            own,
+            contentDescription = if (onOpen != null) stringResource(R.string.content_description_show_artist_picture) else null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(size.dp).clip(CircleShape).then(open),
+        )
     } else if (avatar != null) {
         Cover(avatar, CircleShape, Modifier.size(size.dp))
     } else {

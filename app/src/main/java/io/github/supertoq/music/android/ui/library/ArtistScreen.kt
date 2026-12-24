@@ -37,9 +37,13 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -141,14 +145,17 @@ private fun ListButton(@DrawableRes icon: Int, text: String, onClick: () -> Unit
 /** With [picture] (Settings > UI and behavior > Visibility, on by default) the artist's picture beside the name. */
 @Composable
 private fun Header(artist: Artist, picture: Boolean) {
+    // The artist's own picture, tapped: large over everything (owner's request 23.12.2026)
+    var preview by remember { mutableStateOf<Pair<ImageBitmap, Rect>?>(null) }
     // The artist's picture (or the newest own album's cover) on the right of the name, larger than in the Artists list
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         HeaderText(artist, Modifier.weight(1f))
         if (picture) {
             Spacer(Modifier.width(16.dp))
-            ArtistAvatar(artist, HEADER_AVATAR)
+            ArtistAvatar(artist, HEADER_AVATAR, onOpen = { image, bounds -> preview = image to bounds })
         }
     }
+    preview?.let { (image, bounds) -> ArtistPicturePreview(artist, image, bounds, onClose = { preview = null }) }
 }
 
 /** On the artist's page: larger than the Artists list's circles (56), as high as a two-line name with the counts below it. */
