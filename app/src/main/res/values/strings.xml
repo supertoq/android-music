@@ -427,7 +427,7 @@
     <string name="title_settings_appearance">Theming</string>
     <string name="desc_settings_appearance_row">Choose theme and colors</string>
     <string name="title_settings_display_behavior">UI and behavior</string>
-    <string name="desc_settings_display_behavior_row">Adjust Now playing and what is shown</string>
+    <string name="desc_settings_display_behavior_row">Adjust controls and visibility</string>
     <string name="title_settings_lyrics">Lyrics</string>
     <string name="desc_settings_lyrics_row">Show lyrics from .lrc files</string>
     <string name="desc_lyrics_page">Lyrics are read from .lrc files stored with your music. Nothing is loaded from the Internet.</string>
