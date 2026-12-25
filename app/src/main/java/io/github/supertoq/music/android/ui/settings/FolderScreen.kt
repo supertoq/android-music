@@ -86,8 +86,8 @@ fun FolderScreen(viewModel: LibraryViewModel, treeUri: String, onBack: () -> Uni
         runCatching { LibraryFolders.location(context, treeUri, shortened = false, withFolder = false) }.getOrNull()?.let { "$it/" }
     }
     SettingsPage(title = name, onBack = onBack) {
-        // Where the folder lies, written out in full, first on the page rather than under its name (owner's request
-        // 25.12.2026): the list shortens the storage's name. Without the folder itself, which the title names
+        // Where the folder lies, written out in full, first on the page rather than under its name: the list shortens
+        // the storage's name. Without the folder itself, which the title names
         SettingsGroup {
             detail(R.string.label_details_path, path)
         }
@@ -128,7 +128,7 @@ fun FolderScreen(viewModel: LibraryViewModel, treeUri: String, onBack: () -> Uni
             }
         }
         DestructiveButton(stringResource(R.string.button_remove_folder), R.drawable.ic_delete, {
-            // At once, with Undo (owner's decision, as ComfyChair)
+            // At once, with Undo
             onRemove(name)
             onBack()
         }, Modifier.padding(top = 8.dp))

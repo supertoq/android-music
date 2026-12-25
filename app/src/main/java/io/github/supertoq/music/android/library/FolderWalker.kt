@@ -18,7 +18,7 @@ internal data class Listing(val files: List<ScannedFile>, val images: List<Scann
 /**
  * Lists the audio candidates below a picked folder through the Storage Access Framework.
  * Each directory is one provider query, which is the slow part of a scan on large libraries: so the directories of a
- * level are listed [PARALLEL_LISTINGS] at a time (TreeWalk), not one after another (owner's request 22.12.2026).
+ * level are listed [PARALLEL_LISTINGS] at a time (TreeWalk), not one after another.
  */
 internal object FolderWalker {
     private val PROJECTION = arrayOf(

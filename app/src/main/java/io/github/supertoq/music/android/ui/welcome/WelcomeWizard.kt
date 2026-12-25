@@ -87,7 +87,7 @@ enum class WelcomeChoice { ADD_FOLDER, RESTORE }
 
 object FirstRun {
     /**
-     * Whether Music starts with nothing at all, as ComfyChair decides it: no folder ever scanned, no
+     * Whether Music starts with nothing at all: no folder ever scanned, no
      * playlist and no setting stored (a fresh install, or its data cleared). No "wizard done" flag:
      * the wizard ends by adding a folder, after which this is false for good.
      */
@@ -104,11 +104,11 @@ private val pagesSaver = listSaver<List<WizardPage>, String>(
 )
 
 /**
- * The first-run wizard (as ComfyChair's): a list of pages, pushed forward and popped back (with
+ * The first-run wizard: a list of pages, pushed forward and popped back (with
  * the predictive back gesture; Back on the welcome page leaves the app). It can't be skipped: it
  * ends when a folder is picked ([onFolderPicked]). A restore comes back to the welcome page with
  * Add a music folder chosen and the restored playlists waiting for it – Music has nothing to play
- * without a folder, unlike ComfyChair, whose wizard ends with the restore.
+ * without a folder.
  */
 @Composable
 fun WelcomeWizard(onFolderPicked: (Uri) -> Unit) {
@@ -236,7 +236,7 @@ private fun WelcomePage(choice: WelcomeChoice?, restored: Int?, onChoose: (Welco
     }
 }
 
-/** A radio row with its icon at the end, as the rows of ComfyChair's welcome page. */
+/** A radio row with its icon at the end. */
 @Composable
 private fun ChoiceRow(shapes: ListItemShapes, title: Int, supporting: Int, @DrawableRes icon: Int, selected: Boolean, onSelect: () -> Unit) {
     SegmentedListItem(
@@ -274,7 +274,7 @@ private sealed interface RestoreStep {
 }
 
 /**
- * Restoring a backup (as ComfyChair's restore page): what comes back and that folder access
+ * Restoring a backup: what comes back and that folder access
  * doesn't, the picked file with what it holds – on a first run there is nothing to replace, so
  * the file card is the confirmation – then Restore. While reading or restoring, the button is busy
  * and Back waits. A refused file shows on the page; another can be picked.
@@ -382,7 +382,7 @@ private fun ContentsRow(@DrawableRes icon: Int, title: String, supporting: Strin
     }
 }
 
-/** Backups can't carry folder access: said before a file is picked (ComfyChair's no-credentials note). */
+/** Backups can't carry folder access: said before a file is picked. */
 @Composable
 private fun NoFoldersNote() {
     Row(

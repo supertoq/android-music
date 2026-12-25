@@ -67,7 +67,7 @@ import io.github.supertoq.music.android.ui.components.formatCount
 
 
 /**
- * An artist (SPEC §6.2, rearranged by the owner): name and picture, Play / Shuffle, buttons to their Most played,
+ * An artist (SPEC §6.2, rearranged): name and picture, Play / Shuffle, buttons to their Most played,
  * Recently played and Appears on (greyed out without any), then their own albums as a list.
  */
 @Composable
@@ -142,10 +142,12 @@ private fun ListButton(@DrawableRes icon: Int, text: String, onClick: () -> Unit
     }
 }
 
-/** With [picture] (Settings > UI and behavior > Visibility, on by default) the artist's picture beside the name. */
+/**
+ * With [picture] (Settings > Interface and behavior > Visibility, on by default) the artist's picture beside the name.
+ */
 @Composable
 private fun Header(artist: Artist, picture: Boolean) {
-    // The artist's own picture, tapped: large over everything (owner's request 23.12.2026)
+    // The artist's own picture, tapped: large over everything
     var preview by remember { mutableStateOf<Pair<ImageBitmap, Rect>?>(null) }
     // The artist's picture (or the newest own album's cover) on the right of the name, larger than in the Artists list
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -211,7 +213,7 @@ fun AlbumRow(album: Album, onClick: () -> Unit) {
     }
 }
 
-/** Pressed, an action button of a row turns a little squarer, as Dialer's (the owner, 27 Nov 2026: separate pills, 16 dp at 56 dp high). */
+/** Pressed, an action button of a row turns a little squarer, as Dialer's (separate pills, 16 dp at 56 dp high). */
 val PRESSED_ACTION_SHAPE = RoundedCornerShape(6.dp)
 
 /** Play and Shuffle side by side, medium buttons (SPEC §4.3, §6.2). */
@@ -242,7 +244,7 @@ fun PlayButtons(onPlay: () -> Unit, onShuffle: () -> Unit, addLabel: String? = n
 
 /**
  * An artist's tracks, all of them, with the Tracks view's sort (SPEC §6.2 "Show all"). An empty [name] ([Artists.NONE])
- * shows the tracks without an artist as "No artist" (owner's request 23.12.2026): by title (the file name where there
+ * shows the tracks without an artist as "No artist": by title (the file name where there
  * is no title tag), without the sort chip.
  */
 @Composable

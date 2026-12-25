@@ -29,7 +29,7 @@ import kotlin.math.pow
 import io.github.supertoq.music.android.R
 
 /**
- * A number typed exactly or stepped with − and +, as ComfyChair's numeric stepper field: an outlined
+ * A number typed exactly or stepped with − and +: an outlined
  * text field with the steppers inside it. What is typed applies on Done or on leaving the field,
  * rounded to [decimals]; outside [range] or not a number, the field shows [rangeError] and the last
  * valid value stays. Both "." and "," are taken as the decimal separator.

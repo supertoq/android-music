@@ -37,7 +37,7 @@ import io.github.supertoq.music.android.ui.components.TooltipIconButton
 
 /**
  * The bar above the navigation bar while something is queued (SPEC §9.1). Once the queue has ended its play button
- * plays it again from the start, as Now playing's does, with the same icon (owner's request 22.12.2026).
+ * plays it again from the start, as Now playing's does, with the same icon.
  */
 @Composable
 fun MiniPlayer(

@@ -132,7 +132,7 @@ val LocalAccentOnCover = compositionLocalOf { AccentColor }
 
 /**
  * The contrast the first accent keeps against the light base's rows: enough for bars, curves and icons, and readable
- * as text, if below text's 4.5 : 1 (owner's decision 21.12.2026, to keep the orange an orange).
+ * as text, if below text's 4.5 : 1 (to keep the orange an orange).
  */
 private const val FIRST_ACCENT_CONTRAST = 3.0
 

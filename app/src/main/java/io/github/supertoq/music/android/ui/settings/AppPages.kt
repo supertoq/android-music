@@ -43,8 +43,8 @@ import io.github.supertoq.music.android.ui.components.SettingsRadioRow
 class AppLanguage(val tag: String, @param:StringRes val name: Int)
 
 /**
- * "en" is US English, the default texts; "en-GB" British English, only its own spellings in values-en-rGB (owner's
- * request 25.12.2026). A system set to English (UK) gets the British texts under System default too.
+ * "en" is US English, the default texts; "en-GB" British English, only its own spellings in values-en-rGB. A system set
+ * to English (UK) gets the British texts under System default too.
  */
 val appLanguages = listOf(
     AppLanguage("", R.string.language_system_default),
@@ -64,7 +64,7 @@ private fun setLanguage(context: Context, tag: String) {
         if (tag.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
 }
 
-/** Language (as ComfyChair): one choice among the translations; the system recreates the activity in it. */
+/** Language: one choice among the translations; the system recreates the activity in it. */
 @Composable
 fun LanguageScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -85,8 +85,8 @@ fun LanguageScreen(onBack: () -> Unit) {
 }
 
 /**
- * Reset: the play counts back to zero (at once, with Undo), then Restore defaults, confirmed (as
- * ComfyChair). Settings go back to their defaults and the language follows the system; folders, the
+ * Reset: the play counts back to zero (at once, with Undo), then Restore defaults, confirmed. Settings go back to their
+ * defaults and the language follows the system; folders, the
  * library and playlists stay.
  */
 @Composable
@@ -122,7 +122,7 @@ fun ResetScreen(onBack: () -> Unit, snackbars: SnackbarHostState, messageScope: 
         SettingsGroupHeader(stringResource(R.string.title_settings))
         SettingsDescription(stringResource(R.string.desc_settings_reset))
         // A single destructive action: an outlined button in the error color, as Remove folder and
-        // Clear queue (owner's decision)
+        // Clear queue
         DestructiveButton(stringResource(R.string.button_restore_defaults), R.drawable.ic_history, { confirming = true }, Modifier.padding(top = 8.dp))
     }
     if (confirming) {

@@ -120,7 +120,10 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
     val albumsAsList: StateFlow<Boolean> = app.preferences.albumsAsList
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
-    /** The picture beside the name at the top of artist and genre pages (Settings > UI and behavior > Visibility). */
+    /**
+     * The picture beside the name at the top of artist and genre pages (Settings > Interface and behavior >
+     * Visibility).
+     */
     val pageCovers: StateFlow<Boolean> = app.preferences.pageCovers
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
@@ -151,7 +154,7 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
      * The Artists view's list: with the filter on, only artists with at least one album under their
      * own name – those who are only on compilations or others' albums stay out (they are still on
      * those albums' pages, in Search and on their own page). With All artists, "No artist" comes last, when there are
-     * tracks without one (owner's request 23.12.2026).
+     * tracks without one.
      */
     val artists: StateFlow<Sorted<Artist>?> = combine(repository.artists, repository.tracksWithoutArtist, artistsWithAlbumsOnly, listLocale) { list, loose, withAlbums, locale ->
         list?.let { all ->
@@ -198,7 +201,7 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
 
     /**
      * The tracks without an artist ("No artist"), always by title: they mostly have no tags to sort by otherwise, so the
-     * page has no sort chip (owner's request 23.12.2026) and the Tracks view's sort doesn't apply.
+     * page has no sort chip and the Tracks view's sort doesn't apply.
      */
     fun tracksWithoutArtist(): Flow<Sorted<LibraryTrack>?> = combine(repository.tracksWithoutArtist, listLocale) { tracks, locale ->
         tracks?.let { Tracks.sort(it, TrackSort.TITLE, locale) }

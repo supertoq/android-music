@@ -5,7 +5,7 @@ import java.util.Locale
 import io.github.supertoq.music.android.data.LibraryTrack
 
 /**
- * A genre as the Genres view and its page show it (owner's request, 21.12.2026): every track tagged with it, whatever
+ * A genre as the Genres view and its page show it: every track tagged with it, whatever
  * else it is tagged with, and the albums those tracks are on. An album with tracks of several genres is under each of
  * them. Names equal but for case or spaces are one genre, as artists are; a tag isn't split ("Rock; Pop" is one
  * genre), as an artist tag isn't either.

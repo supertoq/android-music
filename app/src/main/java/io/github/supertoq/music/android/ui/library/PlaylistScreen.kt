@@ -118,7 +118,7 @@ fun PlaylistScreen(
     val list = rememberLazyListState()
     val titleShown by remember { derivedStateOf { list.firstVisibleItemIndex > 0 } }
     var renaming by rememberSaveable { mutableStateOf(false) }
-    // Change order (owner's decision): the page reads like an album's, handles only in this mode;
+    // Change order: the page reads like an album's, handles only in this mode;
     // [orderBefore] is what Cancel puts back (each drop is saved as it happens)
     var reordering by rememberSaveable { mutableStateOf(false) }
     var orderBefore by rememberSaveable { mutableStateOf<List<Long>>(emptyList()) }
@@ -225,7 +225,7 @@ fun PlaylistScreen(
                             reordering = true
                         },
                         missing = summary.missing,
-                        // At once, with Undo (owner's decision, as ComfyChair): what goes is the comeback when the files return
+                        // At once, with Undo: what goes is the comeback when the files return
                         onRemoveMissing = {
                             val missingIds = shown.rows.filter { it.track == null }.map { it.entry.id }
                             val text = resources.getQuantityString(R.plurals.msg_removed_n, missingIds.size, missingIds.size)

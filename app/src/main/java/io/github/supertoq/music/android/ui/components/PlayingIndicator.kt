@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * The now-playing mark: Material Symbols' graphic_eq drawn as five rounded bars, which rise and fall
- * out of step while [playing] (owner's decision) and stand in the symbol's own shape while paused –
+ * out of step while [playing] and stand in the symbol's own shape while paused –
  * gliding out of that shape when playing starts and back into it when it stops. Drawn, not an icon,
  * so the bars can move; same proportions as the symbol (24-unit grid, bars 2 wide with 2 between,
  * heights 4, 12, 20, 12, 4).

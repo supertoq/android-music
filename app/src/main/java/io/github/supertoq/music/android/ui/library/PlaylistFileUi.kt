@@ -157,7 +157,7 @@ fun rememberPlaylistExport(viewModel: BrowseViewModel, snackbars: SnackbarHostSt
     return remember { PlaylistExport { id, name -> asking = id to name } }
 }
 
-/** The format choice (§10): a single-choice list of the format names (owner's decision: no explanations). */
+/** The format choice (§10): a single-choice list of the format names (no explanations). */
 @Composable
 private fun ExportDialog(name: String, initial: PlaylistFormat, onDismiss: () -> Unit, onExport: (PlaylistFormat) -> Unit) =
     SingleChoiceDialog(

@@ -52,7 +52,7 @@ object LibraryFolders {
     /**
      * Where the folder is, in the picker's terms: the volume's own name, then the path. [shortened] (the folder list)
      * keeps the name's first [STORAGE_NAME_KEPT] characters ("Intern…/Music/Jazz", "SD-Kar…/Music"): enough to tell
-     * where it lies, and the system's own name, in its language, can be long (owner's request 25.12.2026); the folder's
+     * where it lies, and the system's own name, in its language, can be long; the folder's
      * page and the File page write it out. Without [withFolder] (the folder list and the folder's page, whose title
      * names the folder already) only where the folder lies: "Intern…/EXTERNAL/Music" for DSD. Null for providers other
      * than local storage.

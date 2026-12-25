@@ -2,7 +2,7 @@ package io.github.supertoq.music.android.playback
 
 /**
  * The path of the sound from the file to the device, as the output details show it
- * (SPEC-output-and-grid §A5, with the owner's decisions of 22.11.2026). Pure Kotlin, JVM-tested:
+ * (SPEC-output-and-grid §A5). Pure Kotlin, JVM-tested:
  * only facts the app knows, from the same decisions the audio path makes.
  */
 object SoundPath {
@@ -94,7 +94,7 @@ object SoundPath {
         }
 
         val dsdChanges: Boolean get() = dsd is Dsd.ToPcm
-        /** Only when it lowers the sound (owner's decision 21.12.2026): at its highest step, 0 dB, nothing changes. */
+        /** Only when it lowers the sound: at its highest step, 0 dB, nothing changes. */
         val volumeChanges: Boolean get() = volume == Volume.SYSTEM && volumeAttenuates
         val crossfeedChanges: Boolean get() = crossfeed == CrossfeedStage.ON
 

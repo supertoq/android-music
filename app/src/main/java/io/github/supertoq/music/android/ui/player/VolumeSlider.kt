@@ -29,7 +29,7 @@ import io.github.supertoq.music.android.ui.components.thickTrackColors
 import io.github.supertoq.music.android.ui.theme.LocalAccent
 
 /**
- * How the volume slider in Now playing looks (Settings > UI and behavior > Volume slider, owner's request 22.12.2026):
+ * How the volume slider in Now playing looks (Settings > Interface and behavior > Volume slider):
  * [CAPSULE] the thick track with an upright capsule holding a line in the first accent (the default); [SCALE] marks
  * lit up to a pointer, as the System volume page's knob; [SEGMENTS] LED-like segments lit up to a thin pointer.
  * [SCALE] and [SEGMENTS] have the same marks on every phone, however many steps its volume has.
@@ -77,7 +77,7 @@ internal fun VolumeTrack(
 
 /**
  * [VolumeTrack] as a picture for the settings, [width] wide: drawn at the size it has in the volume bar and shrunk as
- * a whole, so it keeps the slider's proportions (owner's request 22.12.2026).
+ * a whole, so it keeps the slider's proportions.
  */
 @Composable
 internal fun VolumeTrackPreview(style: VolumeSliderStyle, fraction: Float, width: Dp, modifier: Modifier = Modifier) {

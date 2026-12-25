@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.update
 /**
  * Which decoder delivered the stream that last reached Music's audio path, what it declared, and what arrived. Written
  * on the playback thread (the renderers, the sink), shown on the Output page: its File step names the method, the File
- * page has the rest (owner's decision 20.12.2026; Track details showed it behind a switch before). Kept always: a few
+ * page has the rest. Kept always: a few
  * values per stream.
  */
 object DecoderDiagnostics {

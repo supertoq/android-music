@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings > UI and behavior: Material Symbols Rounded "display_settings", 24 px (owner's request 22.12.2026). -->
+<!-- Settings > Interface and behavior: Material Symbols Rounded "display_settings", 24 px. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

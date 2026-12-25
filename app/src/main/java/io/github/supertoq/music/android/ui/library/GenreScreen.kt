@@ -61,7 +61,7 @@ import io.github.supertoq.music.android.ui.components.TrackRow
 import io.github.supertoq.music.android.ui.components.formatCount
 
 /**
- * A genre (owner's request, 21.12.2026), laid out as an artist's page: its name and mixed cover, Play / Shuffle / Add
+ * A genre, laid out as an artist's page: its name and mixed cover, Play / Shuffle / Add
  * to playlist with only this genre's tracks, then its albums newest first – an album with tracks of other genres too
  * opens whole –, then its tracks on no album.
  */
@@ -127,7 +127,7 @@ fun GenreScreen(
     }
 }
 
-/** With [picture] (Settings > UI and behavior > Visibility, on by default) the mixed cover beside the name. */
+/** With [picture] (Settings > Interface and behavior > Visibility, on by default) the mixed cover beside the name. */
 @Composable
 private fun Header(genre: Genre, name: String, picture: Boolean) {
     // The mixed cover on the right of the name, as an artist's picture on theirs
@@ -185,8 +185,8 @@ fun genreSummary(genre: Genre): String = listOfNotNull(
 ).joinToString(", ")
 
 /**
- * A genre's cover, square as the albums' (owner's decision): one album's cover alone; covers of different albums two by
- * two, as only quarters keep them square (owner's decision 21.12.2026). The newest album's on top left (A), the next on
+ * A genre's cover, square as the albums': one album's cover alone; covers of different albums two by
+ * two, as only quarters keep them square. The newest album's on top left (A), the next on
  * bottom right (B), then top right (C) and bottom left (D); with two or three albums, a placeholder fills each place
  * left, the Albums view's icon in C, the Genres view's in D.
  */
@@ -214,9 +214,9 @@ fun GenreCover(genre: Genre, size: Int) {
 }
 
 /**
- * A place of the mixed cover without an album (owner's design, 21.12.2026): white, or black on the dark theme, framed
+ * A place of the mixed cover without an album: white, or black on the dark theme, framed
  * thinly, with [icon] three quarters as large as the place and the inside of its ring filled faintly; in greys that
- * stay behind the covers (owner's decision: softer than the outline's grey, each theme its own).
+ * stay behind the covers (softer than the outline's grey, each theme its own).
  */
 @Composable
 private fun Placeholder(@DrawableRes icon: Int, modifier: Modifier) {

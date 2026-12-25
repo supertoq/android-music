@@ -104,7 +104,7 @@ private fun rowsOf(queue: QueueSnapshot): List<Row> {
 }
 
 /**
- * The queue over now playing (SPEC §10), the whole of it in play order (owner's decision): played
+ * The queue over now playing (SPEC §10), the whole of it in play order: played
  * tracks muted above the current one (tap plays one again; they don't move), the current track,
  * which the sheet opens on, then what follows – reordered by drag (never
  * above the current track; not while shuffled, when the order shown is the shuffle's). Swipe to
@@ -124,7 +124,7 @@ fun QueueSheet(
     onSaveAsPlaylist: (List<LibraryTrack>) -> Unit,
 ) {
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
-    // Played tracks are listed above the current one, which the sheet opens on (owner's decision)
+    // Played tracks are listed above the current one, which the sheet opens on
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = if (repeatMode == Player.REPEAT_MODE_ONE) 0 else queue.current.coerceAtLeast(0))
     // By key, not position: while a row is dragged the positions change but the current track doesn't
     val currentKey = remember(queue) { rowsOf(queue).getOrNull(queue.current)?.key }
@@ -182,7 +182,7 @@ fun QueueSheet(
     val removedText = stringResource(R.string.msg_removed_from_queue)
     val undo = stringResource(R.string.button_undo)
     val clearedText = stringResource(R.string.msg_queue_cleared)
-    /** Clear queue: at once, with Undo (owner's decision, as ComfyChair), which brings it back exactly. */
+    /** Clear queue: at once, with Undo, which brings it back exactly. */
     fun clearWithUndo() {
         player.clearAroundCurrent()
         scope.launch {
@@ -271,7 +271,7 @@ fun QueueSheet(
                     }
                     val currentRow = rows.getOrNull(playedCount)
                     itemsIndexed(rows.take(playedCount), key = { _, row -> row.key }) { position, row -> entry(position, row) }
-                    // The current track scrolls with the list (owner's decision; the sheet opens on it)
+                    // The current track scrolls with the list (the sheet opens on it)
                     if (currentRow != null) item(key = currentRow.key) { entry(playedCount, currentRow) }
                     itemsIndexed(rows.drop(playedCount + 1), key = { _, row -> row.key }) { i, row -> entry(playedCount + 1 + i, row) }
                     if (rows.size > 1) {
@@ -376,7 +376,7 @@ private fun QueueRow(
     onMoveUp: (() -> Unit)?,
     onMoveDown: (() -> Unit)?,
     onRemove: (() -> Unit)?,
-    /** The row's own modifier (only the handle drags – owner's decision). */
+    /** The row's own modifier (only the handle drags). */
     modifier: Modifier = Modifier,
     /** The handle's drag. */
     handleModifier: Modifier = Modifier,
@@ -387,7 +387,7 @@ private fun QueueRow(
     val downLabel = stringResource(R.string.label_move_down)
     val removeLabel = stringResource(R.string.label_remove_from_queue)
     val reorderLabel = stringResource(R.string.content_description_reorder, title)
-    // Played rows on the sheet's own background, only their text muted (owner trying it out)
+    // Played rows on the sheet's own background, only their text muted (to try out)
     val container = if (isCurrent) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
     val content = when {
         isCurrent -> MaterialTheme.colorScheme.onSecondaryContainer

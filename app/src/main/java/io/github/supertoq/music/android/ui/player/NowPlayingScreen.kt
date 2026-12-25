@@ -194,7 +194,7 @@ fun NowPlayingScreen(
     val textPercent = minOf(textChosen, textRoom ?: textRoomStored ?: PLAYER_TEXT_SCALE_RANGE.first)
         .coerceIn(PLAYER_TEXT_SCALE_RANGE)
     val textScale = textPercent / 100f
-    // For Settings > UI and behavior, which shows the slider only as far as it goes
+    // For Settings > Interface and behavior, which shows the slider only as far as it goes
     LaunchedEffect(textRoom) { textRoom?.let { if (it != textRoomStored) preferences.setPlayerTextRoom(it) } }
     val appearance by preferences.appearance.collectAsStateWithLifecycle(AppearanceSettings())
     val lyricsOpacity by preferences.lyricsOpacity.collectAsStateWithLifecycle(LYRICS_OPACITY_DEFAULT)
@@ -234,7 +234,7 @@ fun NowPlayingScreen(
                 }
                 // Over the cover: the handle as high as it goes, the file's format at the bottom start (text only, no button;
                 // the details are in the track's menu) and the star at the bottom end, unless it is switched off under
-                // Settings > UI and behavior (starring stays in the three-dot menu)
+                // Settings > Interface and behavior (starring stays in the three-dot menu)
                 CoverHandle(onClose, Modifier.align(Alignment.TopCenter))
                 // One row along the bottom edge, so the format and the star share their bottom line (the format's backdrop
                 // ends where the star's disc does)
@@ -300,7 +300,7 @@ private fun ColumnScope.Controls(
     }
     // Title block and the track's actions: the actions button sits a little lower, below the title's line, so the
     // title can run to the right edge; artist and album stop before the button. The block keeps its height
-    // Grown by textScale (Settings > UI and behavior) upward from its bottom: it lies on what follows
+    // Grown by textScale (Settings > Interface and behavior) upward from its bottom: it lies on what follows
     Box(Modifier.fillMaxWidth().heightIn(min = 76.dp * textScale).onSizeChanged { onTitleBlockHeight(it.height) }) {
         Column(Modifier.fillMaxWidth()) {
             // A title too long for the line scrolls after a moment, pauses at its start and goes again; a new
@@ -333,9 +333,10 @@ private fun ColumnScope.Controls(
     val bitPerfect by (LocalContext.current.applicationContext as MusicApplication).bitPerfect.active.collectAsStateWithLifecycle()
     // The output music plays on, or would play on before anything has (SPEC-output-and-grid §A2)
     val outputs by (LocalContext.current.applicationContext as MusicApplication).outputs.system.collectAsStateWithLifecycle()
-    // Queue and volume at the sides; Bit-perfect, once between them, is under the play button now (owner's request 22.12.2026)
+    // Queue and volume at the sides; Bit-perfect is under the play button
     // Whether something in Processing is switched on, for the dot under the output icon in the volume bar. Between them,
-    // the codec label where UI and behavior > Codec label says Above the seek bar: on the page, as between cover and
+    // the codec label where Interface and behavior > Codec label says Above the seek bar: on the page, as between cover
+    // and
     // title, at its own size; the volume bar, once open, covers it
     QueueVolumeRow(volumeBar, outputs.current, rememberProcessingOn(), onOutput = onOutput, onQueue = onQueue) {
         if (details != null && formatPosition == FormatLabelPosition.ABOVE_SEEK_BAR) FormatLabel(details, formatOpacity, scale = 1f, onPage = true)
@@ -349,7 +350,8 @@ private fun ColumnScope.Controls(
     // The generous bottom margin keeps a thumb on pause away from the system's navigation buttons. At its top, when the
     // file goes to the USB DAC unchanged (ReplayGain doesn't apply then, so its line under the seek bar gives way, SPEC
     // §9.3): Bit-perfect, or DoP for a DSD file (converted to PCM it is float, never bit-perfect). Within the margin, so
-    // nothing moves when it comes or goes. With Settings > UI and behavior > Queue swipe on (off by default), a swipe up
+    // nothing moves when it comes or goes. With Settings > Interface and behavior > Queue swipe on (off by default), a
+    // swipe up
     // in it opens the queue
     val queueSwipe by (LocalContext.current.applicationContext as MusicApplication).preferences.queueSwipe.collectAsStateWithLifecycle(false)
     Box(
@@ -361,7 +363,7 @@ private fun ColumnScope.Controls(
 }
 
 /**
- * A swipe up opens the queue, as its button does (Settings > UI and behavior > Queue swipe, owner's request 23.12.2026).
+ * A swipe up opens the queue, as its button does (Settings > Interface and behavior > Queue swipe).
  * It never takes a swipe meant for Android: a touch counts only if it starts above the bottom edge the system keeps for
  * its own gestures (Home and recent apps; with buttons, the navigation bar) and a gap of [QUEUE_SWIPE_GAP] above that
  * edge. A swipe started a little too low then opens nothing, rather than the queue in place of Home. The queue opens once
@@ -409,7 +411,7 @@ private fun Modifier.swipeUpToQueue(onQueue: () -> Unit): Modifier {
 
 /**
  * Bit-perfect or DoP under the play button: as small as the ReplayGain line (12 sp), in the first accent with a thin
- * frame of it (owner's request 22.12.2026). A tap opens Settings > Devices, as the chip it was did.
+ * frame of it. A tap opens Settings > Output devices.
  */
 @Composable
 private fun OutputBadge(@StringRes label: Int, onClick: () -> Unit) {
@@ -456,8 +458,8 @@ private fun SeekTrack(state: SliderState, played: Color) {
 }
 
 /**
- * The seek bar as Now playing draws it, standing still at [fraction], for the preview in Settings > Theming (owner's
- * request 22.12.2026); [accentPlayed] as Color seek bar is set. Only to look at: no touch, no touch area of its own
+ * The seek bar as Now playing draws it, standing still at [fraction], for the preview in Settings > Theming;
+ * [accentPlayed] as Color seek bar is set. Only to look at: no touch, no touch area of its own
  * (just as tall as the dot), nothing for TalkBack.
  */
 @Composable
@@ -546,7 +548,8 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDuratio
 }
 
 /**
- * The file's format as text on black at [opacity] % (Settings > UI and behavior), in the first accent color; no button
+ * The file's format as text on black at [opacity] % (Settings > Interface and behavior), in the first accent colour; no
+ * button
  * (the details are in the track's menu).
  *
  * @param onPage Between cover and title or above the seek bar, where the backdrop lies on the page and not on the cover
@@ -559,7 +562,7 @@ private fun FormatLabel(details: Track, opacity: Int, scale: Float, modifier: Mo
     val ink = rememberInk(label, style)
     // Over the cover, which is dark, the chosen color. On the page the backdrop is as light or dark as its opacity
     // makes it: of the chosen color and the page's (darker on the light base) the one that stands out more from it,
-    // so on the light base the color changes with the opacity (owner's decision 21.12.2026)
+    // so on the light base the colour changes with the opacity
     val chosen = LocalAccentOnCover.current
     val page = LocalAccent.current
     val surface = MaterialTheme.colorScheme.surface

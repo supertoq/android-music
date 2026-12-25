@@ -117,7 +117,7 @@ class PlaybackService : MediaSessionService() {
         // Shuffle and repeat buttons in the notification follow the player's modes
         player.addListener(object : Player.Listener {
             // Shuffle off needs nothing more: shuffling never changes the list, so the current track is
-            // back at its own place and what followed it there comes next (owner's decision)
+            // back at its own place and what followed it there comes next
             override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
                 refreshButtons()
                 // The switch may arrive after the new queue it was meant for: shuffle that queue now
@@ -136,7 +136,7 @@ class PlaybackService : MediaSessionService() {
             }
 
             // A file whose audio no decoder on this phone takes: Media3 plays it as silence, with no error. It is
-            // skipped as a failed one (owner's decision 27.11.2026: nothing plays silently, nothing is skipped silently)
+            // skipped as a failed one (nothing plays silently, nothing is skipped silently)
             override fun onTracksChanged(tracks: Tracks) = skipIfSilent(player, tracks)
 
             // Play on a track stopped at for want of a decoder: tried again, and said again, rather than silence
@@ -314,8 +314,8 @@ class PlaybackService : MediaSessionService() {
 
     /**
      * A file whose audio no decoder on this phone takes (or that has no audio at all): Media3 plays it as silence,
-     * with no error. It is skipped as a failed one (owner's decision 27.11.2026: nothing plays silently, nothing is
-     * skipped silently). A FLAC or ALAC file always has a decoder: not taken, it is damaged (21.12.2026).
+     * with no error. It is skipped as a failed one (nothing plays silently, nothing is
+     * skipped silently). A FLAC or ALAC file always has a decoder: not taken, it is damaged.
      * Tracks.EMPTY (no groups) is a track not prepared yet.
      */
     private fun skipIfSilent(player: ExoPlayer, tracks: Tracks) {

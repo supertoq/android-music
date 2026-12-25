@@ -28,7 +28,7 @@ import io.github.supertoq.music.android.ui.welcome.PlaylistsReadyCard
 
 /**
  * No folder (any more): the first run has its own wizard (ui/welcome), so this is the plain empty
- * state with Add folder, as ComfyChair doesn't return to its wizard either. Playlists restored
+ * state with Add folder: the wizard doesn't come back. Playlists restored
  * before any folder was added wait for one (SPEC-settings-v2 §7.4).
  */
 @Composable

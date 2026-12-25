@@ -137,7 +137,7 @@ fun CrossfeedScreen(key: String, onBack: () -> Unit, topInsets: Boolean = true) 
 }
 
 /**
- * The equalizer preset of a device not playing now (owner's request 19.12.2026): the Other devices' preset, or one of
+ * The equaliser preset of a device not playing now: the Other devices' preset, or one of
  * its own from the saved presets. Its values are changed on the Equalizer page while the device plays.
  */
 @Composable
@@ -257,7 +257,7 @@ private fun deviceLines(device: Device, view: OutputsView): Pair<String, String?
             stream?.bitPerfect == false -> stringResource(R.string.desc_through_mixer)
             else -> stringResource(R.string.desc_usb_bit_perfect_on)
         }
-        // Always there, so neither connected nor not: what it is instead (owner's request 20.12.2026)
+        // Always there, so neither connected nor not: what it is instead
         device.kind == OutputKind.SPEAKER -> stringResource(R.string.label_kind_builtin)
         isCurrent -> kind ?: stringResource(R.string.state_connected)
         device.key in view.connected -> kind?.let { stringResource(R.string.desc_kind_state, it, stringResource(R.string.state_connected_lower)) } ?: stringResource(R.string.state_connected)
@@ -277,7 +277,7 @@ private fun deviceLines(device: Device, view: OutputsView): Pair<String, String?
 }
 
 /**
- * Settings › Devices (SPEC-output §4): the device music plays on, the system's output switcher, and
+ * Settings › Output devices (SPEC-output §4): the device music plays on, the system's output switcher, and
  * the other devices Music remembers. Each row opens the device's own page.
  */
 @Composable
@@ -311,7 +311,10 @@ fun OutputScreen(onBack: () -> Unit, onOpenDevice: (String) -> Unit, topInsets: 
     }
 }
 
-/** The device playing now is highlighted as a selected row; its icon in the same circle as the others' (the owner, 27.11.2026: the circle shows on the highlight, the old square box didn't). */
+/**
+ * The device playing now is highlighted as a selected row; its icon in the same circle as the others' (the circle shows
+ * on the highlight, the old square box didn't).
+ */
 @Composable
 private fun DeviceRow(device: Device, view: OutputsView, shapes: ListItemShapes, onClick: () -> Unit) {
     val isCurrent = device.key == view.current?.key
@@ -325,7 +328,8 @@ private fun DeviceRow(device: Device, view: OutputsView, shapes: ListItemShapes,
         selected = isCurrent,
         onClick = onClick,
         shapes = shapes,
-        // The highlight is the only sign of the device playing now: it keeps M3's selected colors (settingsRowColors' are the others' since 27 Nov 2026)
+        // The highlight is the only sign of the device playing now: it keeps M3's selected colours (settingsRowColors'
+        // are the others')
         colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         leadingContent = { RowIcon(outputIcon(device.kind)) },
         trailingContent = { Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) },
@@ -346,7 +350,7 @@ private fun DeviceRow(device: Device, view: OutputsView, shapes: ListItemShapes,
  * and the formats it takes; for every device its equalizer preset; Forget for one not connected.
  *
  * @param onOpenEqualizer Null: no Equalizer group – opened from the output page over now playing,
- *   whose Equalizer step already shows the preset and leads there (owner's decision 27.11.2026)
+ *   whose Equalizer step already shows the preset and leads there
  * @param messageScope outlives the page, for the snackbar with Undo
  */
 @Composable
@@ -379,7 +383,7 @@ fun DeviceScreen(
     val kind = kindLabel(device.kind)
     val state = when {
         isCurrent -> R.string.state_playing_now to R.string.state_playing_now_lower
-        // Built-in when not playing; Playing now alone when it is (owner's decision 20.12.2026)
+        // Built-in when not playing; Playing now alone when it is
         device.kind == OutputKind.SPEAKER -> R.string.label_kind_builtin to R.string.label_kind_builtin
         isConnected -> R.string.state_connected to R.string.state_connected_lower
         else -> R.string.state_not_connected to R.string.state_not_connected_lower
@@ -426,7 +430,7 @@ fun DeviceScreen(
             row { shapes ->
                 val preset = presetName(view.equalizer, view.equalizer.refFor(key))
                 val supporting = if (usb && device.bitPerfect) stringResource(R.string.desc_eq_not_applied_bit_perfect) else null
-                // The device playing now to the Equalizer page, which shows its preset; any other to its preset page (owner's request 19.12.2026)
+                // The device playing now to the Equalizer page, which shows its preset; any other to its preset page
                 SettingsNavigationRow(shapes, R.drawable.ic_equalizer, preset, supporting, onClick = if (isCurrent) onOpenEqualizer else onOpenPreset)
             }
         }

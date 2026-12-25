@@ -42,8 +42,8 @@ class ReplayGainRenderersFactory(context: Context, private val sink: ReplayGainS
         eventListener: AudioRendererEventListener,
         out: ArrayList<Renderer>,
     ) {
-        // First: ALAC goes to Music's own decoder even on phones with one of their own (owner's decision 27.11.2026,
-        // GH #8 – one decoder tested bit for bit everywhere); the track selector takes the renderer with the best support,
+        // First: ALAC goes to Music's own decoder even on phones with one of their own (GH #8 – one decoder tested bit
+        // for bit everywhere); the track selector takes the renderer with the best support,
         // and of equals (the phone's ALAC decoder handles it too) the first
         out.add(AlacRenderer(eventHandler, eventListener, sink))
         // The phone's decoders in Music's order: FLAC to Android's own first (PlatformDecoders.preferred)
@@ -128,7 +128,10 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
     /** What the equalizer applies, or null while it is off (SPEC-equalizer §11.1: after ReplayGain). */
     @Volatile var equalizer: EqSettings? = null
 
-    /** The crossfeed of the device playing now (Settings › Devices › the device): after the equalizer, stereo only. */
+    /**
+     * The crossfeed of the device playing now (Settings › Output devices › the device): after the equalizer, stereo
+     * only.
+     */
     @Volatile var crossfeed = Crossfeed.OFF
 
     /**

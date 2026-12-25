@@ -59,7 +59,9 @@ fun ConfirmDestructiveDialog(
 }
 
 /**
- * A dialog's confirming action as Android's own dialogs draw it since M3 Expressive (the owner, 27 Nov 2026: instead of text buttons): a filled pill in primary, or in error / onError for a [destructive] one. The component's default 40 dp: a dialog's buttons are not full-width ones.
+ * A dialog's confirming action as Android's own dialogs draw it since M3 Expressive (instead of text buttons): a filled
+ * pill in primary, or in error / onError for a [destructive] one. The component's default 40 dp: a dialog's buttons are
+ * not full-width ones.
  */
 @Composable
 fun DialogConfirmButton(onClick: () -> Unit, enabled: Boolean = true, destructive: Boolean = false, content: @Composable RowScope.() -> Unit) {
@@ -71,7 +73,7 @@ fun DialogConfirmButton(onClick: () -> Unit, enabled: Boolean = true, destructiv
     )
 }
 
-/** A dialog's dismissing or second action (Cancel, Copy): an outlined pill, beside [DialogConfirmButton] (the owner, 27 Nov 2026). */
+/** A dialog's dismissing or second action (Cancel, Copy): an outlined pill, beside [DialogConfirmButton]. */
 @Composable
 fun DialogDismissButton(onClick: () -> Unit, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
     OutlinedButton(onClick = onClick, enabled = enabled, content = content)
@@ -90,7 +92,7 @@ fun ConfirmDestructiveDialog(
 
 /**
  * A page's single destructive action (Remove folder, Clear queue, Restore defaults): a full-width
- * outlined button in the error color (owner's decision); it opens a [ConfirmDestructiveDialog] or
+ * outlined button in the error colour; it opens a [ConfirmDestructiveDialog] or
  * offers Undo in a snackbar.
  */
 @Composable
@@ -99,7 +101,7 @@ fun DestructiveButton(text: String, @DrawableRes icon: Int, onClick: () -> Unit,
         onClick = onClick,
         enabled = enabled,
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-        // 56 dp as the family's other full-width buttons (the owner, 27 Nov 2026): M3's default 40 dp made it much lower than them
+        // 56 dp as the family's other full-width buttons: M3's default 40 dp made it much lower than them
         modifier = modifier.fillMaxWidth().height(56.dp),
     ) {
         Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))

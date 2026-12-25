@@ -45,7 +45,7 @@ import kotlin.math.roundToInt
 import io.github.supertoq.music.android.R
 
 /**
- * A full page with one task, as ComfyChair's FormPage: a top bar (Back and title; none when
+ * A full page with one task: a top bar (Back and title; none when
  * [title] is null), content that scrolls and one full-width filled button at the bottom. The
  * first-run wizard's pages are built on it.
  *
@@ -109,7 +109,7 @@ fun FormPage(
 }
 
 /**
- * The app's mark at 144 dp, as ComfyChair's AppLogo: placed so the note's left edge lines up with
+ * The app's mark at 144 dp: placed so the note's left edge lines up with
  * text inset by [titleInset], with the empty band under the note cut off.
  */
 @Composable

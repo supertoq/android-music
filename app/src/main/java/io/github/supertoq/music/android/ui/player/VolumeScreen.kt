@@ -65,7 +65,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * The System volume page, from the output page's System volume step (owner's design, 21.12.2026). At the top a Hi-Fi
+ * The System volume page, from the output page's System volume step. At the top a Hi-Fi
  * knob that only shows the volume: its round scale lit white (black on the light base) to the step, its pointer in the
  * first accent, the step in dB on the output playing now and in percent inside it, "VOLUME" under it as on an
  * amplifier's front. Below, a long upright slider sets it, from where it is (a tap doesn't jump, so nothing gets loud
@@ -88,7 +88,7 @@ fun VolumeScreen(onBack: () -> Unit, topInsets: Boolean = true) {
         else -> stringResource(R.string.label_decibels, decibels(db)) to percent
     }
     val state = listOfNotNull(main, second.ifEmpty { null }).joinToString(", ")
-    // The page's whole height, so the slider can take what the rest leaves (owner's request: all on one screen)
+    // The page's whole height, so the slider can take what the rest leaves (all on one screen)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val room = maxHeight - PAGE_CHROME.dp
         SettingsPage(
@@ -102,7 +102,7 @@ fun VolumeScreen(onBack: () -> Unit, topInsets: Boolean = true) {
                 top = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(bottom = 20.dp)) {
                         VolumeKnob(volume, main, second, Modifier.padding(top = 8.dp))
-                        // Spaced out in capitals, as printed under an amplifier's knob (owner's choice 21.12.2026)
+                        // Spaced out in capitals, as printed under an amplifier's knob
                         Text(
                             stringResource(R.string.label_volume_panel).uppercase(),
                             style = MaterialTheme.typography.labelLarge.copy(letterSpacing = PANEL_SPACING.sp),
@@ -111,8 +111,7 @@ fun VolumeScreen(onBack: () -> Unit, topInsets: Boolean = true) {
                     }
                 },
                 slider = { VolumeSlider(volume, state) },
-                // Under the key one line in the small type of the notes; "At 0 dB nothing changes" is gone (owner's
-                // decision 23.12.2026)
+                // Under the key one line in the small type of the notes
                 bottom = {
                     if (!volume.fixed) Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         MuteKey(volume, Modifier.padding(top = 20.dp))
@@ -131,7 +130,7 @@ fun VolumeScreen(onBack: () -> Unit, topInsets: Boolean = true) {
 }
 
 /**
- * Mute as a mixing desk has it under a fader (owner's choice 21.12.2026): a key as wide as the slider, "MUTE" in
+ * Mute as a mixing desk has it under a fader: a key as wide as the slider, "MUTE" in
  * spaced capitals as "VOLUME" above, lit when on: filled in the text's color, as the accent is the pointer's alone.
  * A switch to TalkBack.
  */
@@ -149,7 +148,7 @@ private fun MuteKey(volume: MediaVolume, modifier: Modifier = Modifier) {
     ) {
         Text(
             stringResource(R.string.label_volume_mute).uppercase(),
-            // A size below "VOLUME", the key's label being the smaller part (owner's request)
+            // A size below "VOLUME", the key's label being the smaller part
             style = MaterialTheme.typography.labelMedium.copy(letterSpacing = KEY_SPACING.sp, fontWeight = FontWeight.Medium),
             color = if (on) colors.surface else colors.onSurface,
         )
@@ -312,7 +311,7 @@ private const val LONG_INNER = 100f
 private const val SHORT_INNER = 104f
 private const val SCALE_OUTER = 114f
 
-/** 61 marks, every sixth long: one each 10 %, on every phone (owner's decision: not one a step, which a volume of many steps blurred). */
+/** 61 marks, every sixth long: one each 10 %, on every phone (not one a step, which a volume of many steps blurred). */
 private const val MARKS = 61
 private const val MARK_LONG = 6
 
@@ -321,7 +320,7 @@ private const val SCALE_START = 135f
 private const val SCALE_SWEEP = 270f
 
 /**
- * The slider, upright and solid (owner's choice 21.12.2026); its length, what the screen leaves between these two, is
+ * The slider, upright and solid; its length, what the screen leaves between these two, is
  * the finger's way for the whole range.
  */
 private const val SLIDER_WIDTH = 76f

@@ -43,7 +43,7 @@ object Sections {
     }
 
     /**
-     * For lists sorted by when things were added (owner's decision): the month's full name in this
+     * For lists sorted by when things were added: the month's full name in this
      * year ("November", "Listopad"), the year before it ("2025"); [OTHER] when the time is unknown.
      */
     fun added(epochMillis: Long, locale: Locale, today: LocalDate = LocalDate.now()): String {

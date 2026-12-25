@@ -126,7 +126,7 @@ import io.github.supertoq.music.android.ui.player.decibels
  *
  * @param topInsets false over now playing, which has taken the status bar's inset already
  * @param appliesTo false when opened from a device's page, where the preset is that device's matter alone
- * @param atPreamp Opens scrolled to the pre-amp, from the Level meter's Equalizer tile (owner's request 22.12.2026)
+ * @param atPreamp Opens scrolled to the pre-amp, from the Level meter's Equalizer tile
  */
 @Composable
 fun EqualizerScreen(

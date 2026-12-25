@@ -45,16 +45,17 @@ const val LYRICS_STEP = 0.1f
 fun lyricsStep(value: Float, range: ClosedFloatingPointRange<Float>): Float =
     (Math.round(value / LYRICS_STEP) / (1f / LYRICS_STEP)).coerceIn(range)
 
-/** Settings > UI and behavior > Now playing swipe: 1 soft … 5 exact. */
+/** Settings > Interface and behavior > Now playing swipe: 1 soft … 5 exact. */
 val SHEET_FOLLOW_STEPS = 1..5
 const val SHEET_FOLLOW_DEFAULT = 3
 
-/** Settings > UI and behavior > Codec label: the opacity of the label's black backdrop, in percent. */
+/** Settings > Interface and behavior > Codec label: the opacity of the label's black backdrop, in percent. */
 val FORMAT_LABEL_OPACITY_RANGE = 0..100
 const val FORMAT_LABEL_OPACITY_DEFAULT = 72
 
 /**
- * Settings > UI and behavior > Player text size, in percent: title, artist, album and codec label together, only as far
+ * Settings > Interface and behavior > Player text size, in percent: title, artist, album and codec label together, only
+ * as far
  * as there is room below the cover (the player measures it) and never beyond the end of this range.
  */
 val PLAYER_TEXT_SCALE_RANGE = 100..130
@@ -396,7 +397,7 @@ class Preferences(private val context: Context) {
 
     private val artistsWithAlbumsKey = booleanPreferencesKey("artists_with_albums_only")
 
-    /** The Artists view lists only artists with an album of their own (owner's decision); on by default. */
+    /** The Artists view lists only artists with an album of their own; on by default. */
     val artistsWithAlbumsOnly: Flow<Boolean> = context.settings.data.map { it[artistsWithAlbumsKey] ?: true }
 
     suspend fun setArtistsWithAlbumsOnly(on: Boolean) = context.settings.edit { it[artistsWithAlbumsKey] = on }
@@ -411,7 +412,7 @@ class Preferences(private val context: Context) {
     private val manualScanKey = booleanPreferencesKey("manual_scan")
 
     /**
-     * Settings > Music folders > Manual scan only (owner's request 22.12.2026): on, opening the app doesn't look for new and
+     * Settings > Music folders > Manual scan only: on, opening the app doesn't look for new and
      * changed files, only Scan now and adding or removing a folder scan; off by default, so the app scans at each start.
      */
     val manualScan: Flow<Boolean> = context.settings.data.map { it[manualScanKey] ?: false }
@@ -516,7 +517,10 @@ class Preferences(private val context: Context) {
 
     private val seekBarAccentKey = booleanPreferencesKey("seek_bar_accent")
 
-    /** Settings > UI and behavior > Seek bar (off by default): the played part of the player's seek bar in the accent. */
+    /**
+     * Settings > Interface and behavior > Seek bar (off by default): the played part of the player's seek bar in the
+     * accent.
+     */
     val seekBarAccent: Flow<Boolean> = context.settings.data.map { prefs -> prefs[seekBarAccentKey] ?: false }
 
     suspend fun setSeekBarAccent(on: Boolean) = context.settings.edit { it[seekBarAccentKey] = on }
@@ -524,7 +528,7 @@ class Preferences(private val context: Context) {
     private val equalizerInSettingsKey = booleanPreferencesKey("equalizer_in_settings")
 
     /**
-     * Settings > UI and behavior > Visibility (off by default, owner's request 20.12.2026): the equalizer, otherwise opened
+     * Settings > Interface and behavior > Visibility (off by default): the equaliser, otherwise opened
      * from the devices, also as a row of its own under Settings > Sound.
      */
     val equalizerInSettings: Flow<Boolean> = context.settings.data.map { prefs -> prefs[equalizerInSettingsKey] ?: false }
@@ -534,7 +538,7 @@ class Preferences(private val context: Context) {
     private val pageCoversKey = booleanPreferencesKey("page_covers")
 
     /**
-     * Settings > UI and behavior > Visibility (on by default, owner's request 21.12.2026): the picture beside the name at
+     * Settings > Interface and behavior > Visibility (on by default): the picture beside the name at
      * the top of an artist's page (their own, or their newest album's cover) and of a genre's (the mixed cover).
      */
     val pageCovers: Flow<Boolean> = context.settings.data.map { prefs -> prefs[pageCoversKey] ?: true }
@@ -544,7 +548,7 @@ class Preferences(private val context: Context) {
     private val volumeSliderKey = stringPreferencesKey("volume_slider")
 
     /**
-     * Settings > UI and behavior > Volume slider (owner's request 22.12.2026): how the volume slider in Now playing
+     * Settings > Interface and behavior > Volume slider: how the volume slider in Now playing
      * looks; the capsule until another is chosen, and for a name this version doesn't know.
      */
     val volumeSlider: Flow<VolumeSliderStyle> = context.settings.data.map { prefs ->
@@ -556,7 +560,7 @@ class Preferences(private val context: Context) {
     private val coverStarKey = booleanPreferencesKey("cover_star")
 
     /**
-     * Settings > UI and behavior > Visibility (on by default, owner's request 22.12.2026): the star at the bottom end of
+     * Settings > Interface and behavior > Visibility (on by default): the star at the bottom end of
      * the cover in Now playing. Starring stays in its three-dot menu either way.
      */
     val coverStar: Flow<Boolean> = context.settings.data.map { prefs -> prefs[coverStarKey] ?: true }
@@ -566,7 +570,7 @@ class Preferences(private val context: Context) {
     private val volumeTicksKey = booleanPreferencesKey("volume_ticks")
 
     /**
-     * Settings > UI and behavior > Volume slider > Ticks on each mark (off by default, owner's request 23.12.2026): a
+     * Settings > Interface and behavior > Volume slider > Ticks on each mark (off by default): a
      * short tick as the volume slider in Now playing passes a mark of Scale or a segment of Segments. Capsule has none,
      * and the System volume page's slider ticks either way.
      */
@@ -577,7 +581,7 @@ class Preferences(private val context: Context) {
     private val queueSwipeKey = booleanPreferencesKey("queue_swipe")
 
     /**
-     * Settings > UI and behavior > Queue swipe (off by default, owner's request 23.12.2026): a swipe up in the room under
+     * Settings > Interface and behavior > Queue swipe (off by default): a swipe up in the room under
      * the play button in Now playing opens the queue, as its button does.
      */
     val queueSwipe: Flow<Boolean> = context.settings.data.map { prefs -> prefs[queueSwipeKey] ?: false }

@@ -2,7 +2,7 @@ package io.github.supertoq.music.android.library
 
 /**
  * Bytes as lower-case hex, two digits each: what `"%02x".format` gave for every byte, without a format call per byte, the
- * dearest part of the key of every cover shown (owner's request 22.12.2026). The cover thumbnails' file names are made
+ * dearest part of the key of every cover shown. The cover thumbnails' file names are made
  * with it (CoverCache), so it must give exactly that.
  */
 internal object Hex {

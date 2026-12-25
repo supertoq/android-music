@@ -14,7 +14,7 @@ import org.junit.Test
  * SHA-256 of ffmpeg's own decode of each (gen.sh makes both). Covers 16 and 24 bits, mono, pairs with and without
  * mid/side mixing, every channel layout (4.0 as seven channels), prediction orders 1–8, 14, 22–30, bytes shifted,
  * uncompressed frames, silence and a short last frame. 20 and 32 bits have no file: ffmpeg's encoder writes neither
- * (a review fuzzed them against ffmpeg's decoder on 27.11.2026).
+ * (a review fuzzed them against ffmpeg's decoder).
  */
 class AlacDecoderTest {
     private class Vector(val name: String, val bits: Int, val rate: Int, val channels: Int, val frames: Int, val sha256: String)

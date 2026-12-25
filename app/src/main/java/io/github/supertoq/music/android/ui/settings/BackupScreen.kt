@@ -64,7 +64,7 @@ import io.github.supertoq.music.android.ui.library.reportFailure
 /** The picker's types for a backup: JSON plus what files often arrive as. */
 val BACKUP_MIME_TYPES = arrayOf("application/json", "application/octet-stream", "text/plain")
 
-/** "music_backup_20261109_142005.json", as ComfyChair names its backups. */
+/** The backup's file name: "music_backup_20261109_142005.json". */
 fun backupFileName(): String = "music_backup_${SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())}.json"
 
 /** The play counts' own file (Play counts › Save). */
@@ -82,9 +82,9 @@ fun backupDate(context: Context, iso: String): String =
     runCatching { backupDate(context, Instant.parse(iso).toEpochMilli()) }.getOrDefault(iso)
 
 /**
- * Settings › Backup and restore (SPEC-settings-v2 §7.1, as ComfyChair's page): what a backup holds,
+ * Settings › Backup and restore (SPEC-settings-v2 §7.1): what a backup holds,
  * Create backup and Restore from backup, and that folder access can't be kept (a note under the
- * group, as About's privacy note – owner's decision). Restore checks the
+ * group, as About's privacy note). Restore checks the
  * picked file, then asks (§7.3); errors come as a snackbar with Show (§7.5).
  */
 @Composable

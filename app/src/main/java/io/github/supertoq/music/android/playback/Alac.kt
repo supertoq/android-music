@@ -9,7 +9,7 @@ package io.github.supertoq.music.android.playback
 import java.nio.ByteBuffer
 
 /**
- * Apple Lossless (ALAC), decoded by Music itself (owner's decision 27.11.2026, GH #8): Android has no ALAC
+ * Apple Lossless (ALAC), decoded by Music itself (GH #8): Android has no ALAC
  * decoder of its own – only some makers add one – and without one Media3 plays the file as silence. Follows
  * Apple's reference decoder (Apache License 2.0, listed in Settings › About › Licenses), pure Kotlin,
  * JVM-tested bit for bit against ffmpeg's decoder.

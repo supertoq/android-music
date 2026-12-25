@@ -49,12 +49,12 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /**
- * The artist's own picture large, over everything (owner's request 23.12.2026): the square the circle shows, cropped as
+ * The artist's own picture large, over everything: the square the circle shows, cropped as
  * everywhere, as wide as the display less a margin on each side, at most [PREVIEW_MAX] (tablets), and never taller than
  * the room between the system bars. It zooms out of the circle it was tapped on, [from] on the screen, and back into it
  * when closed; only the layer moves, nothing is drawn anew. The dialog's window has no animation of its own and the
- * circle is found on the screen, not in a window, so the picture ends exactly in the circle (owner's report 23.12.2026:
- * it twitched there). A tap anywhere, the picture too, or Back closes it. The
+ * circle is found on the screen, not in a window, so the picture ends exactly in the circle. A tap anywhere, the
+ * picture too, or Back closes it. The
  * circle's [small] picture stands in until the larger one is there (the size Now playing's cover has).
  */
 @Composable
@@ -120,7 +120,7 @@ fun ArtistPicturePreview(artist: Artist, small: ImageBitmap, from: Rect, onClose
                         translationX = (circle.center.x - (left + side / 2f)) * (1f - p)
                         translationY = (circle.center.y - (upper + side / 2f)) * (1f - p)
                         // Faded in out of the circle and out again into it, which shows the picture itself: nothing
-                        // to line up at the end (owner's request 23.12.2026)
+                        // to line up at the end
                         alpha = (p / FADE_SHARE).coerceIn(0f, 1f)
                         // From the circle to a square with slightly rounded corners
                         shape = RoundedCornerShape(percent = (50f + (CORNER_PERCENT - 50f) * p).roundToInt())

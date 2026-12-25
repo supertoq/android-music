@@ -85,7 +85,7 @@ fun ListHeader(count: String, modifier: Modifier = Modifier, sort: (@Composable 
 fun sectionLabel(label: String): String = if (label == Sections.VARIOUS) stringResource(R.string.label_various_artists) else label
 
 /**
- * The header before a section of a Library list (owner's decision, 22.11.2026): primary, title-large
+ * The header before a section of a Library list: primary, title-large
  * – larger than the names under it (title-small, as Contacts' letters, read smaller than an album's
  * title) –, 16 dp above and 8 below; [modifier] places it in its list.
  */
@@ -131,7 +131,7 @@ fun trackLine(track: LibraryTrack): String? =
  * Tracks with count, sort chip and fast scroller: the Tracks view (hidden for now) and No artist.
  *
  * @param headers Section headers between the groups: the Tracks view has them, No artist doesn't
- * @param sortable The sort chip; No artist hides it (owner's request 23.12.2026): its tracks mostly have no tags to sort by
+ * @param sortable The sort chip; No artist hides it: its tracks mostly have no tags to sort by
  */
 @Composable
 fun TrackList(
@@ -192,7 +192,7 @@ fun ArtistRow(artist: Artist, avatarSize: Int = 48, onClick: () -> Unit) {
     }
 }
 
-/** "No artist": a file symbol where an artist has their picture (owner's choice 23.12.2026). */
+/** "No artist": a file symbol where an artist has their picture. */
 @Composable
 private fun NoArtistAvatar(size: Int) {
     Box(Modifier.size(size.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
@@ -219,8 +219,8 @@ fun ArtistAvatar(artist: Artist, size: Int, onOpen: ((ImageBitmap, Rect) -> Unit
     val own = picture
     val avatar = artist.avatar
     if (own != null) {
-        // Where [onOpen] is given (the artist page's header), a tap shows the picture large, zooming out of the circle
-        // (owner's request 23.12.2026); never on the album cover in its place
+        // Where [onOpen] is given (the artist page's header), a tap shows the picture large, zooming out of the circle;
+        // never on the album cover in its place
         val bounds = remember { arrayOfNulls<Rect>(1) }
         val open = onOpen?.let { open ->
             Modifier

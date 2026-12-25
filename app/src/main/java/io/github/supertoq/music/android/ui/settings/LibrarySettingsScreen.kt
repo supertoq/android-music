@@ -117,7 +117,7 @@ fun LibrarySettingsScreen(viewModel: LibraryViewModel, onBack: () -> Unit, onOpe
                         onClick = { choosingSkip = true },
                     )
                 }
-                // Below Skip short files, in its style (owner's request 22.12.2026): switched on by whoever wants no scan
+                // Below Skip short files, in its style: switched on by whoever wants no scan
                 // at start; then only Scan now and adding or removing a folder scan
                 row { shapes ->
                     SegmentedListItem(
@@ -133,7 +133,7 @@ fun LibrarySettingsScreen(viewModel: LibraryViewModel, onBack: () -> Unit, onOpe
                     }
                 }
             }
-            // Always shown, naming the switch it is about (owner's choice 23.12.2026)
+            // Always shown, naming the switch it is about
             SettingsNote(stringResource(R.string.msg_manual_scan_only))
         }
     }

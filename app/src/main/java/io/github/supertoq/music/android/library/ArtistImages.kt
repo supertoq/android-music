@@ -25,7 +25,7 @@ import io.github.supertoq.music.android.data.TrackDao
  * nothing) is kept in the library's database (artist_image), so a restart shows it at once; an entry is looked at again
  * after Settings > Music folders > Scan now and at least once a day, when the artist is shown, so a picture added or
  * replaced later comes up. Within a run the answer is kept in memory by the same rules, so a row scrolled into view
- * again doesn't ask the database (owner's request 22.12.2026).
+ * again doesn't ask the database.
  */
 object ArtistImages {
     private val EXTENSIONS = listOf("png", "jpg", "jpeg", "webp")

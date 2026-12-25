@@ -7,7 +7,7 @@ import androidx.media3.session.SessionCommand
 
 /**
  * A track the service couldn't play and skipped (or stopped at): sent to Music's own controller, which
- * shows it as a snackbar while the app is on screen (owner's decision 27.11.2026: nothing is skipped
+ * shows it as a snackbar while the app is on screen (nothing is skipped
  * silently). [title] is the item's title; [format] the codec's name when the phone has no decoder for it.
  */
 data class PlaybackProblem(val kind: Kind, val title: String?, val format: String? = null) {
@@ -79,7 +79,7 @@ data class PlaybackProblem(val kind: Kind, val title: String?, val format: Strin
 
         /**
          * [kindOf], and a FLAC or ALAC file ([mimeType] its audio's) that won't decode is damaged: Music always has a
-         * decoder for them (owner's decision 21.12.2026, as HKr's Music since), so it is no format the phone lacks.
+         * decoder for them (as in HKr's Music), so it is no format the phone lacks.
          */
         fun kindOf(errorCode: Int, mimeType: String?): Kind =
             kindOf(errorCode).let { if (it == Kind.NO_DECODER && alwaysDecodable(mimeType)) Kind.DAMAGED else it }

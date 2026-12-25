@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Settings > Playback: the tape sign of cassette decks, Material Symbols Rounded "voicemail", 24 px, at 110 % so it weighs as
-     much as its neighbours (owner's request 22.12.2026). The speaker stays where the volume is meant. -->
+     much as its neighbours. The speaker stays where the volume is meant. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

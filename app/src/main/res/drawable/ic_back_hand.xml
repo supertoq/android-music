@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings > Music folders > Manual scan: Material Symbols Rounded "back_hand", 24 px, a hand for scanning by hand
-     (owner's request 22.12.2026). -->
+<!-- Settings > Music folders > Manual scan only: Material Symbols Rounded "back_hand", 24 px, a hand for scanning by
+     hand. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

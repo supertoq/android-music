@@ -96,7 +96,7 @@ internal fun FileAndFormatGroups(shown: Track, viewModel: PlayerViewModel) {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
     // The file's name first, so it is clear at once which file it is, then where it lies, from the storage on; the folder
-    // chosen in Music folders is part of that path (owner's request 25.12.2026)
+    // chosen in Music folders is part of that path
     val path = remember(shown.folderUri, shown.relativePath, folder) { filePath(context, shown.folderUri, shown.relativePath, folder) }
     SettingsGroup(stringResource(R.string.title_details_file)) {
         detail(R.string.label_details_file_name, shown.relativePath.substringAfterLast('/'))

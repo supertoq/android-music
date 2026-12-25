@@ -105,8 +105,8 @@ enum class LibraryView(val label: Int, val icon: Int, val selectedIcon: Int, val
     GENRES(R.string.label_view_genres, R.drawable.ic_genres, R.drawable.ic_genres_filled),
 
     /**
-     * Kept with everything it has (its sorts, Most played among them), but not shown for now (owner's decision,
-     * 21.12.2026): Genres took its place, in the Library's switch and in Settings > Library views.
+     * Kept with everything it has (its sorts, Most played among them), but not shown for now: Genres took its place, in
+     * the Library's switch and in Settings > Library views.
      */
     TRACKS(R.string.label_view_tracks, R.drawable.ic_music_note, R.drawable.ic_music_note_filled, shown = false),
     ARTISTS(R.string.label_view_artists, R.drawable.ic_person, R.drawable.ic_person_filled),
@@ -353,7 +353,7 @@ private fun ArtistsView(viewModel: BrowseViewModel, state: LazyListState, onOpen
 }
 
 /**
- * The Genres view (owner's request, 21.12.2026): the genres by name, the tracks without a genre last; the count leaves
+ * The Genres view: the genres by name, the tracks without a genre last; the count leaves
  * those out, as they are no genre.
  */
 @Composable

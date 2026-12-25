@@ -87,13 +87,13 @@ import io.github.supertoq.music.android.ui.theme.LocalAccent
 /**
  * Output details (SPEC-output-and-grid §A4–§A6): the path of the sound from the file to the device
  * in three steps – File, Processing, Output device – then the system's output switcher. A page over now
- * playing, as the equalizer's (owner's decision 23.11.2026, over the SPEC's sheet), with the device
+ * playing, as the equaliser's (over the SPEC's sheet), with the device
  * playing now under the title. Follows a new
- * track and a new device while open (paused, the last stream, without a line saying so – owner's
- * decision); color marks what changes the sound (§A5.2).
+ * track and a new device while open (paused, the last stream, without a line saying so); colour marks what changes the
+ * sound (§A5.2).
  *
  * @param details Null with an empty queue: only the device and the switcher show
- * @param onOpenDevice A USB device's page in Settings > Devices, by its key (without its Equalizer group)
+ * @param onOpenDevice A USB device's page in Settings > Output devices, by its key (without its Equalizer group)
  */
 @Composable
 fun OutputPathScreen(
@@ -151,7 +151,7 @@ fun OutputPathScreen(
                     SettingsGroup {
                         row { shapes ->
                             // The codec in the first accent, as the codec label has it; below it, how the file becomes samples, in
-                            // place of Track details' decoder switch (owner's decision 20.12.2026). Leads to the File page
+                            // place of Track details' decoder switch. Leads to the File page
                             val dop = path.dsd is SoundPath.Dsd.AsDop
                             val method = decodingMethod(details, dop, decoding)
                             SegmentedListItem(
@@ -202,8 +202,8 @@ fun OutputPathScreen(
                             val text = stringResource(if (path.route is SoundPath.Route.Mixer) R.string.label_level_before_volume else R.string.label_level_as_file)
                             LevelStage(shapes, text, level.floatValue, meterColors) { onOpenLevel(path.route !is SoundPath.Route.Mixer) }
                         }
-                        // The system volume in dB on the output playing now, then as the Now playing bar has it (owner's request
-                        // 21.12.2026); followed live, keys and other apps included
+                        // The system volume in dB on the output playing now, then as the Now playing bar has it;
+                        // followed live, keys and other apps included
                         row { shapes ->
                             val text = when {
                                 path.volume == SoundPath.Volume.DEVICE -> stringResource(R.string.label_skipped_bit_perfect)
@@ -225,7 +225,7 @@ fun OutputPathScreen(
             if (output != null) {
                 Step(outputIcon(output.kind), stringResource(R.string.title_step_output_device), NodeLook.END, last = true) {
                     SettingsGroup {
-                        // Only a USB device's page has more to show here – the bit-perfect switch and formats (owner's decision 27.11.2026)
+                        // Only a USB device's page has more to show here – the bit-perfect switch and formats
                         val usb = output.kind == OutputKind.USB
                         row { shapes ->
                             SegmentedListItem(
@@ -235,14 +235,14 @@ fun OutputPathScreen(
                                 trailingContent = if (usb) ({ Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) }) else null,
                                 supportingContent = path?.let { { Text(routeText(output, it.route)) } },
                             ) {
-                                // The device in the plain text colour, white on dark (owner's decision 19.12.2026)
+                                // The device in the plain text colour, white on dark
                                 Text(outputName(output))
                             }
                         }
                     }
                     if (path != null && path.route is SoundPath.Route.Mixer) {
                         val note = listOfNotNull(path.why?.let { whyText(it) }, stringResource(R.string.msg_system_may_convert)).joinToString(" ")
-                        // In the small type of the notes (owner's request 23.12.2026)
+                        // In the small type of the notes
                         Text(
                             note,
                             style = MaterialTheme.typography.bodySmall,
@@ -318,7 +318,7 @@ private fun Node(@DrawableRes icon: Int, look: NodeLook) {
 
 /**
  * A stage of In Music: its icon colored when it changes the sound (§A5.2), its name and state. With
- * [onClick] it leads to the stage's settings, with a chevron as the device's row (owner's decision 27.11.2026).
+ * [onClick] it leads to the stage's settings, with a chevron as the device's row.
  */
 @Composable
 private fun Stage(shapes: ListItemShapes, @DrawableRes icon: Int, name: String, state: String, changes: Boolean, onClick: (() -> Unit)? = null) {
@@ -339,7 +339,7 @@ private fun Stage(shapes: ListItemShapes, @DrawableRes icon: Int, name: String, 
 /**
  * The Level meter step: the meter itself in the circle, in place of an icon, lying as the bars of the Level meter page do,
  * inside a frame it fills. The circle stays neutral, as it doesn't change the sound, and the moving meter tells it isn't
- * off (owner's choice 19.12.2026). Leads to the Level meter page, with left and right and the peaks held.
+ * off. Leads to the Level meter page, with left and right and the peaks held.
  */
 @Composable
 private fun LevelStage(shapes: ListItemShapes, state: String, level: Float, colors: MeterColors, onClick: () -> Unit) {
@@ -349,7 +349,7 @@ private fun LevelStage(shapes: ListItemShapes, state: String, level: Float, colo
         colors = settingsRowColors(),
         leadingContent = {
             Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
-                // The bar in the middle of the circle, its frame round it (owner's request 20.12.2026, to try out)
+                // The bar in the middle of the circle, its frame round it (to try out)
                 Box(Modifier.size(width = METER_BOX_WIDTH, height = METER_BOX_HEIGHT).drawBehind { drawLevelMeter(level, colors) })
             }
         },
@@ -362,7 +362,7 @@ private fun LevelStage(shapes: ListItemShapes, state: String, level: Float, colo
 
 @Composable
 private fun IconBox(@DrawableRes icon: Int, container: Color, content: Color) {
-    // A circle as the rows' RowIcon (the owner, 27 Nov 2026); its colors say whether the stage changes the sound
+    // A circle as the rows' RowIcon; its colours say whether the stage changes the sound
     Box(Modifier.size(40.dp).clip(CircleShape).background(container), contentAlignment = Alignment.Center) {
         Icon(painterResource(icon), contentDescription = null, tint = content)
     }
@@ -377,7 +377,7 @@ private fun fileText(details: Track): String {
 }
 
 /**
- * How the file becomes samples (owner's request 20.12.2026), for the File step and the File page: the decoder's name as
+ * How the file becomes samples, for the File step and the File page: the decoder's name as
  * the phone (or Music) calls it, or what Music does itself – reads PCM as it is, turns DSD into PCM, or hands DSD on as
  * DoP ([dop]). Null until a stream reached Music's audio path, but for DSD, whose method the settings tell. What last
  * reached the audio path: with gapless playback, the next track's already, at the very end of one.
@@ -482,12 +482,12 @@ private fun rememberOutputLevel(): MutableFloatState {
     return level
 }
 
-/** The meter's size in the Level meter step's circle (40 dp): lying (owner's request 20.12.2026), clear of the round edge. */
+/** The meter's size in the Level meter step's circle (40 dp): lying, clear of the round edge. */
 private val METER_LENGTH = 24.dp
 private val METER_THICKNESS = 5.dp
 
 /**
- * The frame the bar fills, in place of an empty track (owner's request 20.12.2026, to try out): how far it stands from
+ * The frame the bar fills, in place of an empty track (to try out): how far it stands from
  * the bar, how thick its line is and how round the corners of the U are.
  */
 private val FRAME_GAP = 1.5.dp
@@ -496,7 +496,7 @@ private val FRAME_CORNER = 3.dp
 
 /**
  * The frame's form: open at the top like a U (false), or closed round the bar (true). The U was tried first, now the
- * closed one (owner's decision 20.12.2026).
+ * closed one.
  */
 private val FRAME_CLOSED = true
 
@@ -510,7 +510,7 @@ private val METER_BOX_HEIGHT = METER_THICKNESS + (FRAME_GAP + FRAME_WIDTH) * 2
  * room the level can fill.
  */
 private fun DrawScope.drawLevelMeter(level: Float, colors: MeterColors) {
-    // White on a dark background, as the fill (owner's request 20.12.2026); the timeline's grey before
+    // White on a dark background, as the fill; the timeline's grey before
     val frameColor = colors.fill
     val frameWidth = FRAME_WIDTH.toPx()
     val inset = frameWidth + FRAME_GAP.toPx()

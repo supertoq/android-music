@@ -130,7 +130,7 @@ private fun Header(album: Album, onOpenArtist: (String) -> Unit) {
                     modifier = Modifier.clickable { onOpenArtist(album.shownArtists.first()) },
                 )
             }
-            // The year on its own line, then the tracks with their length in brackets (owner's decision)
+            // The year on its own line, then the tracks with their length in brackets
             album.year?.let { Text(it.toString(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             val count = pluralStringResource(R.plurals.label_track_count, album.tracks.size, formatCount(album.tracks.size))
             val length = albumDuration(album.durationMs)

@@ -7,7 +7,7 @@ import androidx.media3.common.util.UnstableApi
 
 /**
  * The session's player: the ExoPlayer, except that with repeat one the queue is just the current
- * track (owner's decision), so Next and Previous – from the notification, a headset, the lock
+ * track, so Next and Previous – from the notification, a headset, the lock
  * screen – start it again instead of moving on. Media3's own repeat one only repeats at the end.
  */
 @OptIn(UnstableApi::class)

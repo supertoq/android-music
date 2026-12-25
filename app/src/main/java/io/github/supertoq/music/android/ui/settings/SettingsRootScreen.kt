@@ -20,7 +20,8 @@ import io.github.supertoq.music.android.ui.theme.AppBase
 import io.github.supertoq.music.android.ui.theme.AppearanceSettings
 
 /**
- * The Settings root, grouped as ComfyChair's: Library (music folders, views), Sound, App (language), Data (backup, reset), then About on its own.
+ * The Settings root, grouped: Library (music folders, views), Sound, App (language), Data (backup, reset), then About
+ * on its own.
  */
 @Composable
 fun SettingsRootScreen(
@@ -76,7 +77,7 @@ fun SettingsRootScreen(
                     onClick = onOpenPlayback,
                 )
             }
-            // Only when switched on in UI and behavior > Visibility (owner's request 20.12.2026): otherwise the equalizer is
+            // Only when switched on in Interface and behavior > Visibility: otherwise the equaliser is
             // opened from the devices
             if (equalizerInSettings) row { shapes ->
                 SettingsNavigationRow(shapes, R.drawable.ic_equalizer, stringResource(R.string.title_equalizer), equalizerSummary(equalizer, bitPerfectActive), onClick = onOpenEqualizer)
@@ -92,7 +93,6 @@ fun SettingsRootScreen(
         SettingsGroup(stringResource(R.string.title_settings_group_app)) {
             row { shapes ->
                 // What is set now, as Playback and Output devices show theirs: the base and the first accent's name
-                // (owner's request 25.12.2026)
                 val base = stringResource(if (appearance.base == AppBase.LIGHT) R.string.label_base_light else R.string.label_base_dark)
                 val theming = stringResource(R.string.label_settings_theming_value, base, stringResource(accentNameOf(appearance.accent1)))
                 SettingsNavigationRow(shapes, R.drawable.ic_palette, stringResource(R.string.title_settings_appearance), theming, onClick = onOpenAppearance)

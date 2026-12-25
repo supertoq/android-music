@@ -30,7 +30,7 @@ data class Artist(
         return ownTracks + appears + tracks.filter { it.documentUri !in listed }
     }
 
-    /** The tracks without an artist ([Artists.NONE]), shown as "No artist" (owner's request 23.12.2026). */
+    /** The tracks without an artist ([Artists.NONE]), shown as "No artist". */
     val isNone: Boolean get() = key == Artists.NONE
 
     /** This artist's tracks on [album], in the album's order. */
@@ -45,7 +45,7 @@ object Artists {
 
     /**
      * Whether [track] has no artist at all, neither its own nor an album artist: then no artist leads to it, and it
-     * stands under "No artist" at the end of the Artists view with All artists on (owner's decision 23.12.2026).
+     * stands under "No artist" at the end of the Artists view with All artists on.
      */
     fun hasNone(track: LibraryTrack): Boolean = track.artists.all { it.isBlank() } && track.albumArtists.all { it.isBlank() }
 

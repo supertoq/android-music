@@ -5,7 +5,7 @@ import java.text.Collator
 import java.util.Locale
 import io.github.supertoq.music.android.data.LibraryTrack
 
-/** The Tracks sorts; Most played last (owner's decision), Title the default. */
+/** The Tracks sorts; Most played last, Title the default. */
 enum class TrackSort { TITLE, ARTIST, ALBUM, RECENTLY_ADDED, MOST_PLAYED }
 
 /**
@@ -49,7 +49,7 @@ object Tracks {
                 TrackSort.ARTIST -> Sections.letter(artistKey(track), locale)
                 TrackSort.ALBUM -> Sections.letter(albumKey(track), locale)
                 TrackSort.RECENTLY_ADDED -> Sections.added(track.lastModified, locale)
-                // Counts aren't shown anywhere (owner's decision), so the scroller has no labels to give: no bubble
+                // Counts aren't shown anywhere, so the scroller has no labels to give: no bubble
                 TrackSort.MOST_PLAYED -> ""
             }
         }

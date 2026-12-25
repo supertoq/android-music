@@ -59,7 +59,7 @@ android {
     androidResources {
         generateLocaleConfig = true
         // Libraries' translations limited to the app's languages; British English needs its own entry, "en" alone
-        // leaves values-en-rGB out of the build (owner's report 25.12.2026)
+        // leaves values-en-rGB out of the build
         localeFilters += listOf("en", "en-rGB", "pl")
     }
     // F-Droid: no dependency metadata blob in the APK
@@ -113,7 +113,7 @@ dependencies {
 /**
  * Copies this version's F-Droid changelogs (metadata/<locale>/changelogs/<versionCode>.txt, English and any
  * translations written for the release) into the app's assets as whats_new/<locale>.txt, for the What's new page.
- * Without an English one, the app shows no What's new. As in ComfyChair.
+ * Without an English one, the app shows no What's new.
  */
 abstract class WhatsNewAssetTask : DefaultTask() {
     @get:InputFiles

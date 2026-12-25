@@ -100,7 +100,7 @@ import io.github.supertoq.music.android.ui.components.ThickTrack
 
 /**
  * The colors on offer for Accent Color, drawn as they are on either base, with the names the Theming row in Settings
- * shows (owner's request 25.12.2026).
+ * shows.
  */
 private val NAMED_SWATCHES = listOf(
     AccentColor to R.string.label_color_orange,
@@ -128,7 +128,7 @@ private const val SWATCHES_PER_ROW = 5
 
 /**
  * Settings > Theming: the base (dark or light), the launcher icon, the two accents with a preview, and a way back to their defaults.
- * (Settings > UI and behavior, below, shares this file's cards.)
+ * (Settings > Interface and behavior, below, shares this file's cards.)
  */
 @Composable
 fun AppearanceScreen(onBack: () -> Unit) {
@@ -165,8 +165,7 @@ fun AppearanceScreen(onBack: () -> Unit) {
             SettingsNote(stringResource(R.string.desc_appearance_icon), modifier = Modifier.padding(top = 8.dp))
         }
         Preview(formatOpacity, seekBarAccent)
-        // Right under the preview, whose seek bar follows it; moved here from UI and behavior, without a group title
-        // (owner's request 23.12.2026)
+        // Right under the preview, whose seek bar follows it, without a group title
         Column(Modifier.padding(top = 8.dp)) {
             ColorSection(title = null, description = null) {
                 CardSwitchRow(stringResource(R.string.label_seek_bar_accent), checked = seekBarAccent, onChange = { on -> scope.launch { preferences.setSeekBarAccent(on) } })
@@ -208,7 +207,8 @@ fun AppearanceScreen(onBack: () -> Unit) {
 }
 
 /**
- * Settings > UI and behavior: the player's text size, where the codec label stands, how the volume slider looks and
+ * Settings > Interface and behavior: the player's text size, where the codec label stands, how the volume slider looks
+ * and
  * how the Now playing sheet follows the finger (the seek bar's color is under Theming now), then Visibility: what shows in the app, the star button on
  * the cover among it. The player's settings on the same cards as Theming, the volume slider and Visibility as rows like
  * Playback's.
@@ -231,7 +231,7 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
     SettingsPage(title = stringResource(R.string.title_settings_display_behavior), onBack = onBack) {
         // The player's groups first: the size of its text, then its parts in the order they stand from top to bottom:
         // the codec label, the volume slider; then the queue swipe and how the sheet follows the finger, and Visibility,
-        // what is shown or not, last (owner's decision 22.12.2026). Each title stands above its card, like a group's.
+        // what is shown or not, last. Each title stands above its card, like a group's.
         // Title, artist, album and codec label together, only as far as the player measured room below the cover
         Column {
             SettingsGroupHeader(stringResource(R.string.title_player_text_size))
@@ -261,7 +261,7 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                         FormatLabelPosition.OFF to R.string.label_format_off,
                         FormatLabelPosition.COVER to R.string.label_format_on_cover,
                         FormatLabelPosition.ABOVE_TITLE to R.string.label_format_above_title,
-                        // Above the seek bar is hidden for now (owner's decision 24.12.2026); Now playing still draws it
+                        // Above the seek bar is hidden for now; Now playing still draws it
                         // where it was chosen before. Back with: FormatLabelPosition.ABOVE_SEEK_BAR to R.string.label_format_above_seek_bar
                     ).forEach { (position, label) ->
                         CardRadioRow(stringResource(label), selected = formatPosition == position, onSelect = {
@@ -275,7 +275,7 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
-            // Under the group, small (owner's request 23.12.2026)
+            // Under the group, small
             SettingsNote(stringResource(R.string.desc_format_label), modifier = Modifier.padding(top = 8.dp))
         }
         // How the volume slider in Now playing looks, each choice with a small picture of it; rows as in Playback
@@ -299,7 +299,7 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                         }
                     }
                 }
-                // Under the styles, off by default (owner's request 23.12.2026); Capsule has no marks, so it never ticks
+                // Under the styles, off by default; Capsule has no marks, so it never ticks
                 row { shapes ->
                     SegmentedListItem(
                         checked = volumeTicks,
@@ -313,7 +313,7 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                 }
             }
         }
-        // A swipe up under the play button in Now playing opens the queue (off by default, owner's request 23.12.2026)
+        // A swipe up under the play button in Now playing opens the queue (off by default)
         Column(Modifier.padding(top = 16.dp)) {
             SettingsGroup(stringResource(R.string.title_queue_swipe)) {
                 row { shapes ->
@@ -332,10 +332,10 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                 SheetFollowSlider(sheetFollow, label = stringResource(R.string.title_sheet_follow), onChange = { scope.launch { preferences.setSheetFollow(it) } })
             }
         }
-        // What shows in the app, each switched on or off here (owner's request 20.12.2026), in this order (22.12.2026): the
+        // What shows in the app, each switched on or off here, in this order: the
         // star button on the cover in Now playing (starring stays in its three-dot menu), the pictures at the top of
         // artist and genre pages, the equalizer's own row under Settings > Sound. Last, after the player's groups. A
-        // group's rows as in Playback, each with its description (21.12.2026)
+        // group's rows as in Playback, each with its description
         Column(Modifier.padding(top = 16.dp, bottom = 24.dp)) {
             SettingsGroup(stringResource(R.string.title_visibility)) {
                 row { shapes ->
@@ -445,7 +445,7 @@ private fun CardSwitchRow(text: String, checked: Boolean, onChange: (Boolean) ->
         Modifier.fillMaxWidth().toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // In the text color, white on dark (owner's request 23.12.2026)
+        // In the text colour, white on dark
         Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f).padding(end = 16.dp))
         Switch(checked = checked, onCheckedChange = null)
     }
@@ -489,8 +489,7 @@ private fun CardRadioRow(label: String, selected: Boolean, onSelect: () -> Unit)
 
 /**
  * Samples of what the accents color: the format label over a cover, the seek bar (its played part in the accent only
- * where Color seek bar under it says so, owner's request 22.12.2026), a stage that changes the sound. The progress bar that
- * stood here is gone (owner's request 23.12.2026).
+ * where Color seek bar under it says so), a stage that changes the sound.
  */
 @Composable
 private fun Preview(formatOpacity: Int, seekBarAccent: Boolean) {
@@ -505,7 +504,7 @@ private fun Preview(formatOpacity: Int, seekBarAccent: Boolean) {
     SettingsGroupHeader(stringResource(R.string.title_appearance_preview))
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            // On black as opaque as set in UI and behavior, as over the cover
+            // On black as opaque as set in Interface and behavior, as over the cover
             Box(Modifier.clip(RoundedCornerShape(4.dp)).background(Color.Black.copy(alpha = formatOpacity / 100f)).padding(horizontal = 6.dp, vertical = 2.dp)) {
                 Text(stringResource(R.string.label_preview_format), color = LocalAccentOnCover.current, style = MaterialTheme.typography.labelLarge)
             }

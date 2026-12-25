@@ -91,7 +91,7 @@ internal class AlacMediaDecoder(val config: AlacConfig, maxInputSize: Int) :
     }
 
     // HKr's own decoder, under the name he gave it (sh.hnet.music.alac), as Android names its decoders: kept apart from
-    // one built here later (owner's decision 20.12.2026)
+    // one built here later
     override fun getName() = "sh.hnet.music.alac.decoder"
 
     override fun createInputBuffer() = DecoderInputBuffer(DecoderInputBuffer.BUFFER_REPLACEMENT_MODE_NORMAL)

@@ -13,7 +13,7 @@ import io.github.supertoq.music.android.ui.components.SettingsNote
 import io.github.supertoq.music.android.ui.components.SettingsPage
 
 /**
- * The File page over now playing, from the Output page's File step (owner's request 20.12.2026). Not final: what it
+ * The File page over now playing, from the Output page's File step. Not final: what it
  * shows is to be looked at again. For now the file and its format, as Track details has them, and how Music turns it
  * into samples, which Track details showed behind a switch until then.
  *

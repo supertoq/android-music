@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lyrics (Settings, the player's three-dot menu): Material Symbols Rounded "chat", 24 px, unfilled like its neighbours.
      Only the bubble is mirrored, its tail to the right, so it isn't taken for a messenger; the lines stay left-aligned,
-     as text reads (owner's request 22.12.2026). -->
+     as text reads. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

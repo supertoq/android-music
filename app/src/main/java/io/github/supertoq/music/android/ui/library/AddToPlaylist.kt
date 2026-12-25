@@ -130,7 +130,7 @@ fun PlaylistActionsHost(
             viewModel,
             addRequest,
             onDismiss = onAddDone,
-            // To the end of the queue, as Add to queue in a track's menu does, with its note (owner's request 23.12.2026)
+            // To the end of the queue, as Add to queue in a track's menu does, with its note
             onQueue = {
                 onAddDone()
                 viewModel.addToQueue(addRequest.tracks)
@@ -196,7 +196,7 @@ fun PlaylistActionsHost(
 }
 
 /**
- * The sheet (§7.2), Add to list: what is added, Add to queue first (owner's request 23.12.2026; from a track's menu too,
+ * The sheet (§7.2), Add to list: what is added, Add to queue first (from a track's menu too,
  * which has its own), then New playlist, then playlists; one tap adds and closes.
  */
 @Composable

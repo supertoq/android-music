@@ -22,8 +22,8 @@ class LibraryRepository(private val dao: TrackDao, scanner: LibraryScanner, skip
     private var first = true
 
     /**
-     * Folders being removed: hidden at once, removed for good when the Undo snackbar goes (owner's
-     * decision, as ComfyChair). Until then the folder, its grant and its index are untouched.
+     * Folders being removed: hidden at once, removed for good when the Undo snackbar goes. Until then the folder,
+     * its grant and its index are untouched.
      */
     val removing = MutableStateFlow<Set<String>>(emptySet())
 

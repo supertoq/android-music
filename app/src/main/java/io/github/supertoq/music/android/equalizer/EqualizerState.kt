@@ -13,8 +13,8 @@ object BuiltInPresets {
     val FLAT = BuiltInPreset("flat", null, null, EqSettings())
 
     /**
-     * "Default": the values of an export from the equalizer itself (pre-amp -0.5 dB, five peak filters; the owner's new
-     * values of 22.12.2026). Built in, so it is listed under Built-in and not under Your own; in use only once chosen: a
+     * "Default": the values of an export from the equaliser itself (pre-amp -0.5 dB, five peak filters).
+     * Built in, so it is listed under Built-in and not under Your own; in use only once chosen: a
      * fresh install starts off, on Flat.
      */
     val DEFAULT = BuiltInPreset(
@@ -33,7 +33,7 @@ object BuiltInPresets {
         ),
     )
 
-    /** The presets shipped with the app: Flat and Default (the Audeze iSine 10 one went, owner's decision 27.11.2026). */
+    /** The presets shipped with the app: Flat and Default. */
     val all = listOf(FLAT, DEFAULT)
 
     fun byId(id: String?): BuiltInPreset? = all.firstOrNull { it.id == id }
@@ -113,7 +113,7 @@ data class EqualizerState(
     }
 
     /**
-     * A built-in preset this version doesn't have (Audeze iSine 10, removed 27.11.2026), as a backup's restore treats a
+     * A built-in preset this version doesn't have (Audeze iSine 10, since removed), as a backup's restore treats a
      * preset that isn't there: a device on it follows the Other devices slot again, the slot on it gets Flat, and its
      * changes not saved go with it. Otherwise the page would call those devices' values "Unsaved settings".
      */

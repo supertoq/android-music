@@ -73,9 +73,8 @@ private fun ReplayGainMode.description(): Int = when (this) {
  * Settings › Playback (SPEC §11.4): ReplayGain mode; Audio signal with the pre-amp and clipping prevention ReplayGain
  * uses, soft Pause and Play and Pause on invalid audio; the PCM rate for DSD and play counts.
  *
- * @param atDsd Opens scrolled to the DSD group, from the output page's DSD step (owner's decision 27.11.2026)
- * @param atSignal Opens scrolled to the Audio signal group, from the Level meter's ReplayGain tile (owner's request
- * 22.12.2026)
+ * @param atDsd Opens scrolled to the DSD group, from the output page's DSD step
+ * @param atSignal Opens scrolled to the Audio signal group, from the Level meter's ReplayGain tile
  */
 @Composable
 fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd: Boolean = false, atSignal: Boolean = false) {

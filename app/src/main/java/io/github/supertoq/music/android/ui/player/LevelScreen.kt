@@ -70,11 +70,11 @@ import kotlin.math.log10
 import kotlinx.coroutines.delay
 
 /**
- * The Level meter page, from the output page's Level meter step (owner's request 19.12.2026): left and right on a dBFS scale, each
+ * The Level meter page, from the output page's Level meter step: left and right on a dBFS scale, each
  * with its peak held for a while as a mark and a number, so it shows whether and by how much it goes over 0 dBFS; the
  * highest peak and how often it went over since the page was opened or reset. Measured only while on screen. Below, two
- * tiles lead to where a level going over is set right: the equalizer's pre-amp and ReplayGain's Audio signal group (owner's
- * request 22.12.2026), each with what counts for it; Back returns here, the meter starting afresh.
+ * tiles lead to where a level going over is set right: the equaliser's pre-amp and ReplayGain's Audio signal group,
+ * each with what counts for it; Back returns here, the meter starting afresh.
  *
  * @param asFile Bit-perfect: the file's own level, nothing in Music changes it (and no tiles)
  * @param onOpenEqualizer The equalizer of the device playing now, at its pre-amp
@@ -138,13 +138,13 @@ fun LevelScreen(asFile: Boolean, onBack: () -> Unit, onOpenEqualizer: () -> Unit
             }
         }
         if (!asFile) LevelTiles(onOpenEqualizer, onOpenReplayGain)
-        // In the small type of the notes, as on the Backup and restore page (owner's request 23.12.2026)
+        // In the small type of the notes, as on the Backup and restore page
         SettingsNote(stringResource(if (asFile) R.string.msg_level_file else R.string.msg_level))
     }
 }
 
 /**
- * The tiles side by side, always shown (owner's decision 22.12.2026): the equalizer with its pre-amp, ReplayGain with
+ * The tiles side by side, always shown: the equaliser with its pre-amp, ReplayGain with
  * whether Prevent clipping is on; "Off" when the stage is off. The same height, also when a text takes two lines.
  */
 @Composable

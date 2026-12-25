@@ -4,7 +4,7 @@ import android.media.MediaCodecList
 import io.github.supertoq.music.android.tags.AudioCodec
 
 /**
- * Which formats this phone can play, for the scanner (owner's decision 27.11.2026, GH #8: a file the phone
+ * Which formats this phone can play, for the scanner (GH #8: a file the phone
  * can't decode is listed among the skipped ones with the reason, not left to play as silence). Only formats
  * Android doesn't require a decoder for are asked about: FLAC, MP3, AAC, Vorbis and Opus decoders are part
  * of every Android device (CDD), ALAC and DSD are decoded by Music itself – so a phone answering wrongly

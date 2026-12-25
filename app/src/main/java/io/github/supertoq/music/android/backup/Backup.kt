@@ -57,7 +57,7 @@ data class BackupSettings(
     /** The remembered devices (SPEC-output §11); absent in backups from before them: a restore then keeps the devices there are. */
     val output: BackupOutput? = null,
     /**
-     * Settings > Theming, and UI and behavior; absent in backups from before it: a restore then leaves them as
+     * Settings > Theming, and Interface and behavior; absent in backups from before it: a restore then leaves them as
      * they are.
      */
     val appearance: Appearance? = null,
@@ -89,17 +89,29 @@ data class BackupSettings(
         val sheetFollow: Int? = null,
         /** The seek bar's played part in the accent; absent in backups from before the switch. */
         val seekBarAccent: Boolean? = null,
-        /** The equalizer's own row under Settings > Sound (UI and behavior > Visibility); absent in backups from before the switch. */
+        /**
+         * The equaliser's own row under Settings > Sound (Interface and behavior > Visibility); absent in backups from
+         * before the switch.
+         */
         val equalizerInSettings: Boolean? = null,
-        /** The pictures at the top of artist and genre pages (UI and behavior > Visibility); absent in backups from before the switch. */
+        /**
+         * The pictures at the top of artist and genre pages (Interface and behavior > Visibility); absent in backups
+         * from before the switch.
+         */
         val pageCovers: Boolean? = null,
         /** The volume slider's look in Now playing: "CAPSULE", "SCALE" or "SEGMENTS"; absent in backups from before the choice. */
         val volumeSlider: String? = null,
         /** The star button on the cover in Now playing; absent in backups from before the switch. */
         val coverStar: Boolean? = null,
-        /** Ticks on each mark of the volume slider in Now playing (UI and behavior > Volume slider); absent in backups from before the switch. */
+        /**
+         * Ticks on each mark of the volume slider in Now playing (Interface and behavior > Volume slider); absent in
+         * backups from before the switch.
+         */
         val volumeTicks: Boolean? = null,
-        /** A swipe up under the play button opens the queue (UI and behavior > Queue swipe); absent in backups from before the switch. */
+        /**
+         * A swipe up under the play button opens the queue (Interface and behavior > Queue swipe); absent in backups
+         * from before the switch.
+         */
         val queueSwipe: Boolean? = null,
     )
 

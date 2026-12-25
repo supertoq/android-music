@@ -20,7 +20,7 @@ import io.github.supertoq.music.android.R
  * sticking out on the right, a little while paused, further while playing (WidgetBitmaps.sleeve). One form at every
  * size, 2×2 by default and resizable from 2×1 to 4×2: the picture as large as the widget allows, centred. The sleeve
  * opens Now playing, the record plays or pauses; no buttons. From two rows up the sleeve carries a label with title
- * and artist. Plain RemoteViews (owner's decision: no Glance, which brings WorkManager along).
+ * and artist. Plain RemoteViews (no Glance, which brings WorkManager along).
  */
 class NowPlayingWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {

@@ -100,15 +100,15 @@ private val GROUP_GAP = 8.dp
  */
 private val PRESSED_SHAPE = RoundedCornerShape(percent = 35)
 
-/** The largest play gets; every transport button is square at rest (owner's decision). */
+/** The largest play gets; every transport button is square at rest. */
 private val MAX_PLAY = 96.dp
 
-/** Previous and next against play: smaller squares, 72 to 96 (owner's decision). */
+/** Previous and next against play: smaller squares, 72 to 96. */
 private const val SIDE_RATIO = 0.75f
 
 /**
  * Shuffle – previous – play – next – repeat in one mirrored row (§2). Previous, play and next form a
- * ButtonGroup side by side (owner's decision, after the overlapping cluster), each square at rest:
+ * ButtonGroup side by side, each square at rest:
  * play as large as the row allows, up to [MAX_PLAY], previous and next [SIDE_RATIO] of it. Widths
  * are weighted by size, so the pressed one widens and its neighbors give way (animateWidth on all
  * three) and all come back square; each takes its own shape on press. Play is a toggle, round
@@ -261,7 +261,7 @@ class MediaVolume internal constructor(private val audio: AudioManager) {
     /**
      * The mute key. At the lowest step the sound is off however it is set (Android may count it as muted or not), and
      * unmuting alone would leave it there: then the key brings the sound back, at least 1 % up, as one step or, on a
-     * volume of more than 100 steps, the few that make 1 % (owner's request 23.12.2026).
+     * volume of more than 100 steps, the few that make 1 %.
      */
     fun toggleMute() {
         if (index <= min && max > min) {
@@ -330,7 +330,7 @@ internal val OVER_COVER_CONTAINER = Color.Black.copy(alpha = 0.56f)
 private val SOUND_DOT = 4.dp
 private val SOUND_DOT_TOP = 33.dp
 
-/** How long the volume bar stays after the last touch (§4.2; 6 s, owner's request 23.12.2026). */
+/** How long the volume bar stays after the last touch (§4.2; 6 s). */
 private const val VOLUME_BAR_MS = 6_000L
 
 /** Whether the volume bar is open and where it is, shared with the screen that closes it on outside taps. */
@@ -360,8 +360,8 @@ fun Modifier.closesVolumeBar(state: VolumeBarState): Modifier = composed {
 /**
  * Queue (start) and Volume (end), [middle] between them; Volume grows into the volume bar (§4), which closes on Back, a tap
  * outside it, or 6 s after the last touch. The output music plays on is a button of that bar
- * (owner's decision 23.11.2026, over SPEC-output-and-grid §A2: the row keeps its symmetry); the
- * equalizer is reached from the output's page, its stage there (owner's decision 27.11.2026).
+ * (over SPEC-output-and-grid §A2: the row keeps its symmetry); the
+ * equaliser is reached from the output's page, its stage there.
  */
 @Composable
 fun QueueVolumeRow(
@@ -422,7 +422,7 @@ fun CoverHandle(onClose: () -> Unit, modifier: Modifier = Modifier) {
         modifier.size(width = 64.dp, height = 24.dp).clickable(onClickLabel = stringResource(R.string.content_description_close_now_playing), onClick = onClose),
         contentAlignment = Alignment.TopCenter,
     ) {
-        // 1 dp below the cover's top edge (owner's request 25.12.2026: 3 dp higher than before)
+        // 1 dp below the cover's top edge
         Box(Modifier.padding(top = 1.dp).size(width = 32.dp, height = 4.dp).background(Color.White.copy(alpha = 0.85f), RoundedCornerShape(2.dp)))
     }
 }
@@ -430,8 +430,9 @@ fun CoverHandle(onClose: () -> Unit, modifier: Modifier = Modifier) {
 /**
  * The pill (§4.2): mute, the volume slider and the output music plays on – the device's kind as its
  * icon, its name for TalkBack; opens the output's page, which leads on to ReplayGain, DSD and the
- * equalizer (owner's decision 27.11.2026: no equalizer button of its own here, over SPEC-equalizer §2.2).
- * The slider looks as chosen under Settings > UI and behavior > Volume slider ([VolumeSliderStyle]); with marks or
+ * equaliser (no equaliser button of its own here, over SPEC-equalizer §2.2).
+ * The slider looks as chosen under Settings > Interface and behavior > Volume slider ([VolumeSliderStyle]); with marks
+ * or
  * segments, each one passed is a tick to the finger, as on the System volume page.
  */
 @Composable
@@ -449,7 +450,8 @@ private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, processingOn: B
             val context = LocalContext.current
             val style by remember(context) { (context.applicationContext as MusicApplication).preferences.volumeSlider }
                 .collectAsStateWithLifecycle(VolumeSliderStyle.CAPSULE)
-            // A tick on each mark only where UI and behavior > Volume slider > Ticks on each mark is on (off by default)
+            // A tick on each mark only where Interface and behavior > Volume slider > Ticks on each mark is on (off by
+            // default)
             val ticks by remember(context) { (context.applicationContext as MusicApplication).preferences.volumeTicks }
                 .collectAsStateWithLifecycle(false)
             val view = LocalView.current
@@ -496,7 +498,7 @@ private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, processingOn: B
             )
             // Always there: it is the way to the output page and, from it, to the equalizer; while Android names no
             // output (it may, for a moment) a generic icon. In the text's color: white on the dark base, dark on the light
-            // one (owner's decision 22.12.2026, no longer in the second accent); the mute button keeps the icon buttons' gray
+            // one; the mute button keeps the icon buttons' grey
             IconButton(onClick = onOutput, modifier = Modifier.size(40.dp)) {
                 Box(Modifier.size(40.dp)) {
                     if (output != null) {
@@ -504,7 +506,7 @@ private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, processingOn: B
                     } else {
                         Icon(painterResource(R.drawable.ic_devices), contentDescription = stringResource(R.string.title_output), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.align(Alignment.Center))
                     }
-                    // Whether something in Processing is switched on (owner's request 23.12.2026): the second accent
+                    // Whether something in Processing is switched on: the second accent
                     // itself if so (the color of the Processing node's icon; its container is only a faint tint of it),
                     // the unlit gray of the slider if not. Under the middle of the icon's square, the same place for
                     // every output's icon, clear of the lowest of them (the speaker's)

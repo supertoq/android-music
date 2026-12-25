@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Output page > Processing: ic_tune turned a quarter to the left, upright sliders like a mixing desk, so it is told apart
-     from UI and behavior (owner's request 22.12.2026). -->
+     from Interface and behavior. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

@@ -6,8 +6,8 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 
 /**
- * Counts a listen when a track has played for at least half its length in one play (owner's
- * decision): time actually playing, so seeking to the end doesn't count; a pause doesn't break it.
+ * Counts a listen when a track has played for at least half its length in one play: time actually playing, so seeking
+ * to the end doesn't count; a pause doesn't break it.
  * A play starts when the track starts – a new item, a repeat of it, Next on repeat one (a seek
  * back to its start). Each play counts at most once. [onCounted] gets the track's document URI.
  *
