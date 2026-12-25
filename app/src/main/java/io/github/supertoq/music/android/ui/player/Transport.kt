@@ -422,7 +422,8 @@ fun CoverHandle(onClose: () -> Unit, modifier: Modifier = Modifier) {
         modifier.size(width = 64.dp, height = 24.dp).clickable(onClickLabel = stringResource(R.string.content_description_close_now_playing), onClick = onClose),
         contentAlignment = Alignment.TopCenter,
     ) {
-        Box(Modifier.padding(top = 4.dp).size(width = 32.dp, height = 4.dp).background(Color.White.copy(alpha = 0.85f), RoundedCornerShape(2.dp)))
+        // 1 dp below the cover's top edge (owner's request 25.12.2026: 3 dp higher than before)
+        Box(Modifier.padding(top = 1.dp).size(width = 32.dp, height = 4.dp).background(Color.White.copy(alpha = 0.85f), RoundedCornerShape(2.dp)))
     }
 }
 
