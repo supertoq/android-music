@@ -197,7 +197,7 @@
     <string name="title_details_format">Format</string>
     <string name="title_details_tags">Tagi</string>
     <string name="title_details_replaygain">ReplayGain</string>
-    <string name="label_details_folder">Folder</string>
+    <string name="label_details_file_name">Nazwa pliku</string>
     <string name="label_details_path">Ścieżka</string>
     <string name="label_details_size">Rozmiar</string>
     <string name="label_details_modified">Zmodyfikowano</string>

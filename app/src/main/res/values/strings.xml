@@ -175,7 +175,7 @@
     <string name="title_details_format">Format</string>
     <string name="title_details_tags">Tags</string>
     <string name="title_details_replaygain">ReplayGain</string>
-    <string name="label_details_folder">Folder</string>
+    <string name="label_details_file_name">File name</string>
     <string name="label_details_path">Path</string>
     <string name="label_details_size">Size</string>
     <string name="label_details_modified">Modified</string>
