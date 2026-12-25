@@ -527,7 +527,7 @@
     <string name="label_opens_on_view">Opens on %s</string>
     <string name="label_opens_on_last">Opens on Last used</string>
     <string name="title_views_order">Order</string>
-    <string name="desc_views_order">No Tracks view needed: untagged tracks\nare under No genre in Genres.</string>
+    <string name="desc_views_order">Untagged tracks are under No genre in Genres\nand under No artist in Artists.</string>
     <string name="title_opens_on">Opens on</string>
     <string name="label_last_used">Last used</string>
     <string name="label_views_preview">Preview of the Library views</string>

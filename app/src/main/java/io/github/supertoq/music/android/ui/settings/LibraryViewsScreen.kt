@@ -143,7 +143,8 @@ fun LibraryViewsScreen(viewModel: BrowseViewModel, onBack: () -> Unit) {
                 )
             }
         }
-        // Under the order, where one would look for Tracks: why there is no such view (owner's request 23.12.2026)
+        // Under the order, where one would look for Tracks: where the untagged tracks are instead (owner's request
+        // 23.12.2026, reworded 25.12.2026)
         item(key = "order-note", contentType = "note") {
             SettingsNote(stringResource(R.string.desc_views_order), modifier = Modifier.padding(top = 8.dp))
         }
