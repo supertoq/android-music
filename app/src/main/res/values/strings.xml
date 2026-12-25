@@ -421,7 +421,7 @@
     <string name="label_volume_slider_scale">Scale</string>
     <string name="label_volume_slider_segments">Segments</string>
     <string name="label_volume_ticks">Ticks on each mark</string>
-    <string name="desc_cover_star">Star via the three-dot menu</string>
+    <string name="desc_cover_star">Star with one tap</string>
     <string name="label_cover_star">Star button on the cover</string>
     <string name="desc_sample_guard">Pauses before invalid audio turns into loud noise</string>
     <string name="title_settings_appearance">Theming</string>
