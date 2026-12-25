@@ -6,7 +6,7 @@
     <string name="label_seek_bar_accent">Colour seek bar</string>
     <string name="label_equalizer_in_settings">Equaliser in Settings</string>
     <string name="label_color_light_gray">light grey</string>
-    <string name="title_settings_display_behavior">UI and behaviour</string>
+    <string name="title_settings_display_behavior">Interface and behaviour</string>
     <string name="title_color_customization">Colour customisation</string>
     <string name="title_accent_1">Accent colour</string>
     <string name="desc_accent_1">Gives its colour to the codec label, the equaliser curve and the progress bars</string>
@@ -15,7 +15,7 @@
     <string name="label_accent_hex">Hex colour</string>
     <string name="button_reset_colors">Reset colours</string>
     <string name="desc_settings_reset">Every setting returns to its default and the app follows the system language. Your folders, the library, playlists and equaliser presets stay.</string>
-    <string name="msg_confirm_restore_defaults">Sorting, the Library views, the playback settings, Theming, UI and behaviour, Lyrics, the equaliser (switched off, Flat on every device), bit-perfect output and crossfeed (off on every device), the export format and Skip short files will return to their defaults, and the app will follow the system language. Folders, the library, playlists and equaliser presets will stay as they are.</string>
+    <string name="msg_confirm_restore_defaults">Sorting, the Library views, the playback settings, Theming, Interface and behaviour, Lyrics, the equaliser (switched off, Flat on every device), bit-perfect output and crossfeed (off on every device), the export format and Skip short files will return to their defaults, and the app will follow the system language. Folders, the library, playlists and equaliser presets will stay as they are.</string>
     <string name="title_about_license">Licence</string>
     <string name="msg_backup_intro">A backup holds your settings, playlists (Starred included) and equaliser presets.</string>
     <string name="desc_restore_backup">Replaces your settings, playlists and equaliser presets</string>
