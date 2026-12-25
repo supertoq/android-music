@@ -21,7 +21,7 @@ android {
         minSdk = 34
         targetSdk = 37
         versionCode = 16
-        versionName = "v0.8.3"
+        versionName = "v0.8.4"
     }
 
     buildTypes {
@@ -58,8 +58,9 @@ android {
     }
     androidResources {
         generateLocaleConfig = true
-        // Libraries' translations limited to the app's languages
-        localeFilters += listOf("en", "pl")
+        // Libraries' translations limited to the app's languages; British English needs its own entry, "en" alone
+        // leaves values-en-rGB out of the build (owner's report 25.12.2026)
+        localeFilters += listOf("en", "en-rGB", "pl")
     }
     // F-Droid: no dependency metadata blob in the APK
     dependenciesInfo {
