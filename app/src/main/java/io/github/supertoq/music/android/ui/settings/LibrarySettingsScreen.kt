@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -222,7 +223,8 @@ private fun FolderRowItem(shapes: ListItemShapes, row: FolderRow, onClick: () ->
         },
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                row.location?.let { Text(it, maxLines = 1) }
+                // Two lines for a long path; the storage's name is shortened already (LibraryFolders.location)
+                row.location?.let { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                 val scan = row.scan
                 when {
                     row.unavailable -> {

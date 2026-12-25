@@ -16,10 +16,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.supertoq.music.android.R
+import io.github.supertoq.music.android.data.LibraryFolders
 import io.github.supertoq.music.android.data.SkipReason
 import io.github.supertoq.music.android.data.SkippedFile
 import io.github.supertoq.music.android.ui.components.DestructiveButton
@@ -29,6 +31,7 @@ import io.github.supertoq.music.android.ui.components.SettingsPage
 import io.github.supertoq.music.android.ui.components.formatCount
 import io.github.supertoq.music.android.ui.components.formatDuration
 import io.github.supertoq.music.android.ui.components.settingsRowColors
+import io.github.supertoq.music.android.ui.player.detail
 
 private const val SHOWN_PER_GROUP = 50
 
@@ -64,7 +67,10 @@ private fun SkippedFile.message(): Int = when {
     else -> R.string.msg_skipped_format
 }
 
-/** One folder: the files that aren't in the library and why, and removing the folder (at once, with Undo). */
+/**
+ * One folder: where it lies, the files that aren't in the library and why, and removing the folder (at once, with
+ * Undo).
+ */
 @Composable
 fun FolderScreen(viewModel: LibraryViewModel, treeUri: String, onBack: () -> Unit, onRemove: (name: String) -> Unit) {
     val folders by viewModel.folders.collectAsStateWithLifecycle()
@@ -75,7 +81,16 @@ fun FolderScreen(viewModel: LibraryViewModel, treeUri: String, onBack: () -> Uni
     val expanded = remember { mutableStateOf(setOf<SkipGroup>()) }
     val name = row?.folder?.displayName.orEmpty()
 
-    SettingsPage(title = name, subtitle = row?.location, onBack = onBack) {
+    val context = LocalContext.current
+    val path = remember(treeUri) {
+        runCatching { LibraryFolders.location(context, treeUri, shortened = false, withFolder = false) }.getOrNull()?.let { "$it/" }
+    }
+    SettingsPage(title = name, onBack = onBack) {
+        // Where the folder lies, written out in full, first on the page rather than under its name (owner's request
+        // 25.12.2026): the list shortens the storage's name. Without the folder itself, which the title names
+        SettingsGroup {
+            detail(R.string.label_details_path, path)
+        }
         // Each group's files as path and reason
         val groups = buildMap<SkipGroup, List<Pair<String, String>>> {
             if (short.isNotEmpty()) put(SkipGroup.TOO_SHORT, short.map { it.relativePath to stringResource(R.string.msg_skipped_short, threshold, formatDuration(it.durationMs)) })

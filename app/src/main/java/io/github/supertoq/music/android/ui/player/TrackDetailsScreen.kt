@@ -3,9 +3,6 @@
 package io.github.supertoq.music.android.ui.player
 
 import android.content.Context
-import android.net.Uri
-import android.os.storage.StorageManager
-import android.provider.DocumentsContract
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,6 +29,7 @@ import java.text.DateFormat
 import java.text.NumberFormat
 import java.util.Date
 import io.github.supertoq.music.android.R
+import io.github.supertoq.music.android.data.LibraryFolders
 import io.github.supertoq.music.android.data.Track
 import io.github.supertoq.music.android.ui.components.SettingsGroup
 import io.github.supertoq.music.android.ui.components.SettingsGroupScope
@@ -116,27 +114,16 @@ internal fun FileAndFormatGroups(shown: Track, viewModel: PlayerViewModel) {
 }
 
 /**
- * Where a file lies, without its name, ending in "/": the storage as Android names it (in the system's language, as
- * the Files app has it: "Internal shared storage", an SD card's own name), the chosen folder's path on it and the
- * file's own folders. A folder from a provider other than the device's storage starts at its own name ([folderName]).
+ * Where a file lies, without its name, ending in "/": the folder's location as the folder's page writes it out (the
+ * storage's name in the system's language, as the Files app has it: "Internal shared storage", an SD card's own name),
+ * then the file's own folders. A folder from a provider other than the device's storage starts at its own name
+ * ([folderName]).
  */
 private fun filePath(context: Context, folderUri: String, relativePath: String, folderName: String?): String? {
-    val uri = Uri.parse(folderUri)
-    val onDevice = if (uri.authority == EXTERNAL_STORAGE) runCatching { DocumentsContract.getTreeDocumentId(uri) }.getOrNull() else null
-    val start = onDevice?.let { listOf(storageName(context, it.substringBefore(':')), it.substringAfter(':', "")) } ?: listOf(folderName.orEmpty())
-    val parts = (start + relativePath.substringBeforeLast('/', "")).filter { it.isNotEmpty() }
+    val start = runCatching { LibraryFolders.location(context, folderUri, shortened = false) }.getOrNull() ?: folderName.orEmpty()
+    val parts = listOf(start, relativePath.substringBeforeLast('/', "")).filter { it.isNotEmpty() }
     return if (parts.isEmpty()) null else parts.joinToString("/") + "/"
 }
-
-/** The storage's name as Android gives it: "primary" is the device's own, anything else a removable one by its id. */
-private fun storageName(context: Context, volume: String): String {
-    val volumes = context.getSystemService(StorageManager::class.java)?.storageVolumes.orEmpty()
-    val found = if (volume == PRIMARY) volumes.firstOrNull { it.isPrimary } else volumes.firstOrNull { it.uuid.equals(volume, ignoreCase = true) }
-    return found?.getDescription(context) ?: volume
-}
-
-private const val EXTERNAL_STORAGE = "com.android.externalstorage.documents"
-private const val PRIMARY = "primary"
 
 /** A row only when there's a value: missing fields are left out (SPEC §9.5). */
 internal fun SettingsGroupScope.detail(label: Int, value: String?) {

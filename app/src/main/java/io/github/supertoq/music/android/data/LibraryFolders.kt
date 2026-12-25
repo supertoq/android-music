@@ -50,22 +50,31 @@ object LibraryFolders {
     }
 
     /**
-     * Where the folder is, in the picker's terms: the volume's own name, then the path
-     * ("Internal shared storage › Music › Jazz"). Null for providers other than local storage.
+     * Where the folder is, in the picker's terms: the volume's own name, then the path. [shortened] (the folder list)
+     * keeps the name's first [STORAGE_NAME_KEPT] characters ("Intern…/Music/Jazz", "SD-Kar…/Music"): enough to tell
+     * where it lies, and the system's own name, in its language, can be long (owner's request 25.12.2026); the folder's
+     * page and the File page write it out. Without [withFolder] (the folder list and the folder's page, whose title
+     * names the folder already) only where the folder lies: "Intern…/EXTERNAL/Music" for DSD. Null for providers other
+     * than local storage.
      */
-    fun location(context: Context, treeUri: String): String? {
+    fun location(context: Context, treeUri: String, shortened: Boolean = true, withFolder: Boolean = true): String? {
         val (authority, documentId) = rootOf(treeUri)
         if (authority != EXTERNAL_STORAGE) return null
         val volumeId = documentId.substringBefore(':')
-        val path = documentId.substringAfter(':', "").split('/').filter { it.isNotEmpty() }
+        val path = documentId.substringAfter(':', "").split('/').filter { it.isNotEmpty() }.let { if (withFolder) it else it.dropLast(1) }
         val volumes = context.getSystemService(StorageManager::class.java).storageVolumes
         val volume = volumes.firstOrNull {
             if (volumeId == "primary") it.isPrimary else it.uuid.equals(volumeId, ignoreCase = true)
         }
-        val volumeName = volume?.getDescription(context) ?: volumeId
+        val volumeName = (volume?.getDescription(context) ?: volumeId).let { name ->
+            if (shortened && name.length > STORAGE_NAME_KEPT) name.take(STORAGE_NAME_KEPT).trimEnd() + "…" else name
+        }
         // A path, as files show it: no arrow-like separators
         return (listOf(volumeName) + path).joinToString("/")
     }
+
+    /** How much of the storage's name the folder list keeps before "…". */
+    private const val STORAGE_NAME_KEPT = 6
 
     private fun displayName(resolver: ContentResolver, treeUri: Uri): String {
         val documentUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, DocumentsContract.getTreeDocumentId(treeUri))

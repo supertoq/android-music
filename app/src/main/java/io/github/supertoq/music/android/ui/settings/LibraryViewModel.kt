@@ -103,7 +103,8 @@ class LibraryViewModel(private val app: MusicApplication) : ViewModel() {
             val uri = folder.treeUri
             FolderRow(
                 folder = folder,
-                location = locations.getOrPut(uri) { LibraryFolders.location(app, uri) },
+                // Where it lies, ending in "/": the tile names the folder itself (owner's request 25.12.2026)
+                location = locations.getOrPut(uri) { LibraryFolders.location(app, uri, withFolder = false)?.let { "$it/" } },
                 tracks = tracks[uri] ?: 0,
                 skipped = skipped[uri] ?: 0,
                 scan = progress[uri],
