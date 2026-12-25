@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- British English: only the texts spelt differently from the US English default (values/). -->
+<resources>
+    <string name="desc_rg_off">No loudness levelling</string>
+    <string name="label_licenses">Open-source licences</string>
+    <string name="label_seek_bar_accent">Colour seek bar</string>
+    <string name="label_equalizer_in_settings">Equaliser in Settings</string>
+    <string name="label_color_light_gray">light grey</string>
+    <string name="title_settings_display_behavior">UI and behaviour</string>
+    <string name="title_color_customization">Colour customisation</string>
+    <string name="title_accent_1">Accent colour</string>
+    <string name="desc_accent_1">Gives its colour to the codec label, the equaliser curve and the progress bars</string>
+    <string name="title_accent_2">Output page accent colour</string>
+    <string name="content_description_accent_custom">Enter a colour of your own</string>
+    <string name="label_accent_hex">Hex colour</string>
+    <string name="button_reset_colors">Reset colours</string>
+    <string name="desc_settings_reset">Every setting returns to its default and the app follows the system language. Your folders, the library, playlists and equaliser presets stay.</string>
+    <string name="msg_confirm_restore_defaults">Sorting, the Library views, the playback settings, Theming, UI and behaviour, Lyrics, the equaliser (switched off, Flat on every device), bit-perfect output and crossfeed (off on every device), the export format and Skip short files will return to their defaults, and the app will follow the system language. Folders, the library, playlists and equaliser presets will stay as they are.</string>
+    <string name="title_about_license">Licence</string>
+    <string name="msg_backup_intro">A backup holds your settings, playlists (Starred included) and equaliser presets.</string>
+    <string name="desc_restore_backup">Replaces your settings, playlists and equaliser presets</string>
+    <string name="desc_welcome_restore">Bring back your playlists, settings and equaliser presets</string>
+    <string name="title_equalizer">Equaliser</string>
+    <string name="label_use_equalizer">Use equaliser</string>
+    <string name="msg_restore_equalizer">the equaliser</string>
+    <string name="msg_restore_equalizer_presets">the equaliser, presets of your own: %d</string>
+    <string name="msg_restore_replaces_equalizer">Your current settings, all your playlists (%d) and your equaliser presets will be replaced. Folders and the library will stay as they are.</string>
+    <string name="error_import_not_preset"><![CDATA[<b>%s</b> isn\'t an equaliser preset Music can read.]]></string>
+    <string name="msg_output_note">Music remembers every device you play on. Each one can have its own equaliser preset.</string>
+    <string name="desc_equalizer_preset">Equaliser: %s</string>
+    <string name="desc_equalizer_off">Equaliser off</string>
+    <string name="msg_bit_perfect_device">Each file goes to this device unchanged, at its own sample rate. The equaliser, ReplayGain and system volume are bypassed, so set the volume on the device.</string>
+    <string name="msg_device_preset">The preset this device uses when music plays on it. Its values are changed on the Equaliser page while the device plays.</string>
+    <string name="msg_device_preset_eq_off">The equaliser is off: the preset is used once it is switched on.</string>
+    <string name="msg_level">The sample peak of each channel after ReplayGain, Equaliser and Crossfeed, before the volume control. Above 0 dBFS the device\'s conversion clips; if it goes over often, lower the equaliser\'s pre-amp.</string>
+    <string name="msg_eq_bitperfect">Bit-perfect output is on, so the equaliser isn\'t heard. Everything here stays as set.</string>
+    <string name="label_widget_band">Label colour</string>
+    <string name="label_band_light_gray">Light grey</string>
+</resources>

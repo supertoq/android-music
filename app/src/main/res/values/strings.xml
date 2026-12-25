@@ -494,7 +494,8 @@
     <string name="label_base_light">Light</string>
     <string name="title_settings_language">Language</string>
     <string name="language_system_default">System default</string>
-    <string name="language_name_en" translatable="false">English</string>
+    <string name="language_name_en" translatable="false">English (US)</string>
+    <string name="language_name_en_gb" translatable="false">English (UK)</string>
     <string name="language_name_pl" translatable="false">Polski (unverified)</string>
     <string name="title_settings_reset">Reset</string>
     <string name="desc_settings_reset_row">Restore default settings</string>

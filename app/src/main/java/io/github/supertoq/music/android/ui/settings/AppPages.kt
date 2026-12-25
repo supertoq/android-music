@@ -42,16 +42,21 @@ import io.github.supertoq.music.android.ui.components.SettingsRadioRow
 /** A language the app is translated into; an empty tag follows the system. */
 class AppLanguage(val tag: String, @param:StringRes val name: Int)
 
+/**
+ * "en" is US English, the default texts; "en-GB" British English, only its own spellings in values-en-rGB (owner's
+ * request 25.12.2026). A system set to English (UK) gets the British texts under System default too.
+ */
 val appLanguages = listOf(
     AppLanguage("", R.string.language_system_default),
     AppLanguage("en", R.string.language_name_en),
+    AppLanguage("en-GB", R.string.language_name_en_gb),
     AppLanguage("pl", R.string.language_name_pl),
 )
 
-/** The app's language tag; empty when it follows the system. */
+/** The app's language tag with its region, if any ("en-GB"); empty when it follows the system. */
 fun currentLanguageTag(context: Context): String {
     val locales = context.getSystemService(LocaleManager::class.java).applicationLocales
-    return if (locales.isEmpty) "" else locales.get(0)?.language.orEmpty()
+    return if (locales.isEmpty) "" else locales.get(0)?.toLanguageTag().orEmpty()
 }
 
 private fun setLanguage(context: Context, tag: String) {
