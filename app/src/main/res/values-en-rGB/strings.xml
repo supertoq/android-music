@@ -32,7 +32,7 @@
     <string name="msg_bit_perfect_device">Each file goes to this device unchanged, at its own sample rate. The equaliser, ReplayGain and system volume are bypassed, so set the volume on the device.</string>
     <string name="msg_device_preset">The preset this device uses when music plays on it. Its values are changed on the Equaliser page while the device plays.</string>
     <string name="msg_device_preset_eq_off">The equaliser is off: the preset is used once it is switched on.</string>
-    <string name="msg_level">The sample peak of each channel after ReplayGain, Equaliser and Crossfeed, before the volume control. Above 0 dBFS the device\'s conversion clips; if it goes over often, lower the equaliser\'s pre-amp.</string>
+    <string name="msg_level">The sample peak of each channel after ReplayGain, Equaliser and Crossfeed, before the volume control. Above 0 dBFS the device\'s conversion clips; if it goes over often, check the equaliser\'s pre-amp and the ReplayGain settings.</string>
     <string name="msg_eq_bitperfect">Bit-perfect output is on, so the equaliser isn\'t heard. Everything here stays as set.</string>
     <string name="label_widget_band">Label colour</string>
     <string name="label_band_light_gray">Light grey</string>

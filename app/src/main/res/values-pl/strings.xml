@@ -853,7 +853,7 @@
         <item quantity="other">%d razy</item>
     </plurals>
     <string name="button_reset">Wyzeruj</string>
-    <string name="msg_level">Szczyt próbki każdego kanału po ReplayGain, korektorze i Crossfeed, przed regulacją głośności. Powyżej 0 dBFS przetwornik urządzenia obcina sygnał; jeśli zdarza się to często, obniż przedwzmacniacz korektora.</string>
+    <string name="msg_level">Szczyt próbki każdego kanału po ReplayGain, korektorze i Crossfeed, przed regulacją głośności. Powyżej 0 dBFS przetwornik urządzenia obcina sygnał; jeśli zdarza się to często, sprawdź przedwzmacniacz korektora i ustawienia ReplayGain.</string>
     <string name="msg_level_file">Bit-perfect: poziom taki jak w pliku, nic w Music go nie zmienia.</string>
     <string name="label_stage_volume">Głośność systemowa</string>
     <string name="label_skipped_bit_perfect">Pominięty (bit-perfect)</string>

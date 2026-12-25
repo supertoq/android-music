@@ -800,7 +800,7 @@
         <item quantity="other">%d times</item>
     </plurals>
     <string name="button_reset">Reset</string>
-    <string name="msg_level">The sample peak of each channel after ReplayGain, Equalizer and Crossfeed, before the volume control. Above 0 dBFS the device\'s conversion clips; if it goes over often, lower the equalizer\'s pre-amp.</string>
+    <string name="msg_level">The sample peak of each channel after ReplayGain, Equalizer and Crossfeed, before the volume control. Above 0 dBFS the device\'s conversion clips; if it goes over often, check the equalizer\'s pre-amp and the ReplayGain settings.</string>
     <string name="msg_level_file">Bit-perfect: the level as it is in the file, nothing in Music changes it.</string>
     <string name="label_stage_volume">System volume</string>
     <string name="label_skipped_bit_perfect">Skipped (bit-perfect)</string>
