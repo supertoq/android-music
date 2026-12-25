@@ -2,6 +2,7 @@
 
 package io.github.supertoq.music.android.ui.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -97,11 +98,27 @@ import io.github.supertoq.music.android.SHEET_FOLLOW_STEPS
 import io.github.supertoq.music.android.ui.components.RingThumb
 import io.github.supertoq.music.android.ui.components.ThickTrack
 
-/** The colors on offer for Accent Color, drawn as they are on either base. */
-private val SWATCHES = listOf(AccentColor) + listOf(
-    0xFFFFD54F, 0xFFF2E394, 0xFFEF3350, 0xFFEF5350,
-    0xFF4DB6AC, 0xFF4DD0E1, 0xFF64B5F6, 0xFFE0E0E0,
-).map { Color(it) }
+/**
+ * The colors on offer for Accent Color, drawn as they are on either base, with the names the Theming row in Settings
+ * shows (owner's request 25.12.2026).
+ */
+private val NAMED_SWATCHES = listOf(
+    AccentColor to R.string.label_color_orange,
+    Color(0xFFFFD54F) to R.string.label_color_amber,
+    Color(0xFFF2E394) to R.string.label_color_sand,
+    Color(0xFFEF3350) to R.string.label_color_crimson,
+    Color(0xFFEF5350) to R.string.label_color_red,
+    Color(0xFF4DB6AC) to R.string.label_color_teal,
+    Color(0xFF4DD0E1) to R.string.label_color_cyan,
+    Color(0xFF64B5F6) to R.string.label_color_sky_blue,
+    Color(0xFFE0E0E0) to R.string.label_color_light_gray,
+)
+private val SWATCHES = NAMED_SWATCHES.map { it.first }
+
+/** The first accent's name for the Theming row in Settings: a swatch's own, or custom for one typed in as hex. */
+@StringRes
+internal fun accentNameOf(color: Color): Int =
+    NAMED_SWATCHES.firstOrNull { it.first.toArgb() == color.toArgb() }?.second ?: R.string.label_color_custom
 
 /** The colors on offer for "Output page accent color" (on the light base each drawn darker, the white as black). */
 private val IN_MUSIC_SWATCHES = SecondAccents.map { it.color }

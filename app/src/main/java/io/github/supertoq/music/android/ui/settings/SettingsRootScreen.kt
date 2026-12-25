@@ -16,6 +16,8 @@ import io.github.supertoq.music.android.ui.components.SettingsNavigationRow
 import io.github.supertoq.music.android.ui.components.SettingsPage
 import io.github.supertoq.music.android.ui.components.formatCount
 import io.github.supertoq.music.android.ui.library.LibraryView
+import io.github.supertoq.music.android.ui.theme.AppBase
+import io.github.supertoq.music.android.ui.theme.AppearanceSettings
 
 /**
  * The Settings root, grouped as ComfyChair's: Library (music folders, views), Sound, App (language), Data (backup, reset), then About on its own.
@@ -49,6 +51,7 @@ fun SettingsRootScreen(
     val devices by app.outputs.devices.collectAsStateWithLifecycle()
     val bitPerfectActive by app.bitPerfect.active.collectAsStateWithLifecycle()
     val equalizerInSettings by app.preferences.equalizerInSettings.collectAsStateWithLifecycle(false)
+    val appearance by app.preferences.appearance.collectAsStateWithLifecycle(AppearanceSettings())
     val language = appLanguages.firstOrNull { it.tag == currentLanguageTag(context) } ?: appLanguages.first()
     SettingsPage(title = stringResource(R.string.title_settings), onBack = null) {
         SettingsGroup(stringResource(R.string.title_settings_group_library)) {
@@ -88,7 +91,11 @@ fun SettingsRootScreen(
         }
         SettingsGroup(stringResource(R.string.title_settings_group_app)) {
             row { shapes ->
-                SettingsNavigationRow(shapes, R.drawable.ic_palette, stringResource(R.string.title_settings_appearance), stringResource(R.string.desc_settings_appearance_row), onClick = onOpenAppearance)
+                // What is set now, as Playback and Output devices show theirs: the base and the first accent's name
+                // (owner's request 25.12.2026)
+                val base = stringResource(if (appearance.base == AppBase.LIGHT) R.string.label_base_light else R.string.label_base_dark)
+                val theming = stringResource(R.string.label_settings_theming_value, base, stringResource(accentNameOf(appearance.accent1)))
+                SettingsNavigationRow(shapes, R.drawable.ic_palette, stringResource(R.string.title_settings_appearance), theming, onClick = onOpenAppearance)
             }
             row { shapes ->
                 SettingsNavigationRow(shapes, R.drawable.ic_display_settings, stringResource(R.string.title_settings_display_behavior), stringResource(R.string.desc_settings_display_behavior_row), onClick = onOpenDisplayBehavior)
