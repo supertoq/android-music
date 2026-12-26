@@ -208,7 +208,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     val playerCovers by remember { derivedStateOf { playerOpen && sheet.value <= 0f } }
     var sheetHeight by remember { mutableIntStateOf(0) }
     var detailsOpen by rememberSaveable { mutableStateOf(false) }
-    // The equalizer over now playing, from the output page's Equalizer step or a device's page
+    // The equaliser over now playing, from the output page's Equalizer step or a device's page
     var equalizerOpen by rememberSaveable { mutableStateOf(false) }
     // Opened from a device's page rather than the output page
     var equalizerForDevice by rememberSaveable { mutableStateOf(false) }
@@ -216,7 +216,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     // CROSSFEED_PAGE + key, LEVEL_PAGE, LEVEL_EQUALIZER, LEVEL_REPLAYGAIN, FILE_PAGE, VOLUME_PAGE
     var settingsOpen by rememberSaveable { mutableStateOf<String?>(null) }
     var queueOpen by rememberSaveable { mutableStateOf(false) }
-    // The output details over now playing, from the volume bar (SPEC-output-and-grid §A4, a page as the equalizer's)
+    // The output details over now playing, from the volume bar (SPEC-output-and-grid §A4, a page as the equaliser's)
     var outputOpen by rememberSaveable { mutableStateOf(false) }
     // A device's page opened from the output details: Back returns there, not to the Devices page
     var deviceFromPlayer by rememberSaveable { mutableStateOf(false) }
@@ -813,7 +813,8 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
             ) {
                 TrackDetailsScreen(playerModel, onBack = { detailsOpen = false })
             }
-            // Under the equalizer's and the settings' pages: Playback, the equalizer and a USB device's page open over it
+            // Under the equaliser's and the settings' pages: Playback, the equaliser and a USB device's page open over
+            // it
             AnimatedVisibility(
                 visible = outputOpen,
                 enter = slideInHorizontally(spatial) { shift } + fadeIn(effects),
@@ -845,7 +846,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                 enter = slideInHorizontally(spatial) { shift } + fadeIn(effects),
                 exit = slideOutHorizontally(spatial) { shift } + fadeOut(fastEffects),
             ) {
-                // A Surface for the content color as well as the background; no mini player to keep clear of here
+                // A Surface for the content colour as well as the background; no mini player to keep clear of here
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
                     Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                         CompositionLocalProvider(LocalBottomOverlay provides 0.dp) {
@@ -870,7 +871,8 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                             else if (shown != null && shown.startsWith(DEVICE_PAGE)) DeviceScreen(
                                 shown.removePrefix(DEVICE_PAGE),
                                 onBack = { leaveSettings() },
-                                // The equalizer's page lies under this one; from the output page, whose Equalizer step leads there, none
+                                // The equaliser's page lies under this one; from the output page, whose Equalizer step
+                                // leads there, none
                                 onOpenEqualizer = if (deviceFromPlayer) null else ({ settingsOpen = null; equalizerForDevice = true; equalizerOpen = true }),
                                 onOpenCrossfeed = { crossfeedFromDevice = true; settingsOpen = CROSSFEED_PAGE + shown.removePrefix(DEVICE_PAGE) },
                                 onOpenPreset = { settingsOpen = PRESET_PAGE + shown.removePrefix(DEVICE_PAGE) },
@@ -887,11 +889,12 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                                 onOpenReplayGain = { settingsOpen = LEVEL_REPLAYGAIN },
                                 topInsets = false,
                             )
-                            // The equalizer as from the output page's step, but over the Level meter, so Back returns there
+                            // The equaliser as from the output page's step, but over the Level meter, so Back returns
+                            // there
                             else if (shown == LEVEL_EQUALIZER) EqualizerScreen(onBack = { leaveSettings() }, snackbars = snackbars, messageScope = scope, topInsets = false, atPreamp = true)
                             else if (shown != null && shown.startsWith(FILE_PAGE)) FileScreen(playerModel, dop = shown == FILE_PAGE + FILE_AS_DOP, onBack = { leaveSettings() }, topInsets = false)
                             else if (shown == VOLUME_PAGE) VolumeScreen(onBack = { leaveSettings() }, topInsets = false)
-                            else PlaybackSettingsScreen(onBack = { leaveSettings() }, topInsets = false, atDsd = shown == PLAYBACK_AT_DSD, atSignal = shown == LEVEL_REPLAYGAIN)
+                            else PlaybackSettingsScreen(onBack = { leaveSettings() }, topInsets = false, atDsd = shown == PLAYBACK_AT_DSD)
                         }
                     }
                 }
@@ -947,7 +950,7 @@ private const val DEVICE_PAGE = "device:"
 private const val CROSSFEED_PAGE = "crossfeed:"
 // The Level meter page over the output details; with LEVEL_AS_FILE when bit-perfect (the file's own level)
 private const val LEVEL_PAGE = "level:"
-// A device's equalizer preset, from its page
+// A device's equaliser preset, from its page
 private const val PRESET_PAGE = "preset:"
 private const val LEVEL_AS_FILE = "file"
 // The File page over the output details, from its File step; with FILE_AS_DOP when a DSD file goes on as DoP
@@ -959,7 +962,7 @@ private const val VOLUME_PAGE = "volume"
 /** Settings > Playback over now playing, opened at its DSD group (the output page's DSD step). */
 private const val PLAYBACK_AT_DSD = "playback:dsd"
 
-/** From the Level meter's tiles: the equalizer at its pre-amp, Settings > Playback at its Audio signal group. */
+/** From the Level meter's tiles: the equaliser at its pre-amp, Settings > Playback with its ReplayGain group on top. */
 private const val LEVEL_EQUALIZER = "level-equalizer"
 private const val LEVEL_REPLAYGAIN = "playback:signal"
 

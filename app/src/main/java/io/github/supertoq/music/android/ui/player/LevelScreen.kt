@@ -73,12 +73,13 @@ import kotlinx.coroutines.delay
  * The Level meter page, from the output page's Level meter step: left and right on a dBFS scale, each
  * with its peak held for a while as a mark and a number, so it shows whether and by how much it goes over 0 dBFS; the
  * highest peak and how often it went over since the page was opened or reset. Measured only while on screen. Below, two
- * tiles lead to where a level going over is set right: the equaliser's pre-amp and ReplayGain's Audio signal group,
+ * tiles lead to where a level going over is set right: the equaliser's pre-amp and the ReplayGain group,
  * each with what counts for it; Back returns here, the meter starting afresh.
  *
  * @param asFile Bit-perfect: the file's own level, nothing in Music changes it (and no tiles)
- * @param onOpenEqualizer The equalizer of the device playing now, at its pre-amp
- * @param onOpenReplayGain Settings > Playback at its Audio signal group: Pre-amp for files without tags and Prevent clipping
+ * @param onOpenEqualizer The equaliser of the device playing now, at its pre-amp
+ * @param onOpenReplayGain Settings > Playback with its ReplayGain group on top: Pre-amp for files without tags and
+ *   Prevent clipping
  */
 @Composable
 fun LevelScreen(asFile: Boolean, onBack: () -> Unit, onOpenEqualizer: () -> Unit, onOpenReplayGain: () -> Unit, topInsets: Boolean = true) {
@@ -179,7 +180,7 @@ private fun LevelTiles(onOpenEqualizer: () -> Unit, onOpenReplayGain: () -> Unit
     }
 }
 
-/** A tile: the stage's icon in the rows' circle, its name and its value, on the groups' color and outer corners. */
+/** A tile: the stage's icon in the rows' circle, its name and its value, on the groups' colour and outer corners. */
 @Composable
 private fun LevelTile(@DrawableRes icon: Int, title: String, value: String, onClick: () -> Unit, modifier: Modifier) {
     Surface(
@@ -282,7 +283,9 @@ private fun dbText(db: Float): String {
     }
 }
 
-/** The meter's colors: the empty part in the timeline's grey, the fill white (on dark) or the text color, red above 0. */
+/**
+ * The meter's colours: the empty part in the timeline's grey, the fill white (on dark) or the text colour, red above 0.
+ */
 @Composable
 internal fun meterColors() = MeterColors(
     empty = MaterialTheme.colorScheme.outlineVariant,

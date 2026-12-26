@@ -70,14 +70,14 @@ private fun ReplayGainMode.description(): Int = when (this) {
 }
 
 /**
- * Settings › Playback (SPEC §11.4): ReplayGain mode; Audio signal with the pre-amp and clipping prevention ReplayGain
- * uses, soft Pause and Play and Pause on invalid audio; the PCM rate for DSD and play counts.
+ * Settings › Playback (SPEC §11.4): ReplayGain with its mode and, while it is on, the pre-amp for files without tags
+ * and clipping prevention; Audio signal with soft Pause and Play and Pause on invalid audio; the PCM rate for DSD and
+ * play counts.
  *
  * @param atDsd Opens scrolled to the DSD group, from the output page's DSD step
- * @param atSignal Opens scrolled to the Audio signal group, from the Level meter's ReplayGain tile
  */
 @Composable
-fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd: Boolean = false, atSignal: Boolean = false) {
+fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd: Boolean = false) {
     val preferences = (LocalContext.current.applicationContext as MusicApplication).preferences
     val loaded by preferences.gain.collectAsStateWithLifecycle(null)
     val settings = loaded ?: GainSettings()
@@ -91,15 +91,14 @@ fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd:
     val groupLabel = stringResource(R.string.title_replaygain)
     val scrollState = rememberScrollState()
     var dsdTop by remember { mutableIntStateOf(-1) }
-    var signalTop by remember { mutableIntStateOf(-1) }
-    // The Audio signal group above DSD gains Pre-amp and Prevent clipping once the settings say ReplayGain is on: scroll after they came and the page was laid out with them
-    if (atDsd || atSignal) {
+    // The ReplayGain group above DSD gains Pre-amp and Prevent clipping once the settings say it is on: scroll after
+    // they came and the page was laid out with them. From the Level meter's ReplayGain tile the page opens at the top,
+    // where the ReplayGain group is
+    if (atDsd) {
         LaunchedEffect(loaded != null) {
             if (loaded == null) return@LaunchedEffect
             withFrameNanos {}
-            // From the Level meter with ReplayGain off: left at the top, where it is switched on
-            val top = if (atDsd) dsdTop else if (loaded?.mode != ReplayGainMode.OFF) signalTop else -1
-            if (top >= 0) scrollState.scrollTo(top)
+            if (dsdTop >= 0) scrollState.scrollTo(dsdTop)
         }
     }
 
@@ -120,11 +119,8 @@ fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd:
                         }
                     }
                 }
-            }
-        }
-        // Preamp and clipping only with ReplayGain on; soft pause and the guard always. Its top kept as DSD's is (below)
-        Column(Modifier.onGloballyPositioned { signalTop = it.positionInParent().y.roundToInt() }) {
-            SettingsGroup(stringResource(R.string.title_audio_signal)) {
+                // Only with ReplayGain on, in its own group: the pre-amp stands in for missing tags, and clipping
+                // prevention limits what ReplayGain raises by the peak in the tags
                 if (settings.mode != ReplayGainMode.OFF) {
                     row { shapes -> PreampRow(shapes, settings.preampDb) { db -> scope.launch { preferences.setPreamp(db) } } }
                     row { shapes ->
@@ -140,29 +136,32 @@ fun PlaybackSettingsScreen(onBack: () -> Unit, topInsets: Boolean = true, atDsd:
                         }
                     }
                 }
-                row { shapes ->
-                    SegmentedListItem(
-                        checked = softPause,
-                        onCheckedChange = { on -> scope.launch { preferences.setSoftPause(on) } },
-                        shapes = shapes,
-                        colors = settingsRowColors(),
-                        trailingContent = { Switch(checked = softPause, onCheckedChange = null) },
-                        supportingContent = { Text(stringResource(R.string.desc_soft_pause)) },
-                    ) {
-                        Text(stringResource(R.string.label_soft_pause))
-                    }
+            }
+        }
+        // Soft pause and the sample guard, always
+        SettingsGroup(stringResource(R.string.title_audio_signal)) {
+            row { shapes ->
+                SegmentedListItem(
+                    checked = softPause,
+                    onCheckedChange = { on -> scope.launch { preferences.setSoftPause(on) } },
+                    shapes = shapes,
+                    colors = settingsRowColors(),
+                    trailingContent = { Switch(checked = softPause, onCheckedChange = null) },
+                    supportingContent = { Text(stringResource(R.string.desc_soft_pause)) },
+                ) {
+                    Text(stringResource(R.string.label_soft_pause))
                 }
-                row { shapes ->
-                    SegmentedListItem(
-                        checked = sampleGuard,
-                        onCheckedChange = { on -> scope.launch { preferences.setSampleGuard(on) } },
-                        shapes = shapes,
-                        colors = settingsRowColors(),
-                        trailingContent = { Switch(checked = sampleGuard, onCheckedChange = null) },
-                        supportingContent = { Text(stringResource(R.string.desc_sample_guard)) },
-                    ) {
-                        Text(stringResource(R.string.label_sample_guard))
-                    }
+            }
+            row { shapes ->
+                SegmentedListItem(
+                    checked = sampleGuard,
+                    onCheckedChange = { on -> scope.launch { preferences.setSampleGuard(on) } },
+                    shapes = shapes,
+                    colors = settingsRowColors(),
+                    trailingContent = { Switch(checked = sampleGuard, onCheckedChange = null) },
+                    supportingContent = { Text(stringResource(R.string.desc_sample_guard)) },
+                ) {
+                    Text(stringResource(R.string.label_sample_guard))
                 }
             }
         }
