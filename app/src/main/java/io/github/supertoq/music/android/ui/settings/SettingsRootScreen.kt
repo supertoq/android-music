@@ -46,6 +46,7 @@ fun SettingsRootScreen(
     val gain by app.preferences.gain.collectAsStateWithLifecycle(GainSettings())
     // Read on every composition: changing it recreates the activity anyway
     val startView by app.preferences.startView.collectAsStateWithLifecycle(LibraryView.ALBUMS)
+    val lyricsOn by app.preferences.lyricsEnabled.collectAsStateWithLifecycle<Boolean?>(null)
     val lastBackup by app.backup.lastBackup.collectAsStateWithLifecycle()
     val equalizer by app.equalizer.state.collectAsStateWithLifecycle()
     val outputs by app.outputs.system.collectAsStateWithLifecycle()
@@ -64,7 +65,9 @@ fun SettingsRootScreen(
                 SettingsNavigationRow(shapes, R.drawable.ic_view_carousel, stringResource(R.string.title_library_views), opensOn, onClick = onOpenViews)
             }
             row { shapes ->
-                SettingsNavigationRow(shapes, R.drawable.ic_lyrics, stringResource(R.string.title_settings_lyrics), stringResource(R.string.desc_settings_lyrics_row), onClick = onOpenLyrics)
+                // Off while lyrics are switched off; what the page is for otherwise (and until the setting is read)
+                val lyrics = stringResource(if (lyricsOn == false) R.string.desc_off else R.string.desc_settings_lyrics_row)
+                SettingsNavigationRow(shapes, R.drawable.ic_lyrics, stringResource(R.string.title_settings_lyrics), lyrics, onClick = onOpenLyrics)
             }
         }
         SettingsGroup(stringResource(R.string.title_settings_group_sound)) {
