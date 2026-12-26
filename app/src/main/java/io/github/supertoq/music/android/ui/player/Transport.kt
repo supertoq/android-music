@@ -341,8 +341,8 @@ internal val OVER_COVER_CONTAINER = Color.Black.copy(alpha = 0.56f)
 private val SOUND_DOT = 4.dp
 private val SOUND_DOT_TOP = 33.dp
 
-/** How long the volume bar stays after the last touch (§4.2; 6 s). */
-private const val VOLUME_BAR_MS = 6_000L
+/** How long the volume bar stays after the last touch (§4.2; 10 s). */
+private const val VOLUME_BAR_MS = 10_000L
 
 /** Whether the volume bar is open and where it is, shared with the screen that closes it on outside taps. */
 @Stable
