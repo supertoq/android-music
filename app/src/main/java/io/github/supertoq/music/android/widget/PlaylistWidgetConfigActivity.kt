@@ -38,7 +38,6 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -72,6 +71,7 @@ import io.github.supertoq.music.android.R
 import io.github.supertoq.music.android.library.PlaylistRepository
 import io.github.supertoq.music.android.library.PlaylistSort
 import io.github.supertoq.music.android.library.PlaylistSummary
+import io.github.supertoq.music.android.ui.components.DialogConfirmButton
 import io.github.supertoq.music.android.ui.components.SettingsGroup
 import io.github.supertoq.music.android.ui.components.SettingsPage
 import io.github.supertoq.music.android.ui.components.formatCount
@@ -227,7 +227,7 @@ private fun CassettePreview(name: String, band: Int) {
 }
 
 /**
- * The band's colour as one row – "Label color" and the chosen colour – opening a menu of the nine as plain colours, the
+ * The band's colour as one row – "Label colour" and the chosen colour – opening a menu of the nine as plain colours, the
  * chosen one ticked. Their names only for screen readers: on screen the colour says it.
  */
 @Composable
@@ -295,8 +295,13 @@ private fun BandSwatch(color: Int, ticked: Boolean) {
 
 private val PREVIEW_WIDTH = 280.dp
 
-/** A full-screen dialog's confirming button at its bar's end: Add widget, or Save for a placed one. */
+/**
+ * A full-screen dialog's confirming button at its bar's end: Add widget, or Save for a placed one. A filled pill in
+ * primary, as a dialog's confirming action, with a little room to the bar's edge.
+ */
 @Composable
 internal fun WidgetConfirm(label: String, enabled: Boolean, onConfirm: () -> Unit) {
-    TextButton(onClick = onConfirm, enabled = enabled) { Text(label) }
+    Box(Modifier.padding(end = 8.dp)) {
+        DialogConfirmButton(onClick = onConfirm, enabled = enabled) { Text(label) }
+    }
 }
