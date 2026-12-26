@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
@@ -90,11 +91,16 @@ class WidgetActionReceiver : BroadcastReceiver() {
         val uri = intent.getStringExtra(EXTRA_URI) ?: return finish()
         val on = intent.getBooleanExtra(EXTRA_ON, true)
         app.appScope.launch(Dispatchers.Main) {
-            runCatching {
+            try {
                 if (!on) app.playlists.unstar(uri)
                 else withTimeoutOrNull(LOAD_MS) { app.library.playableByUri.mapNotNull { it[uri] }.first() }?.let { app.playlists.star(it) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The star stays as it was
+            } finally {
+                finish()
             }
-            finish()
         }
     }
 
