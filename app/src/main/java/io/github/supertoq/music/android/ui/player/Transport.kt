@@ -62,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -103,6 +104,15 @@ private val PRESSED_SHAPE = RoundedCornerShape(percent = 35)
 /** The largest play gets; every transport button is square at rest. */
 private val MAX_PLAY = 96.dp
 
+/**
+ * The play button's colour: about 5 L* nearer the page than the theme's primary (#FFFFFF and #111111), a smaller step
+ * than the Volume page's slider, as the area is smaller; on the dark theme about an eighth less light.
+ */
+@Composable
+private fun playColor(): Color = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) PLAY_DARK else PLAY_LIGHT
+private val PLAY_DARK = Color(0xFFF0F0F0)
+private val PLAY_LIGHT = Color(0xFF1A1A1A)
+
 /** Previous and next against play: smaller squares, 72 to 96. */
 private const val SIDE_RATIO = 0.75f
 
@@ -131,7 +141,7 @@ fun Transport(state: PlayerState, player: PlayerConnection) = BoxWithConstraints
         val next = remember { MutableInteractionSource() }
         val endReason = stringResource(R.string.desc_end_of_queue)
         // Weights as the sizes, in a group exactly as wide as the three squares: square at rest. The
-        // group stretches its buttons to its height, so previous and next wrap theirs, centered
+        // group stretches its buttons to its height, so previous and next wrap theirs, centred
         ButtonGroup(
             overflowIndicator = {},
             horizontalArrangement = Arrangement.spacedBy(GROUP_GAP),
@@ -161,11 +171,12 @@ fun Transport(state: PlayerState, player: PlayerConnection) = BoxWithConstraints
                             pressedShape = PRESSED_SHAPE,
                             checkedShape = CircleShape,
                         ),
-                        // The same colors and shape playing or paused: the icon tells them apart
+                        // The same colours and shape playing or paused: the icon tells them apart. The button a little
+                        // softer than the theme's pure primary, which glares on so large a circle
                         colors = IconButtonDefaults.filledIconToggleButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
+                            containerColor = playColor(),
                             contentColor = MaterialTheme.colorScheme.onPrimary,
-                            checkedContainerColor = MaterialTheme.colorScheme.primary,
+                            checkedContainerColor = playColor(),
                             checkedContentColor = MaterialTheme.colorScheme.onPrimary,
                         ),
                         interactionSource = playPause,
@@ -496,8 +507,9 @@ private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, processingOn: B
                         stateDescription = if (volume.fixed) fixedReason else percent
                     },
             )
-            // Always there: it is the way to the output page and, from it, to the equalizer; while Android names no
-            // output (it may, for a moment) a generic icon. In the text's color: white on the dark base, dark on the light
+            // Always there: it is the way to the output page and, from it, to the equaliser; while Android names no
+            // output (it may, for a moment) a generic icon. In the text's colour: white on the dark base, dark on the
+            // light
             // one; the mute button keeps the icon buttons' grey
             IconButton(onClick = onOutput, modifier = Modifier.size(40.dp)) {
                 Box(Modifier.size(40.dp)) {
@@ -507,8 +519,9 @@ private fun VolumeBar(volume: MediaVolume, output: AudioOutput?, processingOn: B
                         Icon(painterResource(R.drawable.ic_devices), contentDescription = stringResource(R.string.title_output), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.align(Alignment.Center))
                     }
                     // Whether something in Processing is switched on: the second accent
-                    // itself if so (the color of the Processing node's icon; its container is only a faint tint of it),
-                    // the unlit gray of the slider if not. Under the middle of the icon's square, the same place for
+                    // itself if so (the colour of the Processing node's icon; its container is only a faint tint of
+                    // it),
+                    // the unlit grey of the slider if not. Under the middle of the icon's square, the same place for
                     // every output's icon, clear of the lowest of them (the speaker's)
                     if (processingOn != null) {
                         val color = if (processingOn) MaterialTheme.colorScheme.tertiary else volumeOffColor()

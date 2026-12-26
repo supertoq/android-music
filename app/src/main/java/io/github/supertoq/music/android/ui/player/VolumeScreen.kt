@@ -131,7 +131,7 @@ fun VolumeScreen(onBack: () -> Unit, topInsets: Boolean = true) {
 
 /**
  * Mute as a mixing desk has it under a fader: a key as wide as the slider, "MUTE" in
- * spaced capitals as "VOLUME" above, lit when on: filled in the text's color, as the accent is the pointer's alone.
+ * spaced capitals as "VOLUME" above, lit when on: filled in the text's colour, as the accent is the pointer's alone.
  * A switch to TalkBack.
  */
 @Composable
@@ -156,7 +156,7 @@ private fun MuteKey(volume: MediaVolume, modifier: Modifier = Modifier) {
 }
 
 /**
- * [top], [slider] and [bottom] one under the other, centered, the slider as long as [room] leaves it after the others,
+ * [top], [slider] and [bottom] one under the other, centred, the slider as long as [room] leaves it after the others,
  * between [SLIDER_MIN] and [SLIDER_MAX]: so the page fits the screen on most phones, at any text size the others
  * measure at; on a very small screen it still scrolls.
  */
@@ -187,7 +187,7 @@ private val MediaVolume.lit: Float
 /**
  * The knob, only to look at, drawn on a square of [KNOB] units (dp): a scale of [MARKS] marks over 270°, every
  * [MARK_LONG]th long (each 10 %), the same on every phone however many steps its volume has, lit to the volume in the
- * text's color; the knob's body with a short thick pointer at its rim, the only part in the first accent; [main] and
+ * text's colour; the knob's body with a short thick pointer at its rim, the only part in the first accent; [main] and
  * [second] inside it.
  */
 @Composable
@@ -237,15 +237,17 @@ private fun VolumeKnob(volume: MediaVolume, main: String, second: String, modifi
 
 /**
  * The slider that sets the volume: upright, [SLIDER_WIDTH] wide and as long as [FitSlider] makes it, solid, filled
- * from below in the text's color. Dragging moves the volume from where it is, its whole range over the slider's length; a tap
+ * from below in the text's colour. Dragging moves the volume from where it is, its whole range over the slider's length; a tap
  * doesn't jump. Each mark of the knob's scale passed is a tick to the finger, as a knob's detent.
  */
 @Composable
 private fun VolumeSlider(volume: MediaVolume, state: String, modifier: Modifier = Modifier) {
     val view = LocalView.current
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    val fill = MaterialTheme.colorScheme.onSurface
-    val off = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) KNOB_DARK.off else KNOB_LIGHT.off
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    // A little softer than the text: so large an area in the text's colour glares, above all on the dark theme
+    val fill = if (dark) SLIDER_FILL_DARK else SLIDER_FILL_LIGHT
+    val off = if (dark) KNOB_DARK.off else KNOB_LIGHT.off
     val label = stringResource(R.string.label_stage_volume)
     val steps = (volume.max - volume.min).coerceAtLeast(1)
     val enabled = !volume.fixed
@@ -300,6 +302,13 @@ private class KnobLook(val off: Color, val body: Color, val ring: Color)
 
 private val KNOB_DARK = KnobLook(off = Color(0xFF3A3A3A), body = Color(0xFF141414), ring = Color(0xFF3A3A3A))
 private val KNOB_LIGHT = KnobLook(off = Color(0xFFCFCFCF), body = Color.White, ring = Color(0xFFD6D6D6))
+
+/**
+ * The slider's fill: about 8 L* nearer the page than the text (#F2F2F2 and #1A1A1A), the same small step on both
+ * themes; on the dark one it gives off about a fifth less light (15.2 : 1 against the page instead of 18.8 : 1).
+ */
+private val SLIDER_FILL_DARK = Color(0xFFDBDBDB)
+private val SLIDER_FILL_LIGHT = Color(0xFF292929)
 
 /** The knob's square, in dp; every length below in the same units. */
 private const val KNOB = 260f
