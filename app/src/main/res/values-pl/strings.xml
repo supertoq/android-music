@@ -475,7 +475,7 @@
     <string name="label_cover_star">Przycisk gwiazdki na okładce</string>
     <string name="desc_sample_guard">Wstrzymuje, zanim nieprawidłowy dźwięk zamieni się w głośny szum</string>
     <string name="title_settings_appearance">Motyw</string>
-    <string name="label_settings_theming_value">%1$s, %2$s</string>
+    <string name="label_settings_theming_value">%1$s, akcent %2$s</string>
     <string name="label_color_orange">pomarańczowy</string>
     <string name="label_color_amber">bursztynowy</string>
     <string name="label_color_sand">piaskowy</string>

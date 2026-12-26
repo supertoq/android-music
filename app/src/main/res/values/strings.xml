@@ -425,7 +425,7 @@
     <string name="label_cover_star">Star button on the cover</string>
     <string name="desc_sample_guard">Pauses before invalid audio turns into loud noise</string>
     <string name="title_settings_appearance">Theming</string>
-    <string name="label_settings_theming_value">%1$s, %2$s</string>
+    <string name="label_settings_theming_value">%1$s with %2$s accent</string>
     <string name="label_color_orange">orange</string>
     <string name="label_color_amber">amber</string>
     <string name="label_color_sand">sand</string>

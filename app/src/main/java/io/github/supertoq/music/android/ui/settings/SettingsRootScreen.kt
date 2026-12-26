@@ -93,6 +93,7 @@ fun SettingsRootScreen(
         SettingsGroup(stringResource(R.string.title_settings_group_app)) {
             row { shapes ->
                 // What is set now, as Playback and Output devices show theirs: the base and the first accent's name
+                // ("Dark with amber accent")
                 val base = stringResource(if (appearance.base == AppBase.LIGHT) R.string.label_base_light else R.string.label_base_dark)
                 val theming = stringResource(R.string.label_settings_theming_value, base, stringResource(accentNameOf(appearance.accent1)))
                 SettingsNavigationRow(shapes, R.drawable.ic_palette, stringResource(R.string.title_settings_appearance), theming, onClick = onOpenAppearance)
