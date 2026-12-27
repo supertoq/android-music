@@ -1,0 +1,29 @@
+v0.9.0
+
+Changes since v0.8.1
+
+New:
+
+- Handling of multiple artists in Library views: Various artists as an artist name, and Appears on as a separate page or under the albums.
+- The artist's own picture shown large with a tap on the artist page.
+- Swipe up below the play button to open the queue, switched on in Interface and behavior.
+- Add to queue at the top of the Add to list sheet.
+- Tracks without album at the end of the artist page.
+- Option Off for the Codec label position.
+- Dot under the output icon in the volume bar while ReplayGain, Equalizer or crossfeed is on.
+- English (UK) in Settings > Language.
+
+Fixes:
+
+- Unmuting at zero volume now raises the volume by one step.
+
+Changes:
+
+- Artist pages count all tracks of the artist's own albums, also in Most played and Recently played.
+- Theming row in Settings shows the theme and accent, e.g. Dark with amber accent.
+- File page and Track details start with the file name, followed by the path.
+- ReplayGain settings grouped together on the Playback page.
+- Devices in Settings renamed Output devices.
+- UI and behavior renamed Interface and behavior.
+- Add to playlist renamed Add to list.
+- Small general adjustments.
