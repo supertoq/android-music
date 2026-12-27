@@ -533,6 +533,7 @@
     <string name="title_multiple_artists">Handling of multiple artists</string>
     <string name="label_various_as_artist">Treat Various artists as an artist name</string>
     <string name="label_appears_on_page">Show Appears on as a separate page</string>
+    <string name="desc_multiple_artists">Choose Various artists as compilation or name.\nShow Appears on with the artist or separately.\nTo see artists only on others\' albums,\nselect All artists in Artists.</string>
     <string name="label_views_preview">Preview of the Library views</string>
     <string name="title_folders">Folders</string>
     <!-- Settings v2: scanning and short files -->

@@ -576,6 +576,7 @@
     <string name="title_multiple_artists">Obsługa wielu wykonawców</string>
     <string name="label_various_as_artist">Traktuj „Różni wykonawcy” jak wykonawcę</string>
     <string name="label_appears_on_page">Pokaż „Na innych albumach” na osobnej stronie</string>
+    <string name="desc_multiple_artists">Wybierz „Różni wykonawcy” jako składankę lub nazwę. Pokaż „Na innych albumach” przy wykonawcy lub osobno.\nAby zobaczyć wykonawców tylko z cudzych albumów, zaznacz „Wszyscy wykonawcy” w Wykonawcach.</string>
     <string name="label_views_preview">Podgląd widoków Biblioteki</string>
     <string name="title_folders">Foldery</string>
     <!-- Ustawienia v2: skanowanie i krótkie pliki -->

@@ -199,6 +199,10 @@ fun LibraryViewsScreen(viewModel: BrowseViewModel, onBack: () -> Unit) {
                 }
             }
         }
+        // What the two switches choose between, and where the artists only on others' albums are found
+        item(key = "multiple-artists-note", contentType = "note") {
+            SettingsNote(stringResource(R.string.desc_multiple_artists), modifier = Modifier.padding(top = 8.dp))
+        }
     }
 }
 
