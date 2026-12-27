@@ -66,8 +66,9 @@ fun MiniPlayer(
         // It floats over the content, as a floating toolbar does: a light shadow sets it apart where the
         // tone alone is too close to the rows under it (Settings)
         shadowElevation = FLOATING_ELEVATION,
+        // At the sides only the shadow's soft edge and a little room between it and the screen's edge
         modifier = modifier
-            .padding(horizontal = 8.dp, vertical = 8.dp)
+            .padding(horizontal = SIDE_GAP, vertical = 8.dp)
             .fillMaxWidth()
             .heightIn(min = 64.dp),
     ) {
@@ -103,6 +104,9 @@ fun MiniPlayer(
         }
     }
 }
+
+/** Between the bar and the screen's left and right edges, its shadow included. */
+private val SIDE_GAP = 5.dp
 
 /** Between the cover and the texts. */
 private val COVER_GAP = 12.dp
