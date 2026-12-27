@@ -46,6 +46,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
@@ -146,7 +147,8 @@ fun LevelScreen(asFile: Boolean, onBack: () -> Unit, onOpenEqualizer: () -> Unit
 
 /**
  * The tiles side by side, always shown: the equaliser with its pre-amp, ReplayGain with
- * whether Prevent clipping is on; "Off" when the stage is off. The same height, also when a text takes two lines.
+ * whether Prevent clipping is on, shortened to fit and read out in full; "Off" when the stage is off. The same height,
+ * also when a text takes two lines.
  */
 @Composable
 private fun LevelTiles(onOpenEqualizer: () -> Unit, onOpenReplayGain: () -> Unit) {
@@ -176,13 +178,26 @@ private fun LevelTiles(onOpenEqualizer: () -> Unit, onOpenReplayGain: () -> Unit
             }.orEmpty(),
             onOpenReplayGain,
             Modifier.weight(1f),
+            valueDescription = gain?.takeIf { it.mode != ReplayGainMode.OFF }?.let {
+                stringResource(if (it.preventClipping) R.string.desc_tile_clipping_on else R.string.desc_tile_clipping_off)
+            },
         )
     }
 }
 
-/** A tile: the stage's icon in the rows' circle, its name and its value, on the groups' colour and outer corners. */
+/**
+ * A tile: the stage's icon in the rows' circle, its name and its value, on the groups' colour and outer corners; a
+ * shortened value is read out as [valueDescription].
+ */
 @Composable
-private fun LevelTile(@DrawableRes icon: Int, title: String, value: String, onClick: () -> Unit, modifier: Modifier) {
+private fun LevelTile(
+    @DrawableRes icon: Int,
+    title: String,
+    value: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    valueDescription: String? = null,
+) {
     Surface(
         onClick = onClick,
         shape = groupShapes(0, 1).shape,
@@ -193,7 +208,12 @@ private fun LevelTile(@DrawableRes icon: Int, title: String, value: String, onCl
             RowIcon(icon)
             Spacer(Modifier.height(12.dp))
             Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                value,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = if (valueDescription != null) Modifier.semantics { contentDescription = valueDescription } else Modifier,
+            )
         }
     }
 }
