@@ -105,7 +105,7 @@ fun OutputPathScreen(
     onOpenPlayback: () -> Unit,
     /** Settings > Playback scrolled to its DSD group. */
     onOpenDsd: () -> Unit,
-    /** The equalizer of the device playing now. */
+    /** The equaliser of the device playing now. */
     onOpenEqualizer: () -> Unit,
     /** The crossfeed of a device, by its key: the one playing now. */
     onOpenCrossfeed: (String) -> Unit,
@@ -145,7 +145,7 @@ fun OutputPathScreen(
             val path = details?.let { soundPathOf(it, gain, gainSettings, dsdPcmRate, dsdBoost, output, devices, stream, equalizer, volume.attenuates) }
             // The level leaving Music, after every processing step and before the volume control (only measured while this page is seen)
             val level = rememberOutputLevel()
-            val meterColors = meterColors()
+            val meterColors = stageMeterColors()
             if (details != null && path != null) {
                 Step(R.drawable.ic_audio_file, stringResource(R.string.title_step_file), NodeLook.END) {
                     SettingsGroup {
@@ -265,7 +265,7 @@ fun OutputPathScreen(
     }
 }
 
-/** The node's colors: the file and the device always, In Music by whether anything changes the sound. */
+/** The node's colours: the file and the device always, Processing by whether anything changes the sound. */
 private enum class NodeLook { END, CHANGES, NEUTRAL }
 
 /**
@@ -317,7 +317,7 @@ private fun Node(@DrawableRes icon: Int, look: NodeLook) {
 }
 
 /**
- * A stage of In Music: its icon colored when it changes the sound (§A5.2), its name and state. With
+ * A stage of Processing: its icon coloured when it changes the sound (§A5.2), its name and state. With
  * [onClick] it leads to the stage's settings, with a chevron as the device's row.
  */
 @Composable
@@ -338,8 +338,9 @@ private fun Stage(shapes: ListItemShapes, @DrawableRes icon: Int, name: String, 
 
 /**
  * The Level meter step: the meter itself in the circle, in place of an icon, lying as the bars of the Level meter page do,
- * inside a frame it fills. The circle stays neutral, as it doesn't change the sound, and the moving meter tells it isn't
- * off. Leads to the Level meter page, with left and right and the peaks held.
+ * inside a frame it fills. Circle and meter are in the grey of a stage that leaves the sound as it is, as the meter
+ * changes nothing; the moving meter tells it isn't off. Leads to the Level meter page, with left and right and the
+ * peaks held.
  */
 @Composable
 private fun LevelStage(shapes: ListItemShapes, state: String, level: Float, colors: MeterColors, onClick: () -> Unit) {
@@ -349,7 +350,7 @@ private fun LevelStage(shapes: ListItemShapes, state: String, level: Float, colo
         colors = settingsRowColors(),
         leadingContent = {
             Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
-                // The bar in the middle of the circle, its frame round it (to try out)
+                // The bar in the middle of the circle, its frame round it
                 Box(Modifier.size(width = METER_BOX_WIDTH, height = METER_BOX_HEIGHT).drawBehind { drawLevelMeter(level, colors) })
             }
         },
@@ -482,23 +483,24 @@ private fun rememberOutputLevel(): MutableFloatState {
     return level
 }
 
+/**
+ * The meter in the Level meter step: in the grey of the stages that leave the sound as it is, frame and fill alike, as
+ * it changes nothing; red over 0 dBFS as on the Level meter page.
+ */
+@Composable
+private fun stageMeterColors() = MeterColors(
+    empty = MaterialTheme.colorScheme.surfaceContainerHighest,
+    fill = MaterialTheme.colorScheme.onSurfaceVariant,
+    over = METER_OVER_COLOR,
+)
+
 /** The meter's size in the Level meter step's circle (40 dp): lying, clear of the round edge. */
 private val METER_LENGTH = 24.dp
 private val METER_THICKNESS = 5.dp
 
-/**
- * The frame the bar fills, in place of an empty track (to try out): how far it stands from
- * the bar, how thick its line is and how round the corners of the U are.
- */
+/** The frame the bar fills, in place of an empty track: how far it stands from the bar and how thick its line is. */
 private val FRAME_GAP = 1.5.dp
 private val FRAME_WIDTH = 1.5.dp
-private val FRAME_CORNER = 3.dp
-
-/**
- * The frame's form: open at the top like a U (false), or closed round the bar (true). The U was tried first, now the
- * closed one.
- */
-private val FRAME_CLOSED = true
 
 /** The bar in the middle, with its frame round it. */
 private val METER_BOX_WIDTH = METER_LENGTH + (FRAME_GAP + FRAME_WIDTH) * 2
@@ -506,11 +508,10 @@ private val METER_BOX_HEIGHT = METER_THICKNESS + (FRAME_GAP + FRAME_WIDTH) * 2
 
 /**
  * A bar with round ends in the middle of this box, filled from the left up to [level], plain up to 0 dBFS and in red
- * beyond it ([METER_OVER_COLOR]); round it the frame in the fill's color, in the form [FRAME_CLOSED] gives, showing the
- * room the level can fill.
+ * beyond it ([METER_OVER_COLOR]); round it a closed frame in the fill's colour, showing the room the level can fill.
  */
 private fun DrawScope.drawLevelMeter(level: Float, colors: MeterColors) {
-    // White on a dark background, as the fill; the timeline's grey before
+    // The frame in the fill's colour
     val frameColor = colors.fill
     val frameWidth = FRAME_WIDTH.toPx()
     val inset = frameWidth + FRAME_GAP.toPx()
@@ -521,25 +522,8 @@ private fun DrawScope.drawLevelMeter(level: Float, colors: MeterColors) {
     // The frame's line runs along the middle of its width
     val half = frameWidth / 2
     val frameStroke = Stroke(width = frameWidth, cap = StrokeCap.Round)
-    if (FRAME_CLOSED) {
-        val frameHeight = size.height - frameWidth
-        drawRoundRect(frameColor, Offset(half, half), Size(size.width - frameWidth, frameHeight), CornerRadius(frameHeight / 2), style = frameStroke)
-    } else {
-        // Down the left side to the bar's top, along the bottom and up the right side: open at the top
-        val frameLeft = half
-        val frameRight = size.width - half
-        val frameBottom = size.height - half
-        val corner = FRAME_CORNER.toPx()
-        val frame = Path().apply {
-            moveTo(frameLeft, top)
-            lineTo(frameLeft, frameBottom - corner)
-            arcTo(Rect(frameLeft, frameBottom - corner * 2, frameLeft + corner * 2, frameBottom), 180f, -90f, false)
-            lineTo(frameRight - corner, frameBottom)
-            arcTo(Rect(frameRight - corner * 2, frameBottom - corner * 2, frameRight, frameBottom), 90f, -90f, false)
-            lineTo(frameRight, top)
-        }
-        drawPath(frame, frameColor, style = frameStroke)
-    }
+    val frameHeight = size.height - frameWidth
+    drawRoundRect(frameColor, Offset(half, half), Size(size.width - frameWidth, frameHeight), CornerRadius(frameHeight / 2), style = frameStroke)
     val radius = CornerRadius(thickness / 2)
     val filled = length * level
     if (filled < thickness) return
