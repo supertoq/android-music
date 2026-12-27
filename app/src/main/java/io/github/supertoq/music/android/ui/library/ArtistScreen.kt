@@ -68,7 +68,9 @@ import io.github.supertoq.music.android.ui.components.formatCount
 
 /**
  * An artist (SPEC §6.2, rearranged): name and picture, Play / Shuffle, buttons to their Most played,
- * Recently played and Appears on (greyed out without any), then their own albums as a list.
+ * Recently played and Appears on (only when they appear on others' albums), then their own albums as a list. The
+ * tracks counted, played and listed as most and recently played are the same: those of their own albums, then their
+ * tracks on others' albums and elsewhere ([Artist.playOrder]).
  */
 @Composable
 fun ArtistScreen(
@@ -95,10 +97,10 @@ fun ArtistScreen(
             navigationIcon = { TooltipIconButton(R.drawable.ic_arrow_back, stringResource(R.string.content_description_back), onBack) },
         )
         if (shown == null) return@Column
+        val order = remember(shown) { shown.playOrder() }
         LazyColumn(state = list, contentPadding = PaddingValues(bottom = 24.dp + LocalBottomOverlay.current), modifier = Modifier.fillMaxSize()) {
-            item(key = "header") { Header(shown, picture) }
+            item(key = "header") { Header(shown, order.size, picture) }
             item(key = "actions") {
-                val order = remember(shown) { shown.playOrder() }
                 val addToPlaylist = LocalAddToPlaylist.current
                 PlayButtons(
                     onPlay = { viewModel.play(order, shuffle = false) },
@@ -146,12 +148,12 @@ private fun ListButton(@DrawableRes icon: Int, text: String, onClick: () -> Unit
  * With [picture] (Settings > Interface and behavior > Visibility, on by default) the artist's picture beside the name.
  */
 @Composable
-private fun Header(artist: Artist, picture: Boolean) {
+private fun Header(artist: Artist, trackCount: Int, picture: Boolean) {
     // The artist's own picture, tapped: large over everything
     var preview by remember { mutableStateOf<Pair<ImageBitmap, Rect>?>(null) }
     // The artist's picture (or the newest own album's cover) on the right of the name, larger than in the Artists list
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        HeaderText(artist, Modifier.weight(1f))
+        HeaderText(artist, trackCount, Modifier.weight(1f))
         if (picture) {
             Spacer(Modifier.width(16.dp))
             ArtistAvatar(artist, HEADER_AVATAR, onOpen = { image, bounds -> preview = image to bounds })
@@ -164,7 +166,7 @@ private fun Header(artist: Artist, picture: Boolean) {
 private const val HEADER_AVATAR = 96
 
 @Composable
-private fun HeaderText(artist: Artist, modifier: Modifier) {
+private fun HeaderText(artist: Artist, trackCount: Int, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             artist.name,
@@ -175,7 +177,7 @@ private fun HeaderText(artist: Artist, modifier: Modifier) {
         )
         val parts = listOfNotNull(
             artist.ownAlbums.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.label_album_count, it, formatCount(it)) },
-            pluralStringResource(R.plurals.label_track_count, artist.tracks.size, formatCount(artist.tracks.size)),
+            pluralStringResource(R.plurals.label_track_count, trackCount, formatCount(trackCount)),
         )
         Text(parts.joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -266,7 +268,8 @@ enum class ArtistList { MOST_PLAYED, RECENTLY_PLAYED, APPEARS_ON }
 
 /**
  * One of an artist's lists: their tracks by how often they were listened to, or by when last (only tracks listened to,
- * as play counting records them), or the albums of others they appear on, each with their tracks there.
+ * as play counting records them), or the albums of others they appear on, each with their tracks there. Their tracks
+ * are those Play plays on their page: their own albums' too.
  */
 @Composable
 fun ArtistListScreen(
@@ -306,10 +309,11 @@ fun ArtistListScreen(
         )
         val shown = artist ?: return@Column
         val tracks = remember(shown, kind, counts, lastPlayed) {
+            val all = shown.playOrder()
             when (kind) {
-                ArtistList.MOST_PLAYED -> shown.tracks.filter { (counts[it.documentUri] ?: 0) > 0 }
+                ArtistList.MOST_PLAYED -> all.filter { (counts[it.documentUri] ?: 0) > 0 }
                     .sortedWith(compareByDescending<LibraryTrack> { counts[it.documentUri] ?: 0 }.thenByDescending { lastPlayed[it.documentUri] ?: 0L })
-                ArtistList.RECENTLY_PLAYED -> shown.tracks.filter { (lastPlayed[it.documentUri] ?: 0L) > 0L }
+                ArtistList.RECENTLY_PLAYED -> all.filter { (lastPlayed[it.documentUri] ?: 0L) > 0L }
                     .sortedByDescending { lastPlayed[it.documentUri] ?: 0L }
                 ArtistList.APPEARS_ON -> emptyList()
             }
