@@ -137,6 +137,17 @@ class BackupTest {
     }
 
     @Test
+    fun `Treat Various artists as an artist name travels in a backup and is absent in one from before it`() {
+        val file = sample.copy(settings = sample.settings.copy(libraryViews = BackupSettings.LibraryViews(variousAsArtist = true)))
+        val read = (Backup.check(Backup.encode(file)) as BackupCheck.Valid).backup
+        assertEquals(true, read.settings.libraryViews.variousAsArtist)
+        val older = Backup.check(
+            """{"format":"io.github.supertoq.music.android.backup","formatVersion":1,"appVersion":"0.8.1","appVersionCode":16,"createdAt":"2026-12-23T00:00:00Z","settings":{"libraryViews":{"order":["ALBUMS"]}},"playlists":[]}""",
+        ) as BackupCheck.Valid
+        assertNull(older.backup.settings.libraryViews.variousAsArtist)
+    }
+
+    @Test
     fun `Queue swipe travels in a backup and is absent in one from before it`() {
         val file = sample.copy(settings = sample.settings.copy(appearance = BackupSettings.Appearance(queueSwipe = true)))
         val read = (Backup.check(Backup.encode(file)) as BackupCheck.Valid).backup

@@ -33,8 +33,13 @@ data class Artist(
     /** The tracks without an artist ([Artists.NONE]), shown as "No artist". */
     val isNone: Boolean get() = key == Artists.NONE
 
+    /** The tags that only say "Various artists" as one artist ([Artists.VARIOUS]). */
+    val isVarious: Boolean get() = key == Artists.VARIOUS
+
     /** This artist's tracks on [album], in the album's order. */
-    fun tracksOn(album: Album): List<LibraryTrack> = album.tracks.filter { track -> track.artists.any { Artists.key(it) == key } }
+    fun tracksOn(album: Album): List<LibraryTrack> = album.tracks.filter { track ->
+        track.artists.any { if (isVarious) Albums.namesVarious(it) else Artists.key(it) == key }
+    }
 }
 
 object Artists {
@@ -42,6 +47,19 @@ object Artists {
 
     /** The key of the tracks without an artist: no name's key is empty. */
     const val NONE = ""
+
+    /**
+     * The key of Various artists as one artist (Settings › Library views › Handling of multiple artists): no tag
+     * gives it, as a tag's values never hold a NUL.
+     */
+    const val VARIOUS = "\u0000various"
+
+    /**
+     * The artist a page was opened for by [name]: its own entry, else Various artists for a name that only says so
+     * (a track's "VA" from Now playing, or the name in another language once the app's language was changed).
+     */
+    fun find(byKey: Map<String, Artist>, name: String): Artist? =
+        byKey[key(name)] ?: byKey[VARIOUS]?.takeIf { Albums.namesVarious(name) }
 
     /**
      * Whether [track] has no artist at all, neither its own nor an album artist: then no artist leads to it, and it
@@ -54,30 +72,44 @@ object Artists {
 
     private val newestFirst = compareBy<Album, Int?>(nullsLast(reverseOrder())) { it.year }.thenByDescending { it.addedAt }
 
-    fun build(tracks: List<LibraryTrack>, albums: List<Album>): List<Artist> {
+    /**
+     * With [various] (the name in the app's language), the tags that only say "Various artists"
+     * ([Albums.namesVarious]) are one artist of that name: the albums with such an album artist tag are their own,
+     * the tracks with such an artist tag theirs. Without it, such an album artist tag names no one and an artist tag
+     * is a name like any other.
+     */
+    fun build(tracks: List<LibraryTrack>, albums: List<Album>, various: String? = null): List<Artist> {
         val names = HashMap<String, String>()
         val sortTags = HashMap<String, String>()
         val own = HashMap<String, MutableList<Album>>()
         val byArtist = HashMap<String, MutableList<LibraryTrack>>()
         val albumOf = HashMap<String, Album>()
+        fun keyOf(name: String): String = if (various != null && Albums.namesVarious(name)) VARIOUS else key(name)
         for (album in albums) {
             album.tracks.forEach { albumOf[it.documentUri] = album }
+            // An album shown under the one artist all its tracks share is Various artists' when that name only says so
             for (name in album.shownArtists) {
-                val k = key(name)
-                names.putIfAbsent(k, name.trim())
+                val k = keyOf(name)
+                names.putIfAbsent(k, if (k == VARIOUS) various!! else name.trim())
                 own.getOrPut(k) { mutableListOf() } += album
+            }
+            if (various != null && album.namedVarious) {
+                names[VARIOUS] = various
+                own.getOrPut(VARIOUS) { mutableListOf() } += album
             }
             if (album.albumArtists.size == 1) album.albumArtistSort?.let { sortTags.putIfAbsent(key(album.albumArtists[0]), it) }
         }
         for (track in tracks) {
             // Names equal but for case or spaces are one artist: the track once (a second copy made its key twice on "Show all")
-            for (name in track.artists.distinctBy(::key)) {
-                val k = key(name)
+            for (name in track.artists.distinctBy(::keyOf)) {
+                val k = keyOf(name)
                 if (k.isEmpty()) continue
-                names.putIfAbsent(k, name.trim())
+                names.putIfAbsent(k, if (k == VARIOUS) various!! else name.trim())
                 byArtist.getOrPut(k) { mutableListOf() } += track
             }
-            if (track.artists.size == 1) track.artistSort?.let { sortTags.putIfAbsent(key(track.artists[0]), it) }
+            // Various artists sort by their name in the app's language, not by a tag's
+            val single = track.artists.singleOrNull()?.let(::keyOf)
+            if (single != null && single != VARIOUS) track.artistSort?.let { sortTags.putIfAbsent(single, it) }
         }
         return names.map { (k, name) ->
             val ownAlbums = own[k].orEmpty().sortedWith(newestFirst)

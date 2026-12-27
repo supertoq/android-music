@@ -259,6 +259,7 @@ class Preferences(private val context: Context) {
             libraryViews = BackupSettings.LibraryViews(
                 order = prefs[viewOrderKey]?.let { LibraryView.order(it).map(LibraryView::name) }.orEmpty(),
                 opensOn = prefs[startViewKey],
+                variousAsArtist = prefs[variousAsArtistKey],
             ),
             playback = BackupSettings.Playback(
                 replayGain = prefs[gainModeKey],
@@ -296,10 +297,10 @@ class Preferences(private val context: Context) {
         )
     }
 
-    /** "#RRGGBB" of a stored color. */
+    /** "#RRGGBB" of a stored colour. */
     private fun hexOf(argb: Int): String = "#%06X".format(argb and 0xFFFFFF)
 
-    /** The stored color for "#RRGGBB", or null for anything else. */
+    /** The stored colour for "#RRGGBB", or null for anything else. */
     private fun colorOf(hex: String?): Int? =
         hex?.takeIf { Regex("#[0-9A-Fa-f]{6}").matches(it) }?.let { (0xFF000000L or it.drop(1).toLong(16)).toInt() }
 
@@ -315,6 +316,8 @@ class Preferences(private val context: Context) {
         val albumsAsListBefore = if (backup.albumsAsList == null) prefs[albumsAsListKey] else null
         // A backup from before Manual scan only doesn't touch it
         val manualScanBefore = if (backup.manualScan == null) prefs[manualScanKey] else null
+        // Nor one from before Treat Various artists as an artist name
+        val variousAsArtistBefore = if (backup.libraryViews.variousAsArtist == null) prefs[variousAsArtistKey] else null
         // A backup from before Appearance doesn't touch it
         val appearanceBefore = if (backup.appearance == null) {
             Triple(prefs[appearanceBaseKey], prefs[appearanceAccent1Key] to prefs[appearanceAccent2Key], prefs[formatLabelPositionKey])
@@ -342,6 +345,7 @@ class Preferences(private val context: Context) {
         (backup.lyrics?.enabled ?: lyricsBefore[3] as Boolean?)?.let { prefs[lyricsEnabledKey] = it }
         (backup.albumsAsList ?: albumsAsListBefore)?.let { prefs[albumsAsListKey] = it }
         (backup.manualScan ?: manualScanBefore)?.let { prefs[manualScanKey] = it }
+        (backup.libraryViews.variousAsArtist ?: variousAsArtistBefore)?.let { prefs[variousAsArtistKey] = it }
         if (appearanceBefore != null) {
             appearanceBefore.first?.let { prefs[appearanceBaseKey] = it }
             appearanceBefore.second.first?.let { prefs[appearanceAccent1Key] = it }
@@ -401,6 +405,17 @@ class Preferences(private val context: Context) {
     val artistsWithAlbumsOnly: Flow<Boolean> = context.settings.data.map { it[artistsWithAlbumsKey] ?: true }
 
     suspend fun setArtistsWithAlbumsOnly(on: Boolean) = context.settings.edit { it[artistsWithAlbumsKey] = on }
+
+    private val variousAsArtistKey = booleanPreferencesKey("various_as_artist")
+
+    /**
+     * Settings › Library views › Treat Various artists as an artist name: the tags that only say "Various artists"
+     * are one artist, with the albums so tagged as their own; off by default, when such an album artist tag names
+     * no one.
+     */
+    val variousAsArtist: Flow<Boolean> = context.settings.data.map { it[variousAsArtistKey] ?: false }
+
+    suspend fun setVariousAsArtist(on: Boolean) = context.settings.edit { it[variousAsArtistKey] = on }
 
     private val skipShortKey = intPreferencesKey("skip_short_seconds")
 

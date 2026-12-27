@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
@@ -18,8 +19,23 @@ import io.github.supertoq.music.android.data.PlayCount
 import io.github.supertoq.music.android.data.TrackDao
 
 /** The library in memory, grouped once for every view; null until the database has answered. */
-class LibraryRepository(private val dao: TrackDao, scanner: LibraryScanner, skipShortSeconds: Flow<Int>, scope: CoroutineScope) {
+class LibraryRepository(
+    private val dao: TrackDao,
+    scanner: LibraryScanner,
+    skipShortSeconds: Flow<Int>,
+    variousAsArtist: Flow<Boolean>,
+    variousName: String,
+    scope: CoroutineScope,
+) {
     private var first = true
+
+    /** "Various artists" in the app's language, as Various artists are called when they are an artist. */
+    private val variousName = MutableStateFlow(variousName)
+
+    /** The app's language changed: Various artists take its name. */
+    fun setVariousName(name: String) {
+        variousName.value = name
+    }
 
     /**
      * Folders being removed: hidden at once, removed for good when the Undo snackbar goes. Until then the folder,
@@ -62,8 +78,12 @@ class LibraryRepository(private val dao: TrackDao, scanner: LibraryScanner, skip
         .flowOn(Dispatchers.Default)
         .stateIn(scope, SharingStarted.Eagerly, null)
 
-    val artists: StateFlow<List<Artist>?> = combine(tracks, albums) { tracks, albums ->
-        if (tracks == null || albums == null) null else Artists.build(tracks, albums)
+    /**
+     * With Treat Various artists as an artist name (Settings › Library views), the tags that only say so are one
+     * artist ([Artists.build]).
+     */
+    val artists: StateFlow<List<Artist>?> = combine(tracks, albums, variousAsArtist.distinctUntilChanged(), this.variousName) { tracks, albums, various, name ->
+        if (tracks == null || albums == null) null else Artists.build(tracks, albums, name.takeIf { various })
     }.flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, null)
 
     /** The tracks without any artist, own or album artist ([Artists.hasNone]): "No artist" in the Artists view. */

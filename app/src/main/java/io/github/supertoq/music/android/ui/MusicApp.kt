@@ -178,6 +178,9 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     // The lists sort and name their sections in the app's language, also after it was changed (the model outlives the activity)
     val listLocaleTag = stringResource(R.string.app_locale)
     LaunchedEffect(listLocaleTag) { browse.setListLocale(Locale.forLanguageTag(listLocaleTag)) }
+    // Various artists, when treated as an artist, take their name in the app's language too
+    val variousName = stringResource(R.string.label_various_artists)
+    LaunchedEffect(variousName) { app.library.setVariousName(variousName) }
     val playerModel: PlayerViewModel = viewModel { PlayerViewModel(app) }
     val search: SearchViewModel = viewModel { SearchViewModel(app) }
     val playerState by playerModel.state.collectAsStateWithLifecycle()
@@ -353,7 +356,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                     }
                     settle(close)
                 } finally {
-                    // The gesture was torn down (recomposed away, canceled by the system): never stay half way
+                    // The gesture was torn down (recomposed away, cancelled by the system): never stay half way
                     if (!settled) settle(if (opening) !farEnough() else farEnough())
                 }
             }
@@ -766,7 +769,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
             try {
                 events.collect { sheet.snapTo(it.progress) }
             } catch (canceled: CancellationException) {
-                // The gesture was canceled: back to fully open
+                // The gesture was cancelled: back to fully open
                 glide(true)
                 throw canceled
             }

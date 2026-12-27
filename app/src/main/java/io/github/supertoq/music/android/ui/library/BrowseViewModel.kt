@@ -192,7 +192,7 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
 
     fun album(key: String): Flow<Album?> = repository.albumsByKey.map { it[key] }
 
-    fun artist(name: String): Flow<Artist?> = repository.artistsByKey.map { it[Artists.key(name)] }
+    fun artist(name: String): Flow<Artist?> = repository.artistsByKey.map { Artists.find(it, name) }
 
     /** An artist's tracks in the Tracks view's order (the "Show all" page). */
     fun artistTracks(name: String): Flow<Sorted<LibraryTrack>?> = combine(artist(name), trackSort, countsForSort, listLocale) { artist, sort, counts, locale ->

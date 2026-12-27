@@ -11,6 +11,8 @@ import io.github.supertoq.music.android.data.LibraryTrack
  * @param albumArtists The album artist tags; empty when the files have none.
  * @param shownArtists Who the album is shown under: the tags, else the one artist all tracks share;
  *   empty for a compilation without tags ("Various artists").
+ * @param namedVarious Whether an album artist tag only says "Various artists" ([Albums.namesVarious]): the album is
+ *   then Various artists' own album when they are treated as an artist name.
  */
 data class Album(
     val key: String,
@@ -28,6 +30,7 @@ data class Album(
     val coverTrack: LibraryTrack?,
     val albumSort: String?,
     val albumArtistSort: String?,
+    val namedVarious: Boolean = false,
 ) {
     val isVarious: Boolean get() = shownArtists.isEmpty()
 
@@ -103,6 +106,7 @@ object Albums {
             albumSort = ordered.firstNotNullOfOrNull { it.albumSort },
             // A compilation without album artists sorts as one group: Picard writes ALBUMARTISTSORT "Various Artists" too
             albumArtistSort = if (shown.isEmpty()) null else ordered.firstNotNullOfOrNull { it.albumArtistSort },
+            namedVarious = albumArtists.size < first.albumArtists.size,
         )
     }
 

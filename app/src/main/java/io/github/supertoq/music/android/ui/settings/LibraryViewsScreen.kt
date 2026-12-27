@@ -17,6 +17,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,7 +62,8 @@ import io.github.supertoq.music.android.ui.library.LibraryViewSwitch
 /**
  * Settings › Library views (SPEC-settings-v2 §4): the order of the four views, reordered by
  * dragging (the queue's and playlists' own component) and saved on drop, under a preview of the
- * switch in that order, then the view the Library opens on.
+ * switch in that order, then the view the Library opens on, then how artists are handled where an album or track
+ * has several.
  */
 @Composable
 fun LibraryViewsScreen(viewModel: BrowseViewModel, onBack: () -> Unit) {
@@ -69,6 +71,7 @@ fun LibraryViewsScreen(viewModel: BrowseViewModel, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val order by viewModel.viewOrder.collectAsStateWithLifecycle()
     val startView by preferences.startView.collectAsStateWithLifecycle(LibraryView.ALBUMS)
+    val variousAsArtist by preferences.variousAsArtist.collectAsStateWithLifecycle(false)
     val list = rememberLazyListState()
 
     // Local order while dragging; the saved order leads otherwise
@@ -160,6 +163,24 @@ fun LibraryViewsScreen(viewModel: BrowseViewModel, onBack: () -> Unit) {
                             SettingsRadioRow(shapes, stringResource(view.label), selected = startView == view, onSelect = {
                                 scope.launch { preferences.setStartView(view) }
                             })
+                        }
+                    }
+                }
+            }
+        }
+        // Off by default: an album artist tag that only says "Various artists" then names no one
+        item(key = "multiple-artists", contentType = "group") {
+            Column(Modifier.padding(top = SETTINGS_GROUP_GAP)) {
+                SettingsGroup(stringResource(R.string.title_multiple_artists)) {
+                    row { shapes ->
+                        SegmentedListItem(
+                            checked = variousAsArtist,
+                            onCheckedChange = { on -> scope.launch { preferences.setVariousAsArtist(on) } },
+                            shapes = shapes,
+                            colors = settingsRowColors(),
+                            trailingContent = { Switch(checked = variousAsArtist, onCheckedChange = null) },
+                        ) {
+                            Text(stringResource(R.string.label_various_as_artist))
                         }
                     }
                 }

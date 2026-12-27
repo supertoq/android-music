@@ -65,6 +65,38 @@ class ArtistsTracksTest {
     }
 
     @Test
+    fun variousArtistsAsAnArtistNameGatherTheTagsThatOnlySaySo() {
+        val tagged = listOf(
+            track("v/1", "Mix 1", listOf("DJ A"), "Techno", listOf("Various"), 1, 2001),
+            track("v/2", "Mix 2", listOf("DJ B"), "Techno", listOf("Various"), 2, 2001),
+            track("w/1", "Track", listOf("VA"), "Mixtape", listOf("V.A."), 1, 1999),
+            track("w/2", "Track 2", listOf("Various Artists"), "Mixtape", listOf("V.A."), 2, 1999),
+            track("c/1", "Lato", listOf("Lao Che"), "Hity", number = 1, year = 2024),
+            track("c/2", "Zima", listOf("Łona"), "Hity", number = 2, year = 2024),
+        )
+        val albums = Albums.group(tagged)
+        // Off: such an album artist tag names no one, an artist tag is a name like any other
+        val off = Artists.build(tagged, albums).associateBy { it.name }
+        assertEquals(setOf("DJ A", "DJ B", "VA", "Various Artists", "Lao Che", "Łona"), off.keys)
+        // On: one artist with the albums so tagged as their own; Hity, a compilation without such a tag, stays no one's
+        val on = Artists.build(tagged, albums, "Różni wykonawcy").associateBy { it.key }
+        val various = on.getValue(Artists.VARIOUS)
+        assertEquals("Różni wykonawcy", various.name)
+        assertEquals(listOf("Techno", "Mixtape"), various.ownAlbums.map { it.title })
+        assertEquals(listOf("Track", "Track 2"), various.tracksOn(various.ownAlbums[1]).map { it.title })
+        assertTrue(various.appearsOn.isEmpty())
+        assertFalse(on.containsKey(Artists.key("VA")))
+        assertEquals(listOf("Techno"), on.getValue(Artists.key("DJ A")).appearsOn.map { it.title })
+        // Opened by a track's tag or by the name in another language, the page finds them all the same
+        assertEquals(various, Artists.find(on, "Various"))
+        assertEquals(various, Artists.find(on, "Various artists"))
+        assertEquals(on.getValue(Artists.key("Łona")), Artists.find(on, "Łona"))
+        // Sorted by their name, as any artist
+        val sorted = Artists.sort(on.values.toList(), pl)
+        assertEquals("R", sorted.sections[sorted.items.indexOf(various)])
+    }
+
+    @Test
     fun artistOrderAndPolishSections() {
         val sorted = Artists.sort(Artists.build(library, Albums.group(library)), pl)
         assertEquals(listOf("The Beatles", "Lao Che", "Łona", "Webber"), sorted.items.map { it.name })

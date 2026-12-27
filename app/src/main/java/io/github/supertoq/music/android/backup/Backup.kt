@@ -14,7 +14,7 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * Music's backup file (SPEC-settings-v2 §7.2): the settings and every playlist, Starred included,
- * each entry with the snapshot that finds its track again on another phone, the equalizer with
+ * each entry with the snapshot that finds its track again on another phone, the equaliser with
  * the user's presets and the remembered devices with their settings (EqualizerBackup.kt). Not in it: the library
  * index, covers, the queue, folder access, the app language and the last used view. Pure Kotlin, so
  * the format is unit-tested.
@@ -29,7 +29,7 @@ data class BackupFile(
     val createdAt: String,
     val settings: BackupSettings,
     val playlists: List<BackupPlaylist>,
-    /** The user's own equalizer presets; absent in backups from before the equalizer. */
+    /** The user's own equaliser presets; absent in backups from before the equaliser. */
     val equalizerPresets: List<BackupEqPreset>? = null,
 ) {
     companion object {
@@ -52,7 +52,7 @@ data class BackupSettings(
     val artistsWithAlbumsOnly: Boolean? = null,
     /** The Albums view as a list instead of the grid; absent in backups from before the option: a restore then leaves it as it is. */
     val albumsAsList: Boolean? = null,
-    /** Absent in backups from before the equalizer: a restore then leaves it as it is. */
+    /** Absent in backups from before the equaliser: a restore then leaves it as it is. */
     val equalizer: BackupEqualizer? = null,
     /** The remembered devices (SPEC-output §11); absent in backups from before them: a restore then keeps the devices there are. */
     val output: BackupOutput? = null,
@@ -72,7 +72,7 @@ data class BackupSettings(
     data class Lyrics(val enabled: Boolean? = null, val textScale: Float? = null, val opacity: Float? = null)
 
     /**
-     * [theme] "DARK" or "LIGHT"; the colors "#RRGGBB"; [inMusicColor] absent while it is the default (white, black on
+     * [theme] "DARK" or "LIGHT"; the colours "#RRGGBB"; [inMusicColor] absent while it is the default (white, black on
      * light); [codecLabel] "OFF", "COVER", "ABOVE_TITLE" or "ABOVE_SEEK_BAR". Anything else (from a later version) is
      * the default on restore.
      */
@@ -118,9 +118,12 @@ data class BackupSettings(
     @Serializable
     data class Sorts(val albums: String? = null, val tracks: String? = null, val playlists: String? = null)
 
-    /** [opensOn] a view's name or "LAST_USED". */
+    /**
+     * [opensOn] a view's name or "LAST_USED"; [variousAsArtist] Treat Various artists as an artist name, absent in
+     * backups from before the switch: a restore then leaves it as it is.
+     */
     @Serializable
-    data class LibraryViews(val order: List<String> = emptyList(), val opensOn: String? = null)
+    data class LibraryViews(val order: List<String> = emptyList(), val opensOn: String? = null, val variousAsArtist: Boolean? = null)
 
     @Serializable
     data class Playback(

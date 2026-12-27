@@ -573,6 +573,8 @@
     <string name="desc_views_order">Utwory bez tagów: „Bez gatunku” w Gatunkach\ni „Bez wykonawcy” w Wykonawcach.</string>
     <string name="title_opens_on">Domyślna karta</string>
     <string name="label_last_used">Ostatnio używana</string>
+    <string name="title_multiple_artists">Obsługa wielu wykonawców</string>
+    <string name="label_various_as_artist">Traktuj „Różni wykonawcy” jak wykonawcę</string>
     <string name="label_views_preview">Podgląd widoków Biblioteki</string>
     <string name="title_folders">Foldery</string>
     <!-- Ustawienia v2: skanowanie i krótkie pliki -->

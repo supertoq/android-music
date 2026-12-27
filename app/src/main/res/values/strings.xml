@@ -530,6 +530,8 @@
     <string name="desc_views_order">Untagged tracks are under No genre in Genres\nand under No artist in Artists.</string>
     <string name="title_opens_on">Opens on</string>
     <string name="label_last_used">Last used</string>
+    <string name="title_multiple_artists">Handling of multiple artists</string>
+    <string name="label_various_as_artist">Treat Various artists as an artist name</string>
     <string name="label_views_preview">Preview of the Library views</string>
     <string name="title_folders">Folders</string>
     <!-- Settings v2: scanning and short files -->

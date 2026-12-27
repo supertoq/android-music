@@ -32,7 +32,9 @@ class MusicApplication : Application() {
         LibraryScanner(contentResolver, database.libraryFolderDao(), database.trackDao(), appScope, getSharedPreferences("scanner", MODE_PRIVATE))
     }
 
-    val library: LibraryRepository by lazy { LibraryRepository(database.trackDao(), scanner, preferences.skipShortSeconds, appScope) }
+    val library: LibraryRepository by lazy {
+        LibraryRepository(database.trackDao(), scanner, preferences.skipShortSeconds, preferences.variousAsArtist, getString(R.string.label_various_artists), appScope)
+    }
 
     val covers: CoverCache by lazy { CoverCache(this) }
     val transfer: PlaylistTransfer by lazy { PlaylistTransfer(this, playlists, database.playlistDao(), database.libraryFolderDao(), library) }
