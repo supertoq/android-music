@@ -169,6 +169,10 @@ fun LibraryViewsScreen(viewModel: BrowseViewModel, onBack: () -> Unit) {
                 }
             }
         }
+        // The choice counts when the app starts, not when it comes back from the background
+        item(key = "opens-on-note", contentType = "note") {
+            SettingsNote(stringResource(R.string.desc_opens_on), modifier = Modifier.padding(top = 8.dp))
+        }
         // Off by default: an album artist tag that only says "Various artists" then names no one
         item(key = "multiple-artists", contentType = "group") {
             Column(Modifier.padding(top = SETTINGS_GROUP_GAP)) {
