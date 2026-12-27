@@ -204,6 +204,15 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
     }.flowOn(Dispatchers.Default)
 
     /**
+     * An artist's tracks without an album tag, by title: on no album, they are listed last on the artist's page
+     * (Tracks without album), only when there are any.
+     */
+    fun artistTracksWithoutAlbum(name: String): Flow<List<LibraryTrack>> = combine(artist(name), listLocale) { artist, locale ->
+        val loose = artist?.tracks?.filter { it.album.isNullOrBlank() }.orEmpty()
+        if (loose.isEmpty()) emptyList() else Tracks.sort(loose, TrackSort.TITLE, locale).items
+    }.flowOn(Dispatchers.Default)
+
+    /**
      * The tracks without an artist ("No artist"), always by title: they mostly have no tags to sort by otherwise, so the
      * page has no sort chip and the Tracks view's sort doesn't apply.
      */

@@ -70,7 +70,8 @@ import io.github.supertoq.music.android.ui.components.formatCount
 /**
  * An artist (SPEC §6.2, rearranged): name and picture, Play / Shuffle, buttons to their Most played,
  * Recently played and Appears on (only when they appear on others' albums), then their own albums as a list. Without
- * Show Appears on as a separate page (Settings › Library views), the appearances follow the own albums instead. The
+ * Show Appears on as a separate page (Settings › Library views), the appearances follow the own albums instead. Their
+ * tracks without an album tag come last, under Tracks without album, only when there are any. The
  * tracks counted, played and listed as most and recently played are the same: those of their own albums, then their
  * tracks on others' albums and elsewhere ([Artist.playOrder]).
  */
@@ -87,6 +88,7 @@ fun ArtistScreen(
     val picture by viewModel.pageCovers.collectAsStateWithLifecycle()
     val appearsOnPage by viewModel.appearsOnPage.collectAsStateWithLifecycle()
     val current by viewModel.playState.collectAsStateWithLifecycle(null to false)
+    val withoutAlbum by remember(name) { viewModel.artistTracksWithoutAlbum(name) }.collectAsStateWithLifecycle(emptyList())
     val list = rememberLazyListState()
     val titleShown by remember { derivedStateOf { list.firstVisibleItemIndex > 0 } }
     val shown = artist
@@ -136,6 +138,21 @@ fun ArtistScreen(
             if (!appearsOnPage && shown.appearsOn.isNotEmpty()) {
                 item(key = "appearsTitle") { SectionTitle(stringResource(R.string.title_artist_appears_on)) }
                 appearsOnItems(shown, current, navigation, viewModel, onOpenAlbum)
+            }
+            // The tracks on no album, which no album row above leads to; always last
+            if (withoutAlbum.isNotEmpty()) {
+                item(key = "withoutAlbumTitle") { SectionTitle(stringResource(R.string.title_artist_tracks_without_album)) }
+                withoutAlbum.forEachIndexed { index, track ->
+                    item(key = "withoutAlbum:${track.documentUri}") {
+                        TrackRow(
+                            track = track,
+                            supporting = track.artists.joinToString(", "),
+                            state = BrowseViewModel.stateOf(track, current),
+                            navigation = navigation,
+                            onClick = { viewModel.playFrom(withoutAlbum, index) },
+                        )
+                    }
+                }
             }
         }
     }

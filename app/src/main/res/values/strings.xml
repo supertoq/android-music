@@ -130,6 +130,7 @@
     <string name="msg_artist_not_played">Nothing of this artist has been listened to yet. Listens are counted when “Count plays” is on (Settings › Playback).</string>
     <string name="msg_artist_appears_on_none">This artist appears on no other artist\'s album.</string>
     <string name="title_artist_appears_on">Appears on</string>
+    <string name="title_artist_tracks_without_album">Tracks without album</string>
     <string name="title_artist_tracks">Tracks</string>
     <plurals name="button_show_all_tracks">
         <item quantity="one">Show %s track</item>

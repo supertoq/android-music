@@ -148,6 +148,7 @@
     <string name="msg_artist_not_played">Żaden utwór tego wykonawcy nie był jeszcze słuchany. Odsłuchania są liczone, gdy włączone jest „Zliczanie odtworzeń” (Ustawienia › Odtwarzanie).</string>
     <string name="msg_artist_appears_on_none">Ten wykonawca nie występuje na albumach innych wykonawców.</string>
     <string name="title_artist_appears_on">Na innych albumach</string>
+    <string name="title_artist_tracks_without_album">Utwory bez albumu</string>
     <string name="title_artist_tracks">Utwory</string>
     <plurals name="button_show_all_tracks">
         <item quantity="one">Pokaż %s utwór</item>
