@@ -260,6 +260,7 @@ class Preferences(private val context: Context) {
                 order = prefs[viewOrderKey]?.let { LibraryView.order(it).map(LibraryView::name) }.orEmpty(),
                 opensOn = prefs[startViewKey],
                 variousAsArtist = prefs[variousAsArtistKey],
+                appearsOnPage = prefs[appearsOnPageKey],
             ),
             playback = BackupSettings.Playback(
                 replayGain = prefs[gainModeKey],
@@ -318,6 +319,8 @@ class Preferences(private val context: Context) {
         val manualScanBefore = if (backup.manualScan == null) prefs[manualScanKey] else null
         // Nor one from before Treat Various artists as an artist name
         val variousAsArtistBefore = if (backup.libraryViews.variousAsArtist == null) prefs[variousAsArtistKey] else null
+        // Nor one from before Show Appears on as a separate page
+        val appearsOnPageBefore = if (backup.libraryViews.appearsOnPage == null) prefs[appearsOnPageKey] else null
         // A backup from before Appearance doesn't touch it
         val appearanceBefore = if (backup.appearance == null) {
             Triple(prefs[appearanceBaseKey], prefs[appearanceAccent1Key] to prefs[appearanceAccent2Key], prefs[formatLabelPositionKey])
@@ -346,6 +349,7 @@ class Preferences(private val context: Context) {
         (backup.albumsAsList ?: albumsAsListBefore)?.let { prefs[albumsAsListKey] = it }
         (backup.manualScan ?: manualScanBefore)?.let { prefs[manualScanKey] = it }
         (backup.libraryViews.variousAsArtist ?: variousAsArtistBefore)?.let { prefs[variousAsArtistKey] = it }
+        (backup.libraryViews.appearsOnPage ?: appearsOnPageBefore)?.let { prefs[appearsOnPageKey] = it }
         if (appearanceBefore != null) {
             appearanceBefore.first?.let { prefs[appearanceBaseKey] = it }
             appearanceBefore.second.first?.let { prefs[appearanceAccent1Key] = it }
@@ -416,6 +420,16 @@ class Preferences(private val context: Context) {
     val variousAsArtist: Flow<Boolean> = context.settings.data.map { it[variousAsArtistKey] ?: false }
 
     suspend fun setVariousAsArtist(on: Boolean) = context.settings.edit { it[variousAsArtistKey] = on }
+
+    private val appearsOnPageKey = booleanPreferencesKey("appears_on_page")
+
+    /**
+     * Settings › Library views › Show Appears on as a separate page: on an artist's page a row leads to their
+     * appearances on others' albums (on by default); off, they are listed under the artist's own albums.
+     */
+    val appearsOnPage: Flow<Boolean> = context.settings.data.map { it[appearsOnPageKey] ?: true }
+
+    suspend fun setAppearsOnPage(on: Boolean) = context.settings.edit { it[appearsOnPageKey] = on }
 
     private val skipShortKey = intPreferencesKey("skip_short_seconds")
 

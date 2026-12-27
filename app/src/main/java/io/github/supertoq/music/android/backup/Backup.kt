@@ -119,11 +119,17 @@ data class BackupSettings(
     data class Sorts(val albums: String? = null, val tracks: String? = null, val playlists: String? = null)
 
     /**
-     * [opensOn] a view's name or "LAST_USED"; [variousAsArtist] Treat Various artists as an artist name, absent in
-     * backups from before the switch: a restore then leaves it as it is.
+     * [opensOn] a view's name or "LAST_USED"; [variousAsArtist] Treat Various artists as an artist name and
+     * [appearsOnPage] Show Appears on as a separate page, each absent in backups from before its switch: a restore then
+     * leaves it as it is.
      */
     @Serializable
-    data class LibraryViews(val order: List<String> = emptyList(), val opensOn: String? = null, val variousAsArtist: Boolean? = null)
+    data class LibraryViews(
+        val order: List<String> = emptyList(),
+        val opensOn: String? = null,
+        val variousAsArtist: Boolean? = null,
+        val appearsOnPage: Boolean? = null,
+    )
 
     @Serializable
     data class Playback(

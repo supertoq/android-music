@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -68,7 +69,8 @@ import io.github.supertoq.music.android.ui.components.formatCount
 
 /**
  * An artist (SPEC §6.2, rearranged): name and picture, Play / Shuffle, buttons to their Most played,
- * Recently played and Appears on (only when they appear on others' albums), then their own albums as a list. The
+ * Recently played and Appears on (only when they appear on others' albums), then their own albums as a list. Without
+ * Show Appears on as a separate page (Settings › Library views), the appearances follow the own albums instead. The
  * tracks counted, played and listed as most and recently played are the same: those of their own albums, then their
  * tracks on others' albums and elsewhere ([Artist.playOrder]).
  */
@@ -83,6 +85,8 @@ fun ArtistScreen(
 ) {
     val artist by remember(name) { viewModel.artist(name) }.collectAsStateWithLifecycle(null)
     val picture by viewModel.pageCovers.collectAsStateWithLifecycle()
+    val appearsOnPage by viewModel.appearsOnPage.collectAsStateWithLifecycle()
+    val current by viewModel.playState.collectAsStateWithLifecycle(null to false)
     val list = rememberLazyListState()
     val titleShown by remember { derivedStateOf { list.firstVisibleItemIndex > 0 } }
     val shown = artist
@@ -113,8 +117,8 @@ fun ArtistScreen(
                 Column(Modifier.padding(top = 8.dp)) {
                     ListButton(R.drawable.ic_trending_up, stringResource(R.string.title_artist_most_played)) { onOpenList(ArtistList.MOST_PLAYED) }
                     ListButton(R.drawable.ic_history, stringResource(R.string.title_artist_recently_played)) { onOpenList(ArtistList.RECENTLY_PLAYED) }
-                    // Only when the artist appears on someone else's albums
-                    if (shown.appearsOn.isNotEmpty()) {
+                    // Only when the artist appears on someone else's albums, and those have a page of their own
+                    if (appearsOnPage && shown.appearsOn.isNotEmpty()) {
                         ListButton(R.drawable.ic_album, stringResource(R.string.title_artist_appears_on)) { onOpenList(ArtistList.APPEARS_ON) }
                     }
                 }
@@ -127,6 +131,40 @@ fun ArtistScreen(
                         onOpenAlbum(album.key)
                     }
                 }
+            }
+            // Without a page of their own: the appearances, always last
+            if (!appearsOnPage && shown.appearsOn.isNotEmpty()) {
+                item(key = "appearsTitle") { SectionTitle(stringResource(R.string.title_artist_appears_on)) }
+                appearsOnItems(shown, current, navigation, viewModel, onOpenAlbum)
+            }
+        }
+    }
+}
+
+/**
+ * The albums of others [artist] appears on, each followed by their tracks there, indented: on the Appears on page or
+ * under the artist's own albums.
+ */
+private fun LazyListScope.appearsOnItems(
+    artist: Artist,
+    current: Pair<String?, Boolean>,
+    navigation: TrackNavigation,
+    viewModel: BrowseViewModel,
+    onOpenAlbum: (String) -> Unit,
+) {
+    artist.appearsOn.forEach { album ->
+        item(key = "appears:${album.key}") { AlbumRow(album) { onOpenAlbum(album.key) } }
+        val onAlbum = artist.tracksOn(album)
+        onAlbum.forEachIndexed { index, track ->
+            item(key = "appears:${album.key}:${track.documentUri}") {
+                TrackRow(
+                    track = track,
+                    supporting = track.artists.joinToString(", "),
+                    state = BrowseViewModel.stateOf(track, current),
+                    navigation = navigation,
+                    onClick = { viewModel.playFrom(onAlbum, index) },
+                    startPadding = 80,
+                )
             }
         }
     }
@@ -330,22 +368,7 @@ fun ArtistListScreen(
         }
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp + LocalBottomOverlay.current), modifier = Modifier.fillMaxSize()) {
             if (kind == ArtistList.APPEARS_ON) {
-                shown.appearsOn.forEach { album ->
-                    item(key = "appears:${album.key}") { AlbumRow(album) { onOpenAlbum(album.key) } }
-                    val onAlbum = shown.tracksOn(album)
-                    onAlbum.forEachIndexed { index, track ->
-                        item(key = "appears:${album.key}:${track.documentUri}") {
-                            TrackRow(
-                                track = track,
-                                supporting = track.artists.joinToString(", "),
-                                state = BrowseViewModel.stateOf(track, current),
-                                navigation = navigation,
-                                onClick = { viewModel.playFrom(onAlbum, index) },
-                                startPadding = 80,
-                            )
-                        }
-                    }
-                }
+                appearsOnItems(shown, current, navigation, viewModel, onOpenAlbum)
             } else {
                 tracks.forEachIndexed { index, track ->
                     item(key = "track:${track.documentUri}") {

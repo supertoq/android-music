@@ -72,6 +72,7 @@ fun LibraryViewsScreen(viewModel: BrowseViewModel, onBack: () -> Unit) {
     val order by viewModel.viewOrder.collectAsStateWithLifecycle()
     val startView by preferences.startView.collectAsStateWithLifecycle(LibraryView.ALBUMS)
     val variousAsArtist by preferences.variousAsArtist.collectAsStateWithLifecycle(false)
+    val appearsOnPage by preferences.appearsOnPage.collectAsStateWithLifecycle(true)
     val list = rememberLazyListState()
 
     // Local order while dragging; the saved order leads otherwise
@@ -181,6 +182,18 @@ fun LibraryViewsScreen(viewModel: BrowseViewModel, onBack: () -> Unit) {
                             trailingContent = { Switch(checked = variousAsArtist, onCheckedChange = null) },
                         ) {
                             Text(stringResource(R.string.label_various_as_artist))
+                        }
+                    }
+                    // On by default; off, an artist's page lists Appears on under their own albums
+                    row { shapes ->
+                        SegmentedListItem(
+                            checked = appearsOnPage,
+                            onCheckedChange = { on -> scope.launch { preferences.setAppearsOnPage(on) } },
+                            shapes = shapes,
+                            colors = settingsRowColors(),
+                            trailingContent = { Switch(checked = appearsOnPage, onCheckedChange = null) },
+                        ) {
+                            Text(stringResource(R.string.label_appears_on_page))
                         }
                     }
                 }

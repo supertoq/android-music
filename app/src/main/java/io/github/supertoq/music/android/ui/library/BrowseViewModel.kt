@@ -127,6 +127,10 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
     val pageCovers: StateFlow<Boolean> = app.preferences.pageCovers
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
+    /** An artist's appearances on others' albums behind a row of their own (Settings › Library views). */
+    val appearsOnPage: StateFlow<Boolean> = app.preferences.appearsOnPage
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
     /** Play counts by document URI, for an artist's Tracks section. */
     val playCounts: StateFlow<Map<String, Int>> get() = repository.playCounts
     val lastPlayed: StateFlow<Map<String, Long>> get() = repository.lastPlayed
