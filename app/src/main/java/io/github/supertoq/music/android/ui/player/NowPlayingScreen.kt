@@ -151,7 +151,7 @@ import io.github.supertoq.music.android.ui.theme.LocalAccentOnCover
 
 /**
  * Now playing (SPEC §9.2), full screen. [dragArea] goes on the cover (and the buttons' free space over it): a downward
- * drag there closes the screen. The cover's colors are never used for the UI.
+ * drag there closes the screen. The cover's colours are never used for the UI.
  */
 // Two modifiers on purpose: [modifier] for the screen, [dragArea] for the parts that close it on a drag
 @android.annotation.SuppressLint("ModifierParameter")
@@ -172,7 +172,7 @@ fun NowPlayingScreen(
     onOutput: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // A Surface, not just a background: it also sets the content color (onSurface), which this
+    // A Surface, not just a background: it also sets the content colour (onSurface), which this
     // overlay outside the Scaffold wouldn't get otherwise (black text and icons in dark theme)
     val volumeBar = remember { VolumeBarState() }
     val context = LocalContext.current
@@ -333,11 +333,10 @@ private fun ColumnScope.Controls(
     val bitPerfect by (LocalContext.current.applicationContext as MusicApplication).bitPerfect.active.collectAsStateWithLifecycle()
     // The output music plays on, or would play on before anything has (SPEC-output-and-grid §A2)
     val outputs by (LocalContext.current.applicationContext as MusicApplication).outputs.system.collectAsStateWithLifecycle()
-    // Queue and volume at the sides; Bit-perfect is under the play button
-    // Whether something in Processing is switched on, for the dot under the output icon in the volume bar. Between them,
-    // the codec label where Interface and behavior > Codec label says Above the seek bar: on the page, as between cover
-    // and
-    // title, at its own size; the volume bar, once open, covers it
+    // Queue and volume at the sides; Bit-perfect is under the play button. Whether something in Processing is switched
+    // on, for the dot under the output icon in the volume bar. Between them, the codec label where Interface and
+    // behavior > Codec label says Above the seek bar (on the page, as between cover and title, at its own size); the
+    // volume bar, once open, covers it
     QueueVolumeRow(volumeBar, outputs.current, rememberProcessingOn(), onOutput = onOutput, onQueue = onQueue) {
         if (details != null && formatPosition == FormatLabelPosition.ABOVE_SEEK_BAR) FormatLabel(details, formatOpacity, scale = 1f, onPage = true)
     }
@@ -351,8 +350,7 @@ private fun ColumnScope.Controls(
     // file goes to the USB DAC unchanged (ReplayGain doesn't apply then, so its line under the seek bar gives way, SPEC
     // §9.3): Bit-perfect, or DoP for a DSD file (converted to PCM it is float, never bit-perfect). Within the margin, so
     // nothing moves when it comes or goes. With Settings > Interface and behavior > Queue swipe on (off by default), a
-    // swipe up
-    // in it opens the queue
+    // swipe up in it opens the queue
     val queueSwipe by (LocalContext.current.applicationContext as MusicApplication).preferences.queueSwipe.collectAsStateWithLifecycle(false)
     Box(
         Modifier.fillMaxWidth().height(BOTTOM_MARGIN).then(if (queueSwipe) Modifier.swipeUpToQueue(onQueue) else Modifier),
@@ -542,7 +540,7 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDuratio
             Text(formatDuration(shown), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             Text(formatDuration(known ?: 0), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        // Plain text, centered between the times: no longer a button
+        // Plain text, centred between the times: no longer a button
         if (gainText != null) Text(gainText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.Center))
     }
 }
@@ -560,8 +558,8 @@ private fun FormatLabel(details: Track, opacity: Int, scale: Float, modifier: Mo
     val style = MaterialTheme.typography.labelLarge.scaledBy(scale)
     val label = techLabel(details)
     val ink = rememberInk(label, style)
-    // Over the cover, which is dark, the chosen color. On the page the backdrop is as light or dark as its opacity
-    // makes it: of the chosen color and the page's (darker on the light base) the one that stands out more from it,
+    // Over the cover, which is dark, the chosen colour. On the page the backdrop is as light or dark as its opacity
+    // makes it: of the chosen colour and the page's (darker on the light base) the one that stands out more from it,
     // so on the light base the colour changes with the opacity
     val chosen = LocalAccentOnCover.current
     val page = LocalAccent.current
@@ -659,7 +657,8 @@ private fun StarButton(track: LibraryTrack, modifier: Modifier = Modifier) {
         checked = starred,
         onCheckedChange = { starring.set(track, it) },
         colors = IconButtonDefaults.iconToggleButtonColors(
-            // Always on the black disc over the cover: white on either base (the theme's colors turn dark on the light one)
+            // Always on the black disc over the cover: white on either base (the theme's colours turn dark on the
+            // light one)
             containerColor = OVER_COVER_CONTAINER,
             contentColor = Color.White,
             checkedContainerColor = OVER_COVER_CONTAINER,
@@ -680,8 +679,8 @@ private fun TrackActions(track: LibraryTrack, lyricsEnabled: Boolean, hasLyrics:
     var open by remember { mutableStateOf(false) }
     var choosingArtist by remember(open) { mutableStateOf(false) }
     val addToPlaylist = LocalAddToPlaylist.current
-    // On the dark base the groups' own color (nearly black) is lost against the black player: there they take the very
-    // dark gray of the library's unselected view buttons. The light base keeps its own, set off by the shadow
+    // On the dark base the groups' own colour (nearly black) is lost against the black player: there they take the very
+    // dark grey of the library's unselected view buttons. The light base keeps its own, set off by the shadow
     val groupColor = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) MaterialTheme.colorScheme.surfaceContainer else MenuDefaults.groupStandardContainerColor
     Box {
         TooltipIconButton(R.drawable.ic_more_horiz, stringResource(R.string.content_description_track_actions), { open = true })

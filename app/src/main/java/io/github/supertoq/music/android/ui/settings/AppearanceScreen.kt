@@ -99,7 +99,7 @@ import io.github.supertoq.music.android.ui.components.RingThumb
 import io.github.supertoq.music.android.ui.components.ThickTrack
 
 /**
- * The colors on offer for Accent Color, drawn as they are on either base, with the names the Theming row in Settings
+ * The colours on offer for Accent Color, drawn as they are on either base, with the names the Theming row in Settings
  * shows.
  */
 private val NAMED_SWATCHES = listOf(
@@ -120,10 +120,10 @@ private val SWATCHES = NAMED_SWATCHES.map { it.first }
 internal fun accentNameOf(color: Color): Int =
     NAMED_SWATCHES.firstOrNull { it.first.toArgb() == color.toArgb() }?.second ?: R.string.label_color_custom
 
-/** The colors on offer for "Output page accent color" (on the light base each drawn darker, the white as black). */
+/** The colours on offer for "Output page accent color" (on the light base each drawn darker, the white as black). */
 private val IN_MUSIC_SWATCHES = SecondAccents.map { it.color }
 
-/** Both pickers in two even rows: ten swatches each (the first accent's nine and its own color). */
+/** Both pickers in two even rows: ten swatches each (the first accent's nine and its own colour). */
 private const val SWATCHES_PER_ROW = 5
 
 /**
@@ -194,7 +194,7 @@ fun AppearanceScreen(onBack: () -> Unit) {
                     )
                 }
             }
-            // Right under the colors it puts back
+            // Right under the colours it puts back
             OutlinedButton(
                 onClick = { scope.launch { preferences.resetAppearanceColors() } },
                 modifier = Modifier.padding(top = 8.dp),
@@ -207,11 +207,10 @@ fun AppearanceScreen(onBack: () -> Unit) {
 }
 
 /**
- * Settings > Interface and behavior: the player's text size, where the codec label stands, how the volume slider looks
- * and
- * how the Now playing sheet follows the finger (the seek bar's color is under Theming now), then Visibility: what shows in the app, the star button on
- * the cover among it. The player's settings on the same cards as Theming, the volume slider and Visibility as rows like
- * Playback's.
+ * Settings > Interface and behavior: the player's text size, where the codec label stands, how the volume slider
+ * looks, the queue swipe and how the Now playing sheet follows the finger (the seek bar's colour is under Theming),
+ * then Visibility: what shows in the app, the star button on the cover among it. The player's settings on the same
+ * cards as Theming, the volume slider and Visibility as rows like Playback's.
  */
 @Composable
 fun DisplayBehaviorScreen(onBack: () -> Unit) {
@@ -332,10 +331,10 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                 SheetFollowSlider(sheetFollow, label = stringResource(R.string.title_sheet_follow), onChange = { scope.launch { preferences.setSheetFollow(it) } })
             }
         }
-        // What shows in the app, each switched on or off here, in this order: the
-        // star button on the cover in Now playing (starring stays in its three-dot menu), the pictures at the top of
-        // artist and genre pages, the equalizer's own row under Settings > Sound. Last, after the player's groups. A
-        // group's rows as in Playback, each with its description
+        // What shows in the app, each switched on or off here, in this order: the star button on the cover in Now
+        // playing (starring stays in its three-dot menu), the pictures at the top of artist and genre pages, the
+        // equaliser's own row under Settings > Sound. Last, after the player's groups. A group's rows as in Playback,
+        // each with its description
         Column(Modifier.padding(top = 16.dp, bottom = 24.dp)) {
             SettingsGroup(stringResource(R.string.title_visibility)) {
                 row { shapes ->
@@ -364,7 +363,7 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
     }
 }
 
-/** A setting's title (if any), its description (if any) and its choices, together on a dark gray card. */
+/** A setting's title (if any), its description (if any) and its choices, together on a dark grey card. */
 @Composable
 private fun ColorSection(title: String?, description: String?, content: @Composable () -> Unit) {
     Surface(
@@ -488,7 +487,7 @@ private fun CardRadioRow(label: String, selected: Boolean, onSelect: () -> Unit)
 }
 
 /**
- * Samples of what the accents color: the format label over a cover, the seek bar (its played part in the accent only
+ * Samples of what the accents colour: the format label over a cover, the seek bar (its played part in the accent only
  * where Color seek bar under it says so), a stage that changes the sound.
  */
 @Composable
@@ -521,25 +520,25 @@ private fun Preview(formatOpacity: Int, seekBarAccent: Boolean) {
 }
 
 /**
- * A row of color swatches, and below it a field for a hex value when [withHexField] is set. Each swatch is drawn as
- * [shown] makes it on the current base, and chosen as the color it stands for.
+ * A row of colour swatches, and below it a field for a hex value when [withHexField] is set. Each swatch is drawn as
+ * [shown] makes it on the current base, and chosen as the colour it stands for.
  *
- * The hex field shows the chosen color's value. A value typed by hand is only a proposal: once it has all six digits
+ * The hex field shows the chosen colour's value. A value typed by hand is only a proposal: once it has all six digits
  * and isn't one of the swatches, an extra swatch after the last one shows it, and only tapping that swatch chooses it.
  * Tapping one of the other swatches puts its value in the field, and the extra swatch, bound to the typed value, goes.
- * A chosen color of one's own (typed earlier, or brought back by a restore) shows as the extra swatch, ticked.
- * Until there is one, a dashed ring with "#" holds its place, so it shows that a color of one's own is possible;
+ * A chosen colour of one's own (typed earlier, or brought back by a restore) shows as the extra swatch, ticked.
+ * Until there is one, a dashed ring with "#" holds its place, so it shows that a colour of one's own is possible;
  * tapping it goes to the hex field.
  */
 @Composable
 private fun AccentPicker(swatches: List<Color>, chosen: Color, withHexField: Boolean, shown: (Color) -> Color = { it }, onChoose: (Color) -> Unit) {
-    // The field's text and the color typed in it, both starting over whenever another color is chosen
+    // The field's text and the colour typed in it, both starting over whenever another colour is chosen
     var text by remember(chosen) { mutableStateOf(hex(chosen).removePrefix("#")) }
     var typed by remember(chosen) { mutableStateOf<Color?>(null) }
     val focus = LocalFocusManager.current
     val hexField = remember { FocusRequester() }
     fun isSwatch(color: Color) = swatches.any { it.toArgb() == color.toArgb() }
-    // With a hex field: the typed color, or else the chosen one when it is none of the swatches
+    // With a hex field: the typed colour, or else the chosen one when it is none of the swatches
     val extra = if (withHexField) (typed ?: chosen).takeUnless { isSwatch(it) } else null
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(
@@ -606,7 +605,7 @@ private fun AppIconPicker(chosen: LauncherIcon, onChoose: (LauncherIcon) -> Unit
 /** An icon in the App icon picker. */
 private val APP_ICON_SIZE = 48.dp
 
-/** The place of a color of one's own while there is none: a dashed ring with "#", the size of a swatch. */
+/** The place of a colour of one's own while there is none: a dashed ring with "#", the size of a swatch. */
 @Composable
 private fun CustomSwatchPlaceholder(onClick: () -> Unit) {
     val ring = MaterialTheme.colorScheme.outline

@@ -8,10 +8,10 @@ import kotlin.math.abs
 
 /**
  * The level of what goes to the audio device, for the meter on the Output page: the sample peak after ReplayGain, the
- * pre-amp and the equalizer, before the system's volume (1 = 0 dBFS; above it the device's conversion clips). Only read,
- * never changes the sound. Measured only while [enabled] (a page showing it is on screen); otherwise the sink does nothing
- * for it. Left and right are kept apart for the Level meter page; a mono stream has both the same, more than two channels both
- * the peak of all. DoP isn't measured (it carries DSD, not sound levels).
+ * pre-amp and the equaliser, before the system's volume (1 = 0 dBFS; above it the device's conversion clips). Only
+ * read, never changes the sound. Measured only while [enabled] (a page showing it is on screen); otherwise the sink
+ * does nothing for it. Left and right are kept apart for the Level meter page; a mono stream has both the same, more
+ * than two channels both the peak of all. DoP isn't measured (it carries DSD, not sound levels).
  *
  * The sink notes the peaks of short slices of what it hands on, each with the time it will be heard, and now and then
  * where its playing has got to. The meter asks for the moment being heard right now, worked out from that clock at each
