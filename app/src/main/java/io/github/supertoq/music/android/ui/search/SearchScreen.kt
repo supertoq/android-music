@@ -42,12 +42,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineScope
 import io.github.supertoq.music.android.R
-import io.github.supertoq.music.android.ui.components.EmptyState
 import io.github.supertoq.music.android.ui.components.LocalBottomOverlay
 import io.github.supertoq.music.android.ui.components.TooltipIconButton
 import io.github.supertoq.music.android.ui.components.TrackNavigation
 import io.github.supertoq.music.android.ui.components.TrackRow
-import io.github.supertoq.music.android.ui.components.boldNamesResource
 import io.github.supertoq.music.android.ui.components.formatCount
 import io.github.supertoq.music.android.ui.library.AlbumRow
 import io.github.supertoq.music.android.ui.library.ArtistRow
@@ -74,7 +72,8 @@ fun SearchScreen(
 ) {
     val playlistActions = rememberPlaylistRowActions(browse, snackbars, messageScope)
     val query by viewModel.query.collectAsStateWithLifecycle()
-    val results by viewModel.results.collectAsStateWithLifecycle()
+    val answer by viewModel.answer.collectAsStateWithLifecycle()
+    val results = answer.results
     val focusRequest by viewModel.focusRequest.collectAsStateWithLifecycle()
     val current by browse.playState.collectAsStateWithLifecycle(null to false)
     val keyboard = LocalSoftwareKeyboardController.current
@@ -113,8 +112,9 @@ fun SearchScreen(
         )
 
         when {
-            query.isBlank() -> EmptyState(R.drawable.ic_search, stringResource(R.string.msg_search_empty), Modifier.imePadding())
-            results.isEmpty -> EmptyState(R.drawable.ic_search_off, boldNamesResource(R.string.msg_search_no_results, query.trim()), Modifier.imePadding())
+            // The answer comes a moment after the typing: until the first one, the page stays as it was
+            query.isBlank() || answer.query.isNullOrBlank() -> SearchStart(Modifier.imePadding())
+            results.isEmpty -> SearchNothing(answer.query.orEmpty().trim(), Modifier.imePadding())
             else -> LazyColumn(
                 contentPadding = PaddingValues(bottom = 24.dp + LocalBottomOverlay.current),
                 // The keyboard covers the bottom bar; the list pads by it so the last row can be reached

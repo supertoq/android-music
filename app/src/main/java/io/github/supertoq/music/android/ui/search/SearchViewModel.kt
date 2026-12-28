@@ -27,6 +27,9 @@ import io.github.supertoq.music.android.library.SearchResults
 import io.github.supertoq.music.android.library.TrackSort
 import io.github.supertoq.music.android.library.Tracks
 
+/** What was found, and the [query] it was found for: null while nothing has been searched yet. */
+data class SearchAnswer(val query: String? = null, val results: SearchResults = SearchResults())
+
 /**
  * The Search destination's state. The query lives only here, in memory: nothing typed is stored
  * (SPEC §8), it just survives switching tabs.
@@ -57,12 +60,13 @@ class SearchViewModel(private val app: MusicApplication) : ViewModel() {
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     @OptIn(FlowPreview::class)
-    val results: StateFlow<SearchResults> = combine(query.debounce(150), index, app.playlists.playlists) { query, index, playlists ->
-        val found = index?.search(query) ?: SearchResults()
+    val answer: StateFlow<SearchAnswer> = combine(query.debounce(150), index, app.playlists.playlists) { query, index, playlists ->
+        // Still loading: nothing was searched, which is not the same as nothing found
+        if (index == null || playlists == null) return@combine SearchAnswer()
         // Playlists in name order before ranking, as the other kinds use the library's order
-        val byName = PlaylistRepository.sort(playlists.orEmpty(), PlaylistSort.NAME, Locale.getDefault())
-        found.copy(playlists = index?.searchPlaylists(byName, query).orEmpty())
-    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, SearchResults())
+        val byName = PlaylistRepository.sort(playlists, PlaylistSort.NAME, Locale.getDefault())
+        SearchAnswer(query, index.search(query).copy(playlists = index.searchPlaylists(byName, query)))
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, SearchAnswer())
 
     fun clear() = field.clearText()
 
