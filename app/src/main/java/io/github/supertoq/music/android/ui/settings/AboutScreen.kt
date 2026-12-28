@@ -46,7 +46,7 @@ private const val ABOUT_MARK_SMALLEST = 0.4f
 const val SOURCE_ADDRESS = "github.com/supertoq/android-music"
 
 /**
- * Settings › About: the app's mark, name and version, then License with the open-source
+ * Settings › About: the app's mark, name, version and maker, then License with the open-source
  * licences under it, Source code; then the privacy note. What's new is no longer a row here (its page
  * and the update notice still exist); [onOpenWhatsNew] is kept for the row that may take its place.
  */
@@ -80,6 +80,7 @@ fun AboutScreen(onBack: () -> Unit, onOpenWhatsNew: () -> Unit, onOpenLicense: (
             )
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge)
             Text(stringResource(R.string.label_version_value, version), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.label_about_maker), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         SettingsGroup {
             // Placeholder, invisible: room for a future row (here was "What's new")
