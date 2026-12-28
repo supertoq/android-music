@@ -9,20 +9,20 @@ import io.github.supertoq.music.android.playback.Equalizer
 class BuiltInPreset(val id: String, val name: String?, val maker: String?, val settings: EqSettings)
 
 object BuiltInPresets {
-    /** No filters, pre-amp 0: where the equalizer starts and what Restore defaults selects. */
+    /** No filters, pre-amp 0: where the equaliser starts and what Restore defaults selects. */
     val FLAT = BuiltInPreset("flat", null, null, EqSettings())
 
     /**
-     * "Default": the values of an export from the equaliser itself (pre-amp -0.5 dB, five peak filters).
-     * Built in, so it is listed under Built-in and not under Your own; in use only once chosen: a
-     * fresh install starts off, on Flat.
+     * "Default": five peak filters, as exported from the equaliser itself, and a pre-amp that keeps the curve's peak
+     * at 0 dB, so loud tracks don't distort. Built in, so it is listed under Built-in and not under Your own; in use
+     * only once chosen: a fresh install starts off, on Flat.
      */
     val DEFAULT = BuiltInPreset(
         "default",
         "Default",
         null,
         EqSettings(
-            preampDb = -0.5f,
+            preampDb = -1.1f,
             filters = listOf(
                 EqFilter(frequencyHz = 145, gainDb = 1.2f, q = 0.5f),
                 EqFilter(frequencyHz = 550, gainDb = -1.3f, q = 1.7f),
@@ -61,7 +61,7 @@ data class PresetRef(val builtIn: String? = null, val own: String? = null) {
 }
 
 /**
- * Everything the equalizer keeps (SPEC-equalizer §3, §9; SPEC-output §2.2): whether it is on, the
+ * Everything the equaliser keeps (SPEC-equalizer §3, §9; SPEC-output §2.2): whether it is on, the
  * user's presets, and which preset each device uses – its own ([assigned], by the device's key) or
  * the one of the Other devices slot ([other]). Changes to a preset's values that aren't saved yet
  * are kept with the preset ([edits]), so every device using it hears them. What the page shows and
@@ -103,7 +103,7 @@ data class EqualizerState(
     /** The values differ from the preset's: heard and kept all the same. */
     val modified: Boolean get() = saved.let { it != null && it != current }
 
-    /** What the audio path applies; null while the equalizer is off. */
+    /** What the audio path applies; null while the equaliser is off. */
     val applied: EqSettings? get() = current.takeIf { enabled }
 
     private fun withCurrent(values: EqSettings): EqualizerState = when {
@@ -162,7 +162,7 @@ data class EqualizerState(
     }
 
     /**
-     * Undo on the equalizer's page: the device playing now uses what it used in [before], with the values
+     * Undo on the equaliser's page: the device playing now uses what it used in [before], with the values
      * as they stood there. A device that followed the Other devices slot follows it again, rather than
      * getting a preset of its own; whatever else changed meanwhile (the switch, other devices) stays.
      * Nothing is put back after a change of output: what was undone was the other device's.
@@ -306,7 +306,7 @@ data class EqualizerState(
 
     companion object {
         /**
-         * One preset for every device: the equalizer as it was before devices had their own (the
+         * One preset for every device: the equaliser as it was before devices had their own (the
          * file of an earlier version, a backup), held by the Other devices slot (SPEC-output §10).
          *
          * @param preset null for unsaved settings
@@ -320,7 +320,7 @@ data class EqualizerState(
     }
 }
 
-/** The equalizer's file as versions before devices wrote it. */
+/** The equaliser's file as versions before devices wrote it. */
 @Serializable
 class LegacyEqualizerState(
     val enabled: Boolean = false,

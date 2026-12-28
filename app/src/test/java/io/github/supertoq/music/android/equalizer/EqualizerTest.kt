@@ -330,7 +330,9 @@ class EqualizerTest {
     fun `Default ships built in and a fresh equalizer doesn't use it`() {
         val default = BuiltInPresets.byId("default")!!
         assertEquals("Default", default.name)
-        assertEquals(-0.5f, default.settings.preampDb, 0f)
+        assertEquals(-1.1f, default.settings.preampDb, 0f)
+        // Its curve stays within full scale
+        assertEquals(0f, Equalizer.peakDb(default.settings), 0f)
         assertEquals(
             listOf(
                 EqFilter(frequencyHz = 145, gainDb = 1.2f, q = 0.5f),
