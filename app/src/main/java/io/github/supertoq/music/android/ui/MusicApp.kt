@@ -117,6 +117,7 @@ import io.github.supertoq.music.android.library.Albums
 import io.github.supertoq.music.android.library.Artists
 import io.github.supertoq.music.android.playback.PlaybackProblem
 import io.github.supertoq.music.android.ui.components.LocalBottomOverlay
+import io.github.supertoq.music.android.ui.components.LocalCovered
 import io.github.supertoq.music.android.ui.components.TrackNavigation
 import io.github.supertoq.music.android.ui.components.formatCount
 import io.github.supertoq.music.android.ui.library.AddRequest
@@ -207,7 +208,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     var playerOpen by remember { mutableStateOf(false) }
     // On screen at all (fully closed it is left out)
     val playerShown by remember { derivedStateOf { sheet.value < 1f } }
-    // Open and at rest: the mini player under it is left out then, as before
+    // Open and at rest: the mini player under it is left out then, and the bars beside a playing track stand still
     val playerCovers by remember { derivedStateOf { playerOpen && sheet.value <= 0f } }
     var sheetHeight by remember { mutableIntStateOf(0) }
     var detailsOpen by rememberSaveable { mutableStateOf(false) }
@@ -463,7 +464,12 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     var miniHeight by remember { mutableStateOf(0.dp) }
     val density = LocalDensity.current
     val bottomOverlay = if (miniShown) miniHeight else 0.dp
-    CompositionLocalProvider(LocalAddToPlaylist provides { addRequest = it }, LocalStarring provides starring, LocalBottomOverlay provides bottomOverlay) {
+    CompositionLocalProvider(
+        LocalAddToPlaylist provides { addRequest = it },
+        LocalStarring provides starring,
+        LocalBottomOverlay provides bottomOverlay,
+        LocalCovered provides playerCovers,
+    ) {
     SharedTransitionLayout {
     // Its height is the sheet's: known before now playing was ever shown, for a pull from the mini player
     Box(Modifier.fillMaxSize().onSizeChanged { if (it.height > 0) sheetHeight = it.height }) {
