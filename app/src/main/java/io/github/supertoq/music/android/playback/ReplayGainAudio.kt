@@ -113,10 +113,10 @@ internal fun trackGain(timeline: Timeline, id: MediaSource.MediaPeriodId): Track
 data class TrackGain(val tags: GainTags, val albumInOrder: Boolean)
 
 /**
- * Converts PCM to float and applies the current track's gain, then the equalizer, then the crossfeed, on
+ * Converts PCM to float and applies the current track's gain, then the equaliser, then the crossfeed, on
  * the way into the real sink. Input buffers are consumed through a converted copy, kept until the real sink has
  * taken all of it. A stream that goes out bit-perfect is converted only (exactly, for 16- and
- * 24-bit sources): neither the gain, the equalizer nor the crossfeed touches it.
+ * 24-bit sources): neither the gain, the equaliser nor the crossfeed touches it.
  */
 class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectController? = null) : ForwardingAudioSink(sink) {
     @Volatile var settings = GainSettings()
@@ -125,11 +125,11 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
     @Volatile var shuffle = false
         set(value) { field = value; update() }
 
-    /** What the equalizer applies, or null while it is off (SPEC-equalizer §11.1: after ReplayGain). */
+    /** What the equaliser applies, or null while it is off (SPEC-equalizer §11.1: after ReplayGain). */
     @Volatile var equalizer: EqSettings? = null
 
     /**
-     * The crossfeed of the device playing now (Settings › Output devices › the device): after the equalizer, stereo
+     * The crossfeed of the device playing now (Settings › Output devices › the device): after the equaliser, stereo
      * only.
      */
     @Volatile var crossfeed = Crossfeed.OFF
@@ -146,6 +146,7 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
     /** [onInvalidAudio] was called since the last Play. */
     private var invalidSaid = false
 
+    private val glide = GainGlide()
     private val eq = EqProcessor()
     private val cross = CrossfeedProcessor()
     private var channels = 0
@@ -205,6 +206,7 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
     fun startTrack(next: TrackGain?) {
         track = next
         update()
+        glide.jump()
     }
 
     private fun update() {
@@ -218,6 +220,7 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
         channels = format.channelCount
         sampleRate = format.sampleRate
         if (encoding != C.ENCODING_INVALID) {
+            glide.configure(format.sampleRate)
             eq.configure(format.sampleRate, channels)
             cross.configure(format.sampleRate, stereo = channels == 2)
         }
@@ -244,7 +247,7 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
     override fun handleBuffer(buffer: ByteBuffer, presentationTimeUs: Long, encodedAccessUnitCount: Int): Boolean {
         if (encoding == C.ENCODING_INVALID) return super.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
         // A new buffer of a float stream is checked once (not one coming back unfinished): integers marked as float
-        // would be loud noise, and poison the equalizer's filters
+        // would be loud noise, and poison the equaliser's filters
         if (sampleGuard && encoding == C.ENCODING_PCM_FLOAT && !invalid && !passing &&
             (buffer !== source || presentationTimeUs != sourceTimeUs) && !SampleGuard.isAudio(buffer)
         ) {
@@ -261,10 +264,11 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
         eq.set(if (exact) null else equalizer)
         cross.set(if (exact || channels != 2) null else crossfeed)
         val applied = if (exact) 1f else gain
-        // Already float and nothing to do (ReplayGain off or 0 dB, equalizer and crossfeed off): passed on as it is, no
-        // copy. A buffer the real sink has begun stays its own until it has taken all of it: the sink
-        // refuses another buffer in its place, so the equalizer switched on meanwhile starts with the next
-        if (passing || (encoding == C.ENCODING_PCM_FLOAT && applied == 1f && (exact || (eq.idle && cross.idle)) && source == null && !muted)) {
+        glide.set(applied)
+        // Already float and nothing to do (ReplayGain off or 0 dB and no glide to it, equaliser and crossfeed off):
+        // passed on as it is, no copy. A buffer the real sink has begun stays its own until it has taken all of it: the
+        // sink refuses another buffer in its place, so the equaliser switched on meanwhile starts with the next
+        if (passing || (encoding == C.ENCODING_PCM_FLOAT && applied == 1f && glide.idle && (exact || (eq.idle && cross.idle)) && source == null && !muted)) {
             // Measured once, as it comes (a buffer the sink hasn't finished comes back from where it stopped)
             if (LevelMeter.enabled && !passing && presentationTimeUs != tappedTimeUs) {
                 tappedTimeUs = presentationTimeUs
@@ -282,7 +286,8 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
             // DoP carries DSD, not levels: the meter stays empty (checked before converting, on the input)
             val dop = LevelMeter.enabled && encoding == C.ENCODING_PCM_24BIT && sampleRate >= DOP_MIN_RATE && channels > 0 &&
                 BitPerfect.isDop24(buffer, channels)
-            convert(buffer, inBytes, applied, muted)
+            // While the gain glides, it is applied to the converted samples instead
+            convert(buffer, inBytes, if (glide.idle) applied else 1f, muted)
             source = buffer
             sourceTimeUs = presentationTimeUs
             sourceStart = buffer.position()
@@ -303,7 +308,7 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
         if (converted.capacity() < samples * 4) converted = ByteBuffer.allocateDirect(samples * 4).order(ByteOrder.nativeOrder())
         converted.clear()
         converted.order(ByteOrder.nativeOrder())
-        // Caught by the sample guard: silence of the same length, past the equalizer
+        // Caught by the sample guard: silence of the same length, past the equaliser
         if (muted) {
             repeat(samples) { converted.putFloat(0f) }
             converted.flip()
@@ -324,7 +329,8 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
             C.ENCODING_PCM_32BIT -> repeat(samples) { converted.putFloat((src.getInt() / 2147483648.0).toFloat() * g) }
         }
         converted.flip()
-        // The equalizer over the converted samples, channel by channel as they are interleaved
+        if (!glide.idle) glide.process(converted, samples, channels)
+        // The equaliser over the converted samples, channel by channel as they are interleaved
         if (!exact && !eq.idle && channels > 0) {
             var channel = 0
             var at = 0
@@ -371,6 +377,7 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
         clearPending()
         LevelMeter.clear()
         tappedTimeUs = C.TIME_UNSET
+        glide.jump()
         eq.reset()
         cross.reset()
         super.flush()

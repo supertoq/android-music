@@ -74,8 +74,11 @@ class ReplayGainSinkTest {
         assertTrue(sink.handleBuffer(pcm16(16384, 16384), 1, 1))
         assertEquals(0.125f, fake.samples.last(), 1e-4f) // album gain: in order
         sink.shuffle = true
+        // Shuffled: glides to the track gain, 50 ms, rather than jumping
         assertTrue(sink.handleBuffer(pcm16(16384, 16384), 2, 1))
-        assertEquals(0.25f, fake.samples.last(), 1e-4f) // shuffled: track gain
+        assertEquals(0.125f, fake.samples.last(), 1e-3f)
+        assertTrue(sink.handleBuffer(pcm16(*ShortArray(2 * 2205) { 16384 }), 3, 1))
+        assertEquals(0.25f, fake.samples.last(), 1e-4f)
     }
 
     private fun float32(vararg values: Float): ByteBuffer =
