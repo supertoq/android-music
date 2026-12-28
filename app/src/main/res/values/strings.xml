@@ -131,7 +131,6 @@
     <string name="msg_artist_appears_on_none">This artist appears on no other artist\'s album.</string>
     <string name="title_artist_appears_on">Appears on</string>
     <string name="title_artist_tracks_without_album">Tracks without album</string>
-    <string name="title_artist_tracks">Tracks</string>
     <plurals name="button_show_all_tracks">
         <item quantity="one">Show %s track</item>
         <item quantity="other">Show all %s tracks</item>

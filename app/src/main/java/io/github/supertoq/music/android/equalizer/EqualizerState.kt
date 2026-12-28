@@ -113,7 +113,7 @@ data class EqualizerState(
     }
 
     /**
-     * A built-in preset this version doesn't have (Audeze iSine 10, since removed), as a backup's restore treats a
+     * A built-in preset this version doesn't have, as a backup's restore treats a
      * preset that isn't there: a device on it follows the Other devices slot again, the slot on it gets Flat, and its
      * changes not saved go with it. Otherwise the page would call those devices' values "Unsaved settings".
      */

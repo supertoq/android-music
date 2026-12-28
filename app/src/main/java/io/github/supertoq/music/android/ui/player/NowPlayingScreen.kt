@@ -540,7 +540,7 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDuratio
             Text(formatDuration(shown), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             Text(formatDuration(known ?: 0), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        // Plain text, centred between the times: no longer a button
+        // Plain text, centred between the times
         if (gainText != null) Text(gainText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.Center))
     }
 }

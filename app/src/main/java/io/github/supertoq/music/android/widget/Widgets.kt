@@ -32,8 +32,7 @@ import io.github.supertoq.music.android.ui.theme.AppIcon
  * accent – never on a timer. Runs for the life of the process once a widget exists or one of them is used.
  *
  * Music's widgets: Now playing, a record sleeve (NowPlayingWidgetProvider); Playlist, a cassette
- * (PlaylistWidgetProvider); and Player, modelled on the app's own player (PlayerWidgetProvider). The widgets before
- * these were all removed with v0.6.2.
+ * (PlaylistWidgetProvider); and Player, modelled on the app's own player (PlayerWidgetProvider).
  */
 class Widgets(private val app: MusicApplication) {
     private var nowPlaying = false
