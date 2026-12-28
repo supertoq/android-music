@@ -12,7 +12,7 @@ import kotlinx.serialization.Serializable
 /** A parametric filter's kind (SPEC-equalizer §5): the names are stored, in settings and backups. */
 enum class FilterType { PEAK, LOW_SHELF, HIGH_SHELF }
 
-/** One filter of the equalizer; a switched-off one stays in the list and out of the sound. */
+/** One filter of the equaliser; a switched-off one stays in the list and out of the sound. */
 @Serializable
 data class EqFilter(
     val enabled: Boolean = true,
@@ -22,12 +22,12 @@ data class EqFilter(
     val q: Float = 1f,
 )
 
-/** What the equalizer applies: a pre-amp and the filters, in the user's order (which doesn't change the sound). */
+/** What the equaliser applies: a pre-amp and the filters, in the user's order (which doesn't change the sound). */
 @Serializable
 data class EqSettings(val preampDb: Float = 0f, val filters: List<EqFilter> = emptyList())
 
 /**
- * The equalizer's arithmetic (SPEC-equalizer §4, §5): RBJ biquads, their combined response for the
+ * The equaliser's arithmetic (SPEC-equalizer §4, §5): RBJ biquads, their combined response for the
  * curve, and the limits of every value. Pure Kotlin, unit-tested; the curve and the audio path use
  * the same coefficients.
  */
@@ -45,7 +45,7 @@ object Equalizer {
     /** What a new filter starts as: no audible change. */
     val NEW_FILTER = EqFilter()
 
-    /** b0, b1, b2, a1, a2 of [filter] at [sampleRate], normalized by a0. */
+    /** b0, b1, b2, a1, a2 of [filter] at [sampleRate], normalised by a0. */
     fun coefficients(filter: EqFilter, sampleRate: Int): DoubleArray {
         val a = 10.0.pow(filter.gainDb / 40.0)
         // Below Nyquist with some room, whatever the stream's rate
@@ -128,11 +128,11 @@ object Equalizer {
 }
 
 /**
- * The equalizer in the audio path: every sample of every channel through the pre-amp and the enabled
+ * The equaliser in the audio path: every sample of every channel through the pre-amp and the enabled
  * filters (transposed direct form II, in double precision: low frequencies at high sample rates need
  * it). Used on the playback thread only; [set] swaps the settings between samples and keeps the
  * filters' memory when their number doesn't change, so moving a slider doesn't click. Switching the
- * equalizer on or off glides: for [FADE_MS] the output is a mix of the sound before and after it.
+ * equaliser on or off glides: for [FADE_MS] the output is a mix of the sound before and after it.
  */
 class EqProcessor {
     private var sampleRate = 0
@@ -146,7 +146,7 @@ class EqProcessor {
     private var coefficients = DoubleArray(0)
     private var state = DoubleArray(0)
 
-    /** How much of the output is the equalized sound: 0 off, 1 on, between them while gliding. */
+    /** How much of the output is the equalised sound: 0 off, 1 on, between them while gliding. */
     private var mix = 0.0
     private var mixStep = 0.0
 

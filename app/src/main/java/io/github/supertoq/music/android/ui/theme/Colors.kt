@@ -2,12 +2,12 @@ package io.github.supertoq.music.android.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// The app's default colors, all in one place. Settings > Theming overrides the accents; these are what it
+// The app's default colours, all in one place. Settings > Theming overrides the accents; these are what it
 // starts with and what "Reset" goes back to.
 
 /**
- * The one accent color of the app (light orange): the file-format chip on the player page and the
- * equalizer's response curve. Change this single value to give the app another accent.
+ * The one accent colour of the app (light orange): the file-format chip on the player page and the
+ * equaliser's response curve. Change this single value to give the app another accent.
  */
 val AccentColor = Color(0xffffa243)
 
@@ -15,15 +15,15 @@ val AccentColor = Color(0xffffa243)
 val SecondAccentDefault = Color(0xFFFFFFFF)
 
 /**
- * One of the second accent's colors: [color] as chosen and as the black base draws it, [onLight] as the light base
- * draws it (darker, so it stands out from the light gray; white as black).
+ * One of the second accent's colours: [color] as chosen and as the black base draws it, [onLight] as the light base
+ * draws it (darker, so it stands out from the light grey; white as black).
  */
 data class SecondAccent(val color: Color, val onLight: Color)
 
 /**
- * The colors on offer for the second accent, in two rows of five: muted tones that sit quietly beside the orange
- * first accent. The second accent marks what the signal path changes (ReplayGain, volume, an active equalizer on the
- * Output page) and the equalizer curve being edited.
+ * The colours on offer for the second accent, in two rows of five: muted tones that sit quietly beside the orange
+ * first accent. The second accent marks what the signal path changes (ReplayGain, volume, an active equaliser on the
+ * Output page) and the equaliser curve being edited.
  */
 val SecondAccents = listOf(
     SecondAccent(SecondAccentDefault, Color(0xFF000000)), // White

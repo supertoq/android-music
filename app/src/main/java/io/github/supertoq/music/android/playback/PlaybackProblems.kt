@@ -69,7 +69,7 @@ data class PlaybackProblem(val kind: Kind, val title: String?, val format: Strin
             PlaybackException.ERROR_CODE_DECODING_FAILED,
             PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE,
             -> Kind.DAMAGED
-            // A container nothing recognizes is a format the player can't read, not a damaged file
+            // A container nothing recognises is a format the player can't read, not a damaged file
             PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
             PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
             PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,

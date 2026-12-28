@@ -38,7 +38,7 @@ import io.github.supertoq.music.android.R
 
 /**
  * A filter chip for a list's header row, beside or instead of the sort chip: on, it shows a check
- * and the selected colors (FilterChip's own).
+ * and the selected colours (FilterChip's own).
  */
 @Composable
 fun FilterToggleChip(label: String, selected: Boolean, onToggle: () -> Unit) {

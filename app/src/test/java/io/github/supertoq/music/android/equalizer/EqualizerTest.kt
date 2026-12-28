@@ -343,7 +343,7 @@ class EqualizerTest {
             ),
             default.settings.filters,
         )
-        // Not in use on a fresh install: the equalizer is off, on Flat; Default is there to be chosen
+        // Not in use on a fresh install: the equaliser is off, on Flat; Default is there to be chosen
         val fresh = EqualizerState()
         assertFalse(fresh.enabled)
         assertEquals(PresetRef.FLAT, fresh.preset)

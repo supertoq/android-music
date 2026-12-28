@@ -30,7 +30,7 @@ object PlatformDecoders {
      * before the phone maker's; for everything else as the phone lists them. Within each part the order stays the
      * phone's, and nothing is left out: a phone without Android's own still plays with its maker's.
      *
-     * Why: Music asks the decoder for float samples (hi-res, ReplayGain, the equalizer), and a decoder has to say what
+     * Why: Music asks the decoder for float samples (hi-res, ReplayGain, the equaliser), and a decoder has to say what
      * it delivers. A phone maker's FLAC decoder that delivers other samples than it says is heard as loud noise (reported
      * on a Samsung Galaxy S23 with One UI 9, where other players that decode FLAC themselves played the same files
      * cleanly); Media3 itself moves Qualcomm's older FLAC decoder to the back on Android 11 and below. Android's own

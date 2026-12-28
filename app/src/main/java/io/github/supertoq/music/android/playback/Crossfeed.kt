@@ -34,11 +34,11 @@ enum class Crossfeed(val cutHz: Int, val feedDb: Double, val origin: String) {
 }
 
 /**
- * The crossfeed in the audio path, after the equalizer (ReplayGainSink): stereo only, in double precision,
+ * The crossfeed in the audio path, after the equaliser (ReplayGainSink): stereo only, in double precision,
  * the samples changed in place. Each channel gets its own sound through a high shelf that lowers the lows a
  * little and the other channel's through a first-order low-pass; both are scaled so that what is the same
  * in both channels (the middle of the stage) keeps its level at low frequencies, where crossfeed adds the
- * most. Switching on, off or between levels glides for [FADE_MS], as the equalizer does.
+ * most. Switching on, off or between levels glides for [FADE_MS], as the equaliser does.
  */
 class CrossfeedProcessor {
     private var sampleRate = 0
@@ -148,7 +148,7 @@ class CrossfeedProcessor {
     }
 
     private companion object {
-        /** As the equalizer's: long enough not to click, short enough to feel immediate. */
+        /** As the equaliser's: long enough not to click, short enough to feel immediate. */
         const val FADE_MS = 40
     }
 }

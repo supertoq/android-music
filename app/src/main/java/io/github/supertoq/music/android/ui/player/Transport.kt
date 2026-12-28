@@ -120,7 +120,7 @@ private const val SIDE_RATIO = 0.75f
  * Shuffle – previous – play – next – repeat in one mirrored row (§2). Previous, play and next form a
  * ButtonGroup side by side, each square at rest:
  * play as large as the row allows, up to [MAX_PLAY], previous and next [SIDE_RATIO] of it. Widths
- * are weighted by size, so the pressed one widens and its neighbors give way (animateWidth on all
+ * are weighted by size, so the pressed one widens and its neighbours give way (animateWidth on all
  * three) and all come back square; each takes its own shape on press. Play is a toggle, round
  * both paused and playing; all three take [PRESSED_SHAPE] while pressed.
  */

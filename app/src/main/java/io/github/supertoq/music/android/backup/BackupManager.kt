@@ -20,7 +20,7 @@ import io.github.supertoq.music.android.widget.PlaylistWidgetProvider
 import io.github.supertoq.music.android.playback.OutputKind
 
 /**
- * Backup and restore (SPEC-settings-v2 §7): writes the settings, all playlists and the equalizer
+ * Backup and restore (SPEC-settings-v2 §7): writes the settings, all playlists and the equaliser
  * with its presets to a file the user picked, and reads one back. A restore replaces all of them; entries come
  * back unresolved and find their tracks in the library (now, or after the folders are added).
  * Nothing is logged: names and paths stay private.
@@ -92,7 +92,7 @@ class BackupManager(private val app: MusicApplication, private val stamps: Share
             playlist to stored.entries.map { it.toEntry() }
         }
         app.preferences.restoreSettings(backup.settings)
-        // A backup from before the equalizer says nothing about it: it stays as it is
+        // A backup from before the equaliser says nothing about it: it stays as it is
         backup.settings.equalizer?.let { stored ->
             val restored = EqualizerBackup.restore(stored, backup.equalizerPresets.orEmpty(), now, PlaylistRepository::nameKey, backup.settings.output)
             // Which device plays now is no part of a backup

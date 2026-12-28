@@ -113,7 +113,7 @@ object LyricsFinder {
     private fun normalize(text: String): String =
         text.lowercase(Locale.ROOT).filter { it.isLetterOrDigit() }
 
-    /** The title as it may be written in a file name: in full, without a trailing (…) or […], without a trailing " - …"; normalized. */
+    /** The title as it may be written in a file name: in full, without a trailing (…) or […], without a trailing " - …"; normalised. */
     private fun titleNames(track: LibraryTrack): Set<String> {
         val title = track.displayTitle
         return listOf(
@@ -123,7 +123,7 @@ object LyricsFinder {
         ).map(::normalize).filter { it.isNotEmpty() }.toSet()
     }
 
-    /** Every name an artist-and-title file could have, normalized. */
+    /** Every name an artist-and-title file could have, normalised. */
     private fun expectedNames(track: LibraryTrack): Set<String> {
         val titles = titleNames(track)
         val artists = listOfNotNull(

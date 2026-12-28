@@ -121,7 +121,7 @@ fun ResetScreen(onBack: () -> Unit, snackbars: SnackbarHostState, messageScope: 
         )
         SettingsGroupHeader(stringResource(R.string.title_settings))
         SettingsDescription(stringResource(R.string.desc_settings_reset))
-        // A single destructive action: an outlined button in the error color, as Remove folder and
+        // A single destructive action: an outlined button in the error colour, as Remove folder and
         // Clear queue
         DestructiveButton(stringResource(R.string.button_restore_defaults), R.drawable.ic_history, { confirming = true }, Modifier.padding(top = 8.dp))
     }
@@ -135,7 +135,7 @@ fun ResetScreen(onBack: () -> Unit, snackbars: SnackbarHostState, messageScope: 
                 confirming = false
                 scope.launch {
                     preferences.restoreDefaults()
-                    // The equalizer: off, Flat on every device; the user's presets are data and stay (SPEC-equalizer §13.2, SPEC-output §11)
+                    // The equaliser: off, Flat on every device; the user's presets are data and stay (SPEC-equalizer §13.2, SPEC-output §11)
                     (context.applicationContext as MusicApplication).equalizer.update { it.restoredDefaults() }
                     // The devices stay remembered; bit-perfect and crossfeed are off on every one
                     (context.applicationContext as MusicApplication).outputs.update { it.withoutBitPerfect().withoutCrossfeed() }

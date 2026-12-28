@@ -97,7 +97,7 @@ fun crossfeedDetail(level: Crossfeed): String? {
 }
 
 /**
- * A device's crossfeed: off or one of the three levels, as the Equalizer page is a device's equalizer. Opened from the
+ * A device's crossfeed: off or one of the three levels, as the Equalizer page is a device's equaliser. Opened from the
  * device's page and from the output page's Crossfeed step; the device's name under the title.
  */
 @Composable
@@ -319,7 +319,7 @@ fun OutputScreen(onBack: () -> Unit, onOpenDevice: (String) -> Unit, topInsets: 
 private fun DeviceRow(device: Device, view: OutputsView, shapes: ListItemShapes, onClick: () -> Unit) {
     val isCurrent = device.key == view.current?.key
     val (first, second) = deviceLines(device, view)
-    // Below the equalizer, as in the sound's path: the crossfeed of a device it is offered on, unless bit-perfect skips it
+    // Below the equaliser, as in the sound's path: the crossfeed of a device it is offered on, unless bit-perfect skips it
     val crossfeed = if (Crossfeed.offeredOn(device.kind) && !(device.kind == OutputKind.USB && device.bitPerfect)) {
         if (device.crossfeed == Crossfeed.OFF) stringResource(R.string.desc_crossfeed_off)
         else stringResource(R.string.desc_crossfeed_level, crossfeedLabel(device.crossfeed))
@@ -347,7 +347,7 @@ private fun DeviceRow(device: Device, view: OutputsView, shapes: ListItemShapes,
 
 /**
  * A device's page (SPEC-output §5–§7): for a USB device its bit-perfect switch, what is being sent
- * and the formats it takes; for every device its equalizer preset; Forget for one not connected.
+ * and the formats it takes; for every device its equaliser preset; Forget for one not connected.
  *
  * @param onOpenEqualizer Null: no Equalizer group – opened from the output page over now playing,
  *   whose Equalizer step already shows the preset and leads there
@@ -434,7 +434,7 @@ fun DeviceScreen(
                 SettingsNavigationRow(shapes, R.drawable.ic_equalizer, preset, supporting, onClick = if (isCurrent) onOpenEqualizer else onOpenPreset)
             }
         }
-        // Crossfeed, for headphones only; after the equalizer, as in the sound's path. A row to its page, as the equalizer's
+        // Crossfeed, for headphones only; after the equaliser, as in the sound's path. A row to its page, as the equaliser's
         if (Crossfeed.offeredOn(device.kind)) SettingsGroup(stringResource(R.string.title_crossfeed)) {
             row { shapes ->
                 val supporting = if (usb && device.bitPerfect) stringResource(R.string.desc_eq_not_applied_bit_perfect) else crossfeedDetail(device.crossfeed)

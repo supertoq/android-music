@@ -36,7 +36,7 @@ import io.github.supertoq.music.android.ui.components.SettingsGroup
 import io.github.supertoq.music.android.ui.components.settingsRowColors
 
 /**
- * The devices the equalizer's pages name, in list order (SPEC-output §2.1): the remembered ones,
+ * The devices the equaliser's pages name, in list order (SPEC-output §2.1): the remembered ones,
  * and before them the output in use while music hasn't played on it yet. With the key of the device
  * playing now.
  */

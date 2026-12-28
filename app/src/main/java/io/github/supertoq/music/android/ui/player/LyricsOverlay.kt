@@ -57,7 +57,7 @@ private const val FOLLOW_PAUSE_MS = 4000L
 
 /**
  * The lyrics over the whole cover: white with black text on the light base, black with white text on the dark one,
- * [opacity] thick. The current line is bold and in full color, the others at about half. A tap closes it.
+ * [opacity] thick. The current line is bold and in full colour, the others at about half. A tap closes it.
  */
 @Composable
 internal fun LyricsOverlay(

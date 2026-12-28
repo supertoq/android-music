@@ -19,7 +19,7 @@ import androidx.media3.exoplayer.source.MediaSource
 
 /**
  * ALAC through Music's own decoder ([AlacDecoder]) as a Media3 renderer, into the same ReplayGainSink as the phone's
- * decoders: the gain, the equalizer and bit-perfect output work as for FLAC (integer PCM out: 16, packed 24 – 20-bit
+ * decoders: the gain, the equaliser and bit-perfect output work as for FLAC (integer PCM out: 16, packed 24 – 20-bit
  * samples too – or 32 bits). Between ALAC and another format the renderer changes, so that join isn't gapless.
  */
 internal class AlacRenderer(

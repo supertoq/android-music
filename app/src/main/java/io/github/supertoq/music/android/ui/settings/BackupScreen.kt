@@ -255,7 +255,7 @@ fun rememberBackupFailures(): BackupFailures {
 
 /**
  * Restore's confirmation (§7.3 step 3): destructive, with what the file brings and what it replaces;
- * Replace in the error color, last.
+ * Replace in the error colour, last.
  */
 @Composable
 private fun RestoreConfirmDialog(picked: BackupManager.Picked, onDismiss: () -> Unit, onConfirm: (BackupCheck.Valid) -> Unit) {
@@ -279,7 +279,7 @@ private fun RestoreConfirmDialog(picked: BackupManager.Picked, onDismiss: () -> 
             listOfNotNull(
                 stringResource(R.string.msg_restore_settings),
                 if (valid.hasStarred) resources.getString(R.string.msg_restore_with_starred, playlists) else playlists,
-                // Absent in a backup from before the equalizer, which then stays as it is
+                // Absent in a backup from before the equaliser, which then stays as it is
                 when {
                     !valid.hasEqualizer -> null
                     valid.presets == 0 -> stringResource(R.string.msg_restore_equalizer)

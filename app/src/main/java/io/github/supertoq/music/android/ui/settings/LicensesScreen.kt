@@ -29,12 +29,12 @@ import io.github.supertoq.music.android.ui.components.SettingsGroup
 import io.github.supertoq.music.android.ui.components.SettingsPage
 import io.github.supertoq.music.android.ui.components.settingsRowColors
 
-/** A component that ships in the app: its [name], the [label] of its license and that license's [text] (res/raw). */
+/** A component that ships in the app: its [name], the [label] of its licence and that licence's [text] (res/raw). */
 private class Component(val name: String, @StringRes val label: Int, @RawRes val text: Int)
 
 /**
  * What ships in the app, under the Apache License 2.0 (checked against the release runtime classpath; update when a
- * dependency with another license is added), and the Caveat font the Playlist widget writes with, under the OFL.
+ * dependency with another licence is added), and the Caveat font the Playlist widget writes with, under the OFL.
  */
 private val COMPONENTS = listOf(
     "AndroidX (Jetpack Compose, Material 3, Media3, Room, Navigation 3, DataStore, Lifecycle, Activity, Core)",
@@ -53,12 +53,12 @@ private val COMPONENTS = listOf(
     Component("Caveat font", R.string.label_ofl_license, R.raw.ofl_1_1)
 
 /**
- * Settings › About › Licenses (SPEC §11.6): each component and its license, the text on tap.
+ * Settings › About › Licenses (SPEC §11.6): each component and its licence, the text on tap.
  */
 @Composable
 fun LicensesScreen(onBack: () -> Unit) {
     val resources = LocalResources.current
-    // The component whose license is shown, by its place in the list
+    // The component whose licence is shown, by its place in the list
     var showing by rememberSaveable { mutableStateOf<Int?>(null) }
     SettingsPage(title = stringResource(R.string.label_licenses), onBack = onBack) {
         SettingsGroup {

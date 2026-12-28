@@ -18,7 +18,7 @@ import io.github.supertoq.music.android.playback.FilterType
 import io.github.supertoq.music.android.playback.OutputKind
 
 /**
- * The equalizer in a backup (SPEC-equalizer §13.1): under `settings.equalizer` what is in use, and a
+ * The equaliser in a backup (SPEC-equalizer §13.1): under `settings.equalizer` what is in use, and a
  * top-level `equalizerPresets` with the user's own presets. Its own classes, not the app's state, so
  * the file's field names don't move with the code. [modified] is written for readers of the file;
  * on restore it is worked out again.
@@ -38,7 +38,7 @@ data class BackupOutput(val devices: List<BackupDevice> = emptyList())
 
 /**
  * A remembered device: [kind] an OutputKind's name, [bitPerfect] for a USB device, [presetRef] its
- * own equalizer preset – absent when it uses the Other devices one, [crossfeed] a Crossfeed's name –
+ * own equaliser preset – absent when it uses the Other devices one, [crossfeed] a Crossfeed's name –
  * absent when off, and in backups from before it. [address] is never written (a
  * Bluetooth address needs a permission Music doesn't ask for); the field is the format's.
  */

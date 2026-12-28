@@ -75,7 +75,7 @@ fun SettingsPage(
     subtitle: String? = null,
     /** False when the page is drawn inside something that already took the status bar's inset. */
     topInsets: Boolean = true,
-    /** Stays under the top bar while the content scrolls (the equalizer's response curve). */
+    /** Stays under the top bar while the content scrolls (the equaliser's response curve). */
     pinned: (@Composable () -> Unit)? = null,
     /** For a page that opens scrolled to a group (Playback at DSD, from the output's page). */
     scrollState: ScrollState = rememberScrollState(),
@@ -257,7 +257,7 @@ fun RowIcon(@DrawableRes icon: Int, error: Boolean = false, tint: Color? = null)
     }
 }
 
-/** The circle of [RowIcon], for content other than one of the app's icons (an equalizer filter's number). */
+/** The circle of [RowIcon], for content other than one of the app's icons (an equaliser filter's number). */
 @Composable
 fun RowIconCircle(error: Boolean = false, content: @Composable () -> Unit) {
     Box(

@@ -36,8 +36,8 @@ import androidx.compose.ui.unit.dp
 import io.github.supertoq.music.android.R
 
 /**
- * Confirmation of something that can't be undone: the icon in the error color, Cancel, then the
- * verb in the error color, last. [onConfirm] does the work and closes the dialog.
+ * Confirmation of something that can't be undone: the icon in the error colour, Cancel, then the
+ * verb in the error colour, last. [onConfirm] does the work and closes the dialog.
  */
 @Composable
 fun ConfirmDestructiveDialog(

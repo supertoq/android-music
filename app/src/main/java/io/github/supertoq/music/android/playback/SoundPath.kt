@@ -25,7 +25,7 @@ object SoundPath {
         /** Whether the file has any ReplayGain tag. */
         val hasGainTags: Boolean,
         val equalizerOn: Boolean,
-        /** The equalizer's values do something: pre-amp or an enabled filter's gain not 0 dB. */
+        /** The equaliser's values do something: pre-amp or an enabled filter's gain not 0 dB. */
         val equalizerChanges: Boolean,
         /** Settings > Playback > DSD: the preferred PCM rate and +6 dB. */
         val dsdPcmRate: Int,
@@ -81,12 +81,12 @@ object SoundPath {
         val volume: Volume,
         val route: Route,
         val why: Why?,
-        /** The equalizer is heard and its values do something. */
+        /** The equaliser is heard and its values do something. */
         val equalizerChanges: Boolean,
         val crossfeed: CrossfeedStage = CrossfeedStage.OFF,
         val volumeAttenuates: Boolean = true,
     ) {
-        /** Whether a stage of "In Music" changes the sound, for the step's color (§A5.2). */
+        /** Whether a stage of "In Music" changes the sound, for the step's colour (§A5.2). */
         val gainChanges: Boolean get() = when (gain) {
             is Gain.PreAmp -> gain.db != 0f
             is Gain.Tagged -> gain.db != 0f
@@ -98,7 +98,7 @@ object SoundPath {
         val volumeChanges: Boolean get() = volume == Volume.SYSTEM && volumeAttenuates
         val crossfeedChanges: Boolean get() = crossfeed == CrossfeedStage.ON
 
-        /** Whether In Music changes the sound at all: its node's color. */
+        /** Whether In Music changes the sound at all: its node's colour. */
         val changes: Boolean get() = dsdChanges || gainChanges || equalizerChanges || crossfeedChanges || volumeChanges
     }
 
@@ -169,6 +169,6 @@ object SoundPath {
     /** The source depths Music carries bit for bit (as BitPerfect's). */
     private val EXACT_BITS = setOf(16, 24)
 
-    /** Whether the equalizer's values change the sound: a pre-amp or an enabled filter's gain other than 0 dB (Flat doesn't). */
+    /** Whether the equaliser's values change the sound: a pre-amp or an enabled filter's gain other than 0 dB (Flat doesn't). */
     fun changes(settings: EqSettings): Boolean = settings.preampDb != 0f || settings.filters.any { it.enabled && it.gainDb != 0f }
 }

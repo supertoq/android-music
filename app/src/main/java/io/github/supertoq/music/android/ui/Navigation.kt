@@ -42,7 +42,7 @@ sealed interface Screen : NavKey {
     @Serializable data object SettingsLibraryViews : Screen
     @Serializable data object SettingsBackup : Screen
     @Serializable data object SettingsEqualizer : Screen
-    /** The equalizer opened from a device's page: for that device alone. */
+    /** The equaliser opened from a device's page: for that device alone. */
     @Serializable data object SettingsDeviceEqualizer : Screen
     @Serializable data object SettingsOutput : Screen
     @Serializable data class SettingsDevice(val key: String) : Screen

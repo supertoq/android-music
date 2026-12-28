@@ -54,7 +54,7 @@ internal fun soundPathOf(
 )
 
 /**
- * Whether something in Processing is switched on: ReplayGain, the equalizer, or crossfeed for the device playing now
+ * Whether something in Processing is switched on: ReplayGain, the equaliser, or crossfeed for the device playing now
  * (what is switched on counts, whether a track plays or not; the volume is left out). The
  * dot under the output icon in the volume bar. Null for the moment until the settings came.
  */

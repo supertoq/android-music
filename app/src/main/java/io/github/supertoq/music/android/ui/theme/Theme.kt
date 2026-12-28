@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 
-/** Fixed colors: black surfaces, white and light gray text and icons; the system colors are not used. */
+/** Fixed colours: black surfaces, white and light grey text and icons; the system colours are not used. */
 private val BlackColorScheme = darkColorScheme(
     primary = Color(0xFFFFFFFF),
     onPrimary = Color(0xFF000000),
@@ -73,7 +73,7 @@ private val SmallerShapes = Shapes(
     extraExtraLarge = RoundedCornerShape(24.dp),
 )
 
-/** A light gray scheme, the counterpart of [BlackColorScheme]: the same roles, dark text and icons on very light surfaces. */
+/** A light grey scheme, the counterpart of [BlackColorScheme]: the same roles, dark text and icons on very light surfaces. */
 private val LightColorScheme = lightColorScheme(
     primary = Color(0xFF111111),
     onPrimary = Color(0xFFFFFFFF),
@@ -113,7 +113,7 @@ private val LightColorScheme = lightColorScheme(
     surfaceContainerHighest = Color(0xFFE0E0E0),
 )
 
-/** The base of the app: black or light gray. */
+/** The base of the app: black or light grey. */
 enum class AppBase { DARK, LIGHT }
 
 /** What Settings > Theming sets: the base and the two accents (as stored, before any adjustment for the base). */
@@ -127,7 +127,7 @@ data class AppearanceSettings(
 /** The first accent as the app's own surfaces draw it (bars, curve, loading indicators): on the light base darker (see firstAccentOn). */
 val LocalAccent = compositionLocalOf { AccentColor }
 
-/** The first accent for text over the cover, which is always dark: the chosen color on either base, where [LocalAccent] is darker on the light one. */
+/** The first accent for text over the cover, which is always dark: the chosen colour on either base, where [LocalAccent] is darker on the light one. */
 val LocalAccentOnCover = compositionLocalOf { AccentColor }
 
 /**
@@ -137,17 +137,17 @@ val LocalAccentOnCover = compositionLocalOf { AccentColor }
 private const val FIRST_ACCENT_CONTRAST = 3.0
 
 /**
- * The first accent as [base] draws it on the app's own surfaces. On the light base a color too light for it (the
+ * The first accent as [base] draws it on the app's own surfaces. On the light base a colour too light for it (the
  * orange among them) is darkened until it has [FIRST_ACCENT_CONTRAST] against the rows: the same hue, less lightness.
- * What is stored stays the chosen color, and the swatches, the codec label over the cover and the widgets show it.
+ * What is stored stays the chosen colour, and the swatches, the codec label over the cover and the widgets show it.
  */
 fun firstAccentOn(base: AppBase, color: Color): Color =
     if (base != AppBase.LIGHT) color
     else Color(Contrast.darkened(color.toArgb(), LightColorScheme.surfaceContainer.toArgb(), FIRST_ACCENT_CONTRAST))
 
 /**
- * The second accent as [base] draws it: on the light base each of its colors darker ([SecondAccent.onLight]), white as
- * black. What is stored stays the chosen color, so on the black base it is as chosen again. A color saved by an
+ * The second accent as [base] draws it: on the light base each of its colours darker ([SecondAccent.onLight]), white as
+ * black. What is stored stays the chosen colour, so on the black base it is as chosen again. A colour saved by an
  * earlier version that is no longer on offer is drawn as it is on both bases.
  */
 fun secondAccentOn(base: AppBase, color: Color): Color {
@@ -170,7 +170,7 @@ private fun schemeFor(settings: AppearanceSettings): ColorScheme {
     )
 }
 
-/** The base and accents from Settings > Theming (black, orange and white by default; on the light base both accents darker, white as black), independent of the system's colors. */
+/** The base and accents from Settings > Theming (black, orange and white by default; on the light base both accents darker, white as black), independent of the system's colours. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MusicTheme(settings: AppearanceSettings = AppearanceSettings(), content: @Composable () -> Unit) {

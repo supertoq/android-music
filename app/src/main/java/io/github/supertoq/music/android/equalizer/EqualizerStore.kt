@@ -16,8 +16,8 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 
 /**
- * The equalizer's state, kept in its own file in the app's files: not in the settings store, as
- * Restore defaults switches the equalizer off but keeps the user's presets (SPEC-equalizer §13.2).
+ * The equaliser's state, kept in its own file in the app's files: not in the settings store, as
+ * Restore defaults switches the equaliser off but keeps the user's presets (SPEC-equalizer §13.2).
  * Read once at start (a small file); every change is heard at once and written a moment later.
  */
 class EqualizerStore(private val file: File, private val scope: CoroutineScope) {

@@ -37,7 +37,7 @@ import kotlinx.coroutines.withContext
  * A track's cover – the file's own picture, else its folder image – square and cropped, or the
  * placeholder (SPEC §4.5) when it has none.
  * The placeholder also shows while the picture loads, so nothing jumps. [player] marks the mini
- * player and now playing, whose neighboring tracks' covers are loaded ahead.
+ * player and now playing, whose neighbouring tracks' covers are loaded ahead.
  */
 @Composable
 fun Cover(track: LibraryTrack?, shape: Shape, modifier: Modifier = Modifier, player: Boolean = false) {

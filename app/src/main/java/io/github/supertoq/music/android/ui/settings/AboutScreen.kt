@@ -47,7 +47,7 @@ const val SOURCE_ADDRESS = "github.com/supertoq/android-music"
 
 /**
  * Settings › About: the app's mark, name and version, then License with the open-source
- * licenses under it, Source code; then the privacy note. What's new is no longer a row here (its page
+ * licences under it, Source code; then the privacy note. What's new is no longer a row here (its page
  * and the update notice still exist); [onOpenWhatsNew] is kept for the row that may take its place.
  */
 @Suppress("UNUSED_PARAMETER")

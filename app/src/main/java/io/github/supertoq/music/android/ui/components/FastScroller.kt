@@ -166,7 +166,7 @@ private fun FastScroller(
                 val label = sections.getOrElse(index) { "" }
                 // A list without labels (Most played) scrolls without a bubble
                 if (dragging && label.isNotEmpty()) {
-                    // A letter fits the round bubble; a month or "Various artists" widens it toward the start,
+                    // A letter fits the round bubble; a month or "Various artists" widens it towards the start,
                     // its bottom end corner still pointing at the thumb
                     Box(
                         Modifier

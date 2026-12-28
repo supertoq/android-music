@@ -7,7 +7,7 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
- * Contrast as WCAG measures it, and a color darkened until it has enough: for the first accent on the light base.
+ * Contrast as WCAG measures it, and a colour darkened until it has enough: for the first accent on the light base.
  * Plain ARGB values, so the tests need no Android.
  */
 internal object Contrast {
@@ -66,7 +66,7 @@ internal object Contrast {
         return Triple(hue, saturation, lightness)
     }
 
-    /** An opaque color from [hue] in degrees and [saturation] and [lightness] from 0 to 1. */
+    /** An opaque colour from [hue] in degrees and [saturation] and [lightness] from 0 to 1. */
     private fun rgb(hue: Float, saturation: Float, lightness: Float): Int {
         val chroma = (1f - abs(2f * lightness - 1f)) * saturation
         val second = chroma * (1f - abs((hue / 60f).mod(2f) - 1f))

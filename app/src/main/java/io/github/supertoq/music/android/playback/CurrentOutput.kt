@@ -28,7 +28,7 @@ enum class OutputKind { SPEAKER, WIRED, USB, BLUETOOTH, OTHER }
  */
 data class AudioOutput(val kind: OutputKind, val name: String) {
     /**
-     * What a device is recognized by. A Bluetooth device's address would need the nearby-devices
+     * What a device is recognised by. A Bluetooth device's address would need the nearby-devices
      * permission, so devices are told apart by name: two of the same model are one device here.
      */
     val key: String

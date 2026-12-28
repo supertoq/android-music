@@ -40,7 +40,7 @@ import io.github.supertoq.music.android.about.LicenseText
 import io.github.supertoq.music.android.ui.components.SettingsPage
 
 /**
- * The app's license, GPL-3.0, as the FSF publishes it (its standalone page in the assets, always in English: only the
+ * The app's licence, GPL-3.0, as the FSF publishes it (its standalone page in the assets, always in English: only the
  * original is binding, which a line in the app's language says). Laid out as What's new: headings, then the text
  * between them in cards; selectable. Example notices scroll sideways, never wrap.
  */
@@ -82,7 +82,7 @@ fun AppLicenseScreen(onBack: () -> Unit) {
 
 /**
  * Where this app comes from: a modified version of Music by HKr (the original's address as a link), with the
- * credit, the license and the notice of modification the GPL-3.0 asks for (section 5). English only, like the license.
+ * credit, the licence and the notice of modification the GPL-3.0 asks for (section 5). English only, like the licence.
  */
 @Composable
 private fun AttributionNotice() {
@@ -168,7 +168,7 @@ private fun LicenseCard(blocks: List<LicenseText.Block>) {
 }
 
 /**
- * A list item: the license letters its items itself ("a)", "b)"…), so no dot; the letter hangs, the text wraps beside
+ * A list item: the licence letters its items itself ("a)", "b)"…), so no dot; the letter hangs, the text wraps beside
  * it.
  */
 @Composable

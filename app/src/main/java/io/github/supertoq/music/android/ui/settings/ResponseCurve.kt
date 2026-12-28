@@ -44,12 +44,12 @@ import io.github.supertoq.music.android.ui.player.decibels
 import io.github.supertoq.music.android.ui.theme.LocalAccent
 
 /**
- * The equalizer's response curve (SPEC-equalizer §4): the combined response of the enabled filters
+ * The equaliser's response curve (SPEC-equalizer §4): the combined response of the enabled filters
  * and the pre-amp, 20 Hz to 20 kHz on a logarithmic axis, ±12 dB widening to ±20 dB when the curve
  * or the edited filter's marker goes beyond. A picture only, drawn from the coefficients the audio
- * path uses; theme color roles, no fills.
+ * path uses; theme colour roles, no fills.
  *
- * @param applied false while the equalizer is off: the curve keeps its shape, muted, under [tag]
+ * @param applied false while the equaliser is off: the curve keeps its shape, muted, under [tag]
  * @param edited the filter being edited: its own response dashed, its marker at (frequency, gain)
  */
 @Composable
@@ -66,8 +66,8 @@ fun ResponseCurve(settings: EqSettings, applied: Boolean, edited: EqFilter?, tag
     val zeroColor = MaterialTheme.colorScheme.outline
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val editedColor = MaterialTheme.colorScheme.tertiary
-    // The edited band's own (dashed) response: the neutral grey the "In Music" color was before it had a color of its
-    // own, so it doesn't clash with the accent-colored total curve; the marker keeps the "In Music" color
+    // The edited band's own (dashed) response: the neutral grey the "In Music" colour was before it had a colour of its
+    // own, so it doesn't clash with the accent-coloured total curve; the marker keeps the "In Music" colour
     val editedLineColor = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) EDITED_LINE_DARK else EDITED_LINE_LIGHT
     val containerColor = MaterialTheme.colorScheme.surfaceContainer
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -25,7 +25,7 @@ import io.github.supertoq.music.android.playback.OutputSnapshot
 
 /**
  * The outputs as the system has them and the devices Music remembers (SPEC-output §2), for as long
- * as the process lives. The devices are kept in their own file, as the equalizer's state is.
+ * as the process lives. The devices are kept in their own file, as the equaliser's state is.
  */
 class Outputs(context: Context, private val file: File, private val scope: CoroutineScope, private val preferences: Preferences) {
     private val json = Json { ignoreUnknownKeys = true }

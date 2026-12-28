@@ -175,7 +175,7 @@ class BitPerfectController(context: Context) {
     @Volatile private var setKey: Any? = null
 
     private val _active = MutableStateFlow(false)
-    /** Whether what plays now goes out bit-perfect (the now-playing chip, the equalizer's note). */
+    /** Whether what plays now goes out bit-perfect (the now-playing chip, the equaliser's note). */
     val active: StateFlow<Boolean> = _active.asStateFlow()
 
     /** Called on the main thread when what plays has to be opened again: it would now go out another way. */

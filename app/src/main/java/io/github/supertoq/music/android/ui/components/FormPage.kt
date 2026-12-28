@@ -51,7 +51,7 @@ import io.github.supertoq.music.android.R
  *
  * @param busy The button shows a loading indicator and Back is disabled
  * @param confirmIcon Shown before the button's label
- * @param confirmColor The button's color (its label turns black); the theme's own when null
+ * @param confirmColor The button's colour (its label turns black); the theme's own when null
  */
 @Composable
 fun FormPage(

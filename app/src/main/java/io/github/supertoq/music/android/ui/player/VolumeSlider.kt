@@ -51,7 +51,7 @@ enum class VolumeSliderStyle {
 /**
  * The volume slider's track in [style] at [fraction] (0 to 1), with its handle or pointer: the slider's own handle is
  * left empty and everything is drawn here. [lit] false (muted, or at the lowest step) leaves the marks and segments
- * unlit, as the knob does; [muted] grays the pointer.
+ * unlit, as the knob does; [muted] greys the pointer.
  */
 @Composable
 internal fun VolumeTrack(
@@ -165,7 +165,7 @@ private const val LONG_EVERY = 10
 /** The gap between segments as a share of the track's width: 3 dp on the volume bar's track of about 208 dp. */
 private const val SEGMENT_GAP = 0.0144f
 
-/** The gray of what isn't lit, on the dark base or the light one; also the dot under the output icon when nothing changes. */
+/** The grey of what isn't lit, on the dark base or the light one; also the dot under the output icon when nothing changes. */
 @Composable
 internal fun volumeOffColor(): Color = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) OFF_DARK else OFF_LIGHT
 

@@ -26,9 +26,9 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 
 /**
- * The handle of the equalizer, pre-amp and settings sliders (the volume slider in Now playing draws its own, see
- * VolumeTrack): a ring in the content color, filled with the base's own
- * color (white on the light base, black on the dark one). The box around it keeps the tall touch area ([height]); the
+ * The handle of the equaliser, pre-amp and settings sliders (the volume slider in Now playing draws its own, see
+ * VolumeTrack): a ring in the content colour, filled with the base's own
+ * colour (white on the light base, black on the dark one). The box around it keeps the tall touch area ([height]); the
  * track runs under the ring (ThickTrack draws the ring over itself once more, so it is on top whatever the slider's order).
  */
 @Composable
@@ -42,20 +42,20 @@ fun RingThumb(enabled: Boolean = true, height: Dp = 44.dp, dot: Boolean = false)
 }
 
 /**
- * The thick line of these sliders: the track at 16 dp, as the equalizer draws it. No tick marks for the steps of a
+ * The thick line of these sliders: the track at 16 dp, as the equaliser draws it. No tick marks for the steps of a
  * stepped slider with many steps: they would run together into a line of their own along the track.
  * Only a slider with a few coarse steps (Now playing swipe, the lyrics' text size and opacity) shows them: [stops]
  * small dots, one at each place it snaps to, the end ones in the middle of the track's round ends.
  *
  * [range] is the slider's value range (the state doesn't hand it out). Drawn here instead of by SliderDefaults.Track:
- * both parts run on to the handle's center and the ring is drawn over them, filled, so there is no gap on either side.
+ * both parts run on to the handle's centre and the ring is drawn over them, filled, so there is no gap on either side.
  */
 @Composable
 fun ThickTrack(state: SliderState, range: ClosedFloatingPointRange<Float>, enabled: Boolean = true, stops: Int = 0) {
     val (active, inactive) = thickTrackColors(enabled)
     val ringColor = ringColor(enabled)
     val fill = ringFill()
-    // The stop dots: grey where they would be white, in their color where they are dark
+    // The stop dots: grey where they would be white, in their colour where they are dark
     val dotOnFill = stopDot(fill)
     val dotOnTrack = stopDot(active)
     val dotInRing = stopDot(ringColor)
@@ -66,7 +66,7 @@ fun ThickTrack(state: SliderState, range: ClosedFloatingPointRange<Float>, enabl
             .drawBehind {
                 val ring = RING_SIZE.toPx()
                 val fraction = ((state.value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
-                // The slider keeps the track half a handle in from its ends, so the handle's center lies on the track itself
+                // The slider keeps the track half a handle in from its ends, so the handle's centre lies on the track itself
                 val center = size.width * fraction
                 drawThickBars(center, size.height, active, inactive)
                 // The places it snaps to: dark on the filled part, in the accent on the rest; none under the ring
@@ -104,7 +104,7 @@ internal fun thickTrackColors(enabled: Boolean): Pair<Color, Color> {
 }
 
 /**
- * The two parts of a thick track, [height] high and centered in the height: round at the outer ends, nearly square
+ * The two parts of a thick track, [height] high and centred in the height: round at the outer ends, nearly square
  * where they meet at [center], the filled part in [active] and the rest in [inactive].
  */
 internal fun DrawScope.drawThickBars(center: Float, height: Float, active: Color, inactive: Color) {

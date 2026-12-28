@@ -167,7 +167,7 @@ fun EqualizerScreen(
     val scrollState = rememberScrollState()
     var preampTop by remember { mutableIntStateOf(-1) }
     // Scrolled once the page was laid out: the pre-amp's top within the page's padding, so it sits under the curve as the
-    // first group does. With the equalizer off, left at the top, where it is switched on; decided once, so switching it
+    // first group does. With the equaliser off, left at the top, where it is switched on; decided once, so switching it
     // on here doesn't move the page
     val toPreamp = remember { atPreamp && store.state.value.enabled }
     if (toPreamp) {
@@ -313,7 +313,7 @@ fun EqualizerScreen(
                             else -> null
                         },
                         // A tap on the curve closes the filter sheet
-                        // Space above too: scrolled, the top bar takes the curve's own color
+                        // Space above too: scrolled, the top bar takes the curve's own colour
                         modifier = Modifier
                             .padding(horizontal = 16.dp, vertical = 8.dp)
                             .clip(RoundedCornerShape(8.dp))
