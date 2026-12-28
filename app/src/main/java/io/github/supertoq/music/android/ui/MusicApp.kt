@@ -808,12 +808,15 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                 onOutput = { outputOpen = true },
             )
             if (queueOpen) {
-                QueueSheet(
-                    queue, playerState.shuffle, playerState.repeatMode, playerState.isPlaying, tracksByUri, playerModel.player,
-                    onDismiss = { queueOpen = false },
-                    // The sheet closes, so the result's snackbar (with View) can be seen
-                    onSaveAsPlaylist = { queueOpen = false; queueToSave = it },
-                )
+                // Over now playing, so not covered by it: its bars move
+                CompositionLocalProvider(LocalCovered provides false) {
+                    QueueSheet(
+                        queue, playerState.shuffle, playerState.repeatMode, playerState.isPlaying, tracksByUri, playerModel.player,
+                        onDismiss = { queueOpen = false },
+                        // The sheet closes, so the result's snackbar (with View) can be seen
+                        onSaveAsPlaylist = { queueOpen = false; queueToSave = it },
+                    )
+                }
             }
             AnimatedVisibility(
                 visible = detailsOpen,
