@@ -48,6 +48,8 @@ class PlaybackService : MediaSessionService() {
     private val store by lazy { QueueStore(this) }
     private var saveJob: Job? = null
     private var restored = false
+    /** The queue itself changed since it was last saved (its tracks, their order, shuffle, repeat), not only the place in it. */
+    private var queueChanged = true
     /** The ExoPlayer itself (the session holds it wrapped in RepeatOnePlayer). */
     private var exoPlayer: ExoPlayer? = null
 
@@ -119,16 +121,21 @@ class PlaybackService : MediaSessionService() {
             // Shuffle off needs nothing more: shuffling never changes the list, so the current track is
             // back at its own place and what followed it there comes next
             override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
+                queueChanged = true
                 refreshButtons()
                 // The switch may arrive after the new queue it was meant for: shuffle that queue now
                 if (shuffleModeEnabled && player.mediaItemCount > 0 && (player.shuffleOrder as? QueueShuffleOrder)?.fresh == true) shuffleFromCurrent(player)
             }
-            override fun onRepeatModeChanged(repeatMode: Int) = refreshButtons()
+            override fun onRepeatModeChanged(repeatMode: Int) {
+                queueChanged = true
+                refreshButtons()
+            }
 
             // A new queue while shuffle is on (Shuffle on an album, or anything played shuffled):
             // shuffled from its first track the moment it is the player's
             override fun onTimelineChanged(timeline: Timeline, reason: Int) {
                 if (reason != Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) return
+                queueChanged = true
                 // Positions mean other tracks now, and a changed queue is another try
                 failed.clear()
                 outputFailedAt = C.INDEX_UNSET
@@ -212,13 +219,13 @@ class PlaybackService : MediaSessionService() {
                 bitPerfect.refresh()
             }
         }
-        // The equalizer follows the device: its preset is heard as soon as the output changes (SPEC-output §2.2)
+        // The equaliser follows the device: its preset is heard as soon as the output changes (SPEC-output §2.2)
         scope.launch {
             outputs.system.map { it.current?.key }.distinctUntilChanged().collect { key ->
                 if (key != null) (application as MusicApplication).equalizer.update { it.withDevice(key) }
             }
         }
-        // The equalizer: heard at once, whatever changes it
+        // The equaliser: heard at once, whatever changes it
         scope.launch {
             (application as MusicApplication).equalizer.state.collect { gainSink.equalizer = it.applied }
         }
@@ -361,14 +368,24 @@ class PlaybackService : MediaSessionService() {
         )
     }
 
+    /** Saves in a moment: the whole queue when it changed, else only the place in it. */
     private fun scheduleSave() {
         // Nothing is saved before the saved queue was looked at, or an empty start would erase it
         if (!restored) return
         saveJob?.cancel()
         saveJob = scope.launch {
             delay(500)
-            val queue = session?.player?.let(::snapshot)
-            withContext(Dispatchers.IO) { store.save(queue) }
+            val player = session?.player ?: return@launch
+            if (queueChanged) {
+                val queue = snapshot(player)
+                withContext(Dispatchers.IO) { store.save(queue) }
+                // Not reached when another change came meanwhile: it cancels this, and the whole queue is saved again
+                queueChanged = false
+            } else {
+                val uri = player.currentMediaItem?.mediaId ?: return@launch
+                val place = SavedPlace(uri, player.currentMediaItemIndex, player.currentPosition.coerceAtLeast(0))
+                withContext(Dispatchers.IO) { store.savePlace(place) }
+            }
         }
     }
 
