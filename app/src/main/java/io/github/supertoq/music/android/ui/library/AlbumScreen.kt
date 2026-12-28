@@ -5,7 +5,6 @@ package io.github.supertoq.music.android.ui.library
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -38,6 +37,7 @@ import io.github.supertoq.music.android.R
 import io.github.supertoq.music.android.library.Album
 import io.github.supertoq.music.android.ui.components.Cover
 import io.github.supertoq.music.android.ui.components.LocalBottomOverlay
+import io.github.supertoq.music.android.ui.components.NameLinks
 import io.github.supertoq.music.android.ui.components.TooltipIconButton
 import io.github.supertoq.music.android.ui.components.TrackNavigation
 import io.github.supertoq.music.android.ui.components.TrackRow
@@ -120,15 +120,8 @@ private fun Header(album: Album, onOpenArtist: (String) -> Unit) {
             if (album.isVarious) {
                 Text(stringResource(R.string.label_various_artists), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else if (album.shownArtists.isNotEmpty()) {
-                // The album artist leads to the artist page (the first one when there are several)
-                Text(
-                    album.shownArtists.joinToString(", "),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.clickable { onOpenArtist(album.shownArtists.first()) },
-                )
+                // Each album artist leads to its own page
+                NameLinks(album.shownArtists, MaterialTheme.typography.bodyLarge, onOpenArtist)
             }
             // The year on its own line, then the tracks with their length in brackets
             album.year?.let { Text(it.toString(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
