@@ -27,7 +27,7 @@ object BuiltInPresets {
                 EqFilter(frequencyHz = 145, gainDb = 1.2f, q = 0.5f),
                 EqFilter(frequencyHz = 550, gainDb = -1.3f, q = 1.7f),
                 EqFilter(frequencyHz = 1416, gainDb = -1.2f, q = 0.45f),
-                EqFilter(frequencyHz = 4752, gainDb = 0f, q = 1f),
+                EqFilter(frequencyHz = 4752, gainDb = 0.3f, q = 1f),
                 EqFilter(frequencyHz = 10080, gainDb = 0.9f, q = 1.48f),
             ),
         ),
