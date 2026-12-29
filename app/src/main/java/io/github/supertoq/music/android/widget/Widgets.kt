@@ -82,7 +82,7 @@ class Widgets(private val app: MusicApplication) {
      */
     fun playerStarted() {
         playerUp = true
-        if (nowPlaying || players) app.player.connect()
+        if (nowPlaying || playlists || players) app.player.connect()
     }
 
     /**
@@ -131,26 +131,33 @@ class Widgets(private val app: MusicApplication) {
     }
 
     /**
-     * Each Playlist widget's cassette: drawn again when its playlist is renamed, emptied or deleted.
+     * Each Playlist widget's cassette: drawn again when its playlist is renamed, emptied or deleted, and when it starts or
+     * stops playing: its reels turn while it does. The launcher turns them, and only while it shows them.
      */
     private fun followPlaylists() {
+        if (playerUp) app.player.connect()
         app.appScope.launch(Dispatchers.Main) {
-            combine(app.playlists.playlists.filterNotNull(), redraws) { list, _ -> list }.collectLatest { list ->
+            // The playlist entry that plays; null while nothing does
+            val playing = combine(app.player.connected, app.player.isPlaying, app.player.state.map { it.currentEntryId }) { connected, playing, entry ->
+                entry.takeIf { connected && playing }
+            }.distinctUntilChanged()
+            combine(app.playlists.playlists.filterNotNull(), playing, redraws) { list, entry, _ -> list to entry }.collectLatest { (list, entry) ->
                 // Edits come in bursts, and the library's first reading after the playlists'
                 delay(PLAYLIST_SETTLE_MS)
                 for (id in PlaylistWidgetProvider.ids(app)) {
                     val playlistId = app.playlistWidgets.get(id) ?: continue
                     val summary = list.firstOrNull { it.playlist.id == playlistId }
                     val name = summary?.playlist?.name ?: app.getString(R.string.label_widget_playlist_deleted)
+                    val turning = summary != null && entry != null && entry in summary.entryIds
                     // Drawn again only when what it shows is different
                     val band = app.playlistWidgets.band(id)
-                    val key = listOf(name, summary?.tracks?.isNotEmpty(), band)
+                    val key = listOf(name, summary?.tracks?.isNotEmpty(), band, turning)
                     if (drawn[id] == key) continue
                     val shuffle = app.playlistWidgets.shuffle(id)
                     val cassette = withContext(Dispatchers.Default) {
-                        WidgetBitmaps.cassette(name, (CASSETTE_DP * app.resources.displayMetrics.density).toInt(), hand, band)
+                        WidgetBitmaps.cassette(name, (CASSETTE_DP * app.resources.displayMetrics.density).toInt(), hand, band, teeth = !turning)
                     }
-                    PlaylistWidgetProvider.update(app, id, cassette, name, summary?.takeIf { it.tracks.isNotEmpty() }?.playlist?.id, shuffle)
+                    PlaylistWidgetProvider.update(app, id, cassette, turning, name, summary?.takeIf { it.tracks.isNotEmpty() }?.playlist?.id, shuffle)
                     drawn[id] = key
                 }
             }

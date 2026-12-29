@@ -27,10 +27,11 @@ object WidgetBitmaps {
      * The Playlist widget's picture: a compact cassette of the classic kind, with no maker's name – a smoky shell
      * the wallpaper shows through, screws, a white label with [name] written on it by hand ([hand], the Caveat
      * font), a band in [band] (CassetteBands) with the window and the two reels, LOW NOISE and 60 printed on it – the
-     * 60 white on a dark band, dark on a light one. The tape is always wound half on each reel. Drawn on a
-     * canvas of 1000 × 640 units, [width] pixels wide.
+     * 60 white on a dark band, dark on a light one. The tape is always wound half on each reel. Without
+     * [teeth] the reels lack theirs: the widget then turns them over the picture. Drawn on a canvas of 1000 × 640
+     * units, [width] pixels wide.
      */
-    fun cassette(name: String, width: Int, hand: Typeface?, band: Int = CassetteBands.DEFAULT): Bitmap {
+    fun cassette(name: String, width: Int, hand: Typeface?, band: Int = CassetteBands.DEFAULT, teeth: Boolean = true): Bitmap {
         val scale = width / CASSETTE_W
         val result = createBitmap(width, (CASSETTE_H * scale).toInt())
         val canvas = Canvas(result)
@@ -98,7 +99,7 @@ object WidgetBitmaps {
                 shader = RadialGradient(x + 4f, REEL_Y + 6f, HOLE + 2f, intArrayOf(Color.TRANSPARENT, Color.TRANSPARENT, Color.argb(140, 0, 0, 0)), floatArrayOf(0f, 0.54f, 1f), Shader.TileMode.CLAMP)
             })
             // The hub's six teeth, in the opening too
-            for (k in 0 until 6) canvas.withRotation(k * 60f, x, REEL_Y) {
+            if (teeth) for (k in 0 until 6) canvas.withRotation(k * 60f, x, REEL_Y) {
                 drawRect(x + HOLE - 10f, REEL_Y - 7f, x + HOLE + 6f, REEL_Y + 7f, fill.apply { color = REEL_WHITE })
             }
         }

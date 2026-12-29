@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Bitmap
+import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.edit
 import androidx.core.net.toUri
@@ -50,9 +51,9 @@ class PlaylistWidgetStore(private val preferences: SharedPreferences) {
 
 /**
  * The Playlist widget: one playlist per widget, as a cassette with the playlist's name written on its label
- * (WidgetBitmaps.cassette). Three tap zones side by side: previous, play or pause, next. Play starts the playlist
- * (from its first track or shuffled, as chosen when placed) unless it is what plays already; then it pauses or goes
- * on. Previous and Next act only while it plays. The playlist
+ * (WidgetBitmaps.cassette), its reels turning while the playlist plays. Three tap zones side by side: previous, play
+ * or pause, next. Play starts the playlist (from its first track or shuffled, as chosen when placed) unless it is what
+ * plays already; then it pauses or goes on. Previous and Next act only while it plays. The playlist
  * is chosen when the widget is placed (PlaylistWidgetConfigActivity); a deleted or empty one: every zone asks again.
  * 2×2 when placed, resizable from 2×1 to 4×2; the picture as large as the widget allows, centred.
  */
@@ -71,12 +72,14 @@ class PlaylistWidgetProvider : AppWidgetProvider() {
             AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, PlaylistWidgetProvider::class.java))
 
         /**
-         * Widget [id] shows [cassette]. [playlistId] null: its playlist is gone or empty, and every zone opens the choice
-         * again. [name] is what the label says, for TalkBack.
+         * Widget [id] shows [cassette], its reels [turning] (the picture is then without their teeth). [playlistId]
+         * null: its playlist is gone or empty, and every zone opens the choice again. [name] is what the label says,
+         * for TalkBack.
          */
-        fun update(context: Context, id: Int, cassette: Bitmap, name: String, playlistId: Long?, shuffle: Boolean) {
+        fun update(context: Context, id: Int, cassette: Bitmap, turning: Boolean, name: String, playlistId: Long?, shuffle: Boolean) {
             val views = RemoteViews(context.packageName, R.layout.widget_playlist).apply {
                 setImageViewBitmap(R.id.widget_cassette, cassette)
+                setViewVisibility(R.id.widget_reels, if (turning) View.VISIBLE else View.GONE)
                 if (playlistId == null) {
                     val choose = choose(context, id)
                     for (zone in intArrayOf(R.id.widget_zone_previous, R.id.widget_zone_play, R.id.widget_zone_next)) setOnClickPendingIntent(zone, choose)

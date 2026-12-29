@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Playlist, from 2×1 to 4×2, floating: no widget background. A cassette with the playlist's name written on its
      label – one picture, drawn by the app (WidgetBitmaps.cassette), as large as the widget allows and centred. Over
-     it three tap zones of equal width: previous, play or pause, next (PlaylistWidgetProvider). No buttons. -->
+     it the reels' teeth while they turn, and three tap zones of equal width: previous, play or pause, next
+     (PlaylistWidgetProvider). No buttons. -->
 <!-- The outer frame is there for the launcher: a widget that names its background and clips to it is left
      alone, where otherwise the whole widget is cut to the system's rounded corners. The frame draws nothing. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -26,6 +27,78 @@
             android:importantForAccessibility="no"
             android:scaleType="fitCenter"
             android:src="@drawable/widget_cassette_preview" />
+
+        <!-- The reels' teeth, turning while the playlist plays: the weights are the cassette's own units (1000 × 640),
+             so they stay over the reels at every size. A ProgressBar because it is what turns in a widget by itself. -->
+        <LinearLayout
+            android:id="@+id/widget_reels"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignStart="@id/widget_cassette"
+            android:layout_alignTop="@id/widget_cassette"
+            android:layout_alignEnd="@id/widget_cassette"
+            android:layout_alignBottom="@id/widget_cassette"
+            android:layoutDirection="ltr"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="235" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="104"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="235" />
+
+                <ProgressBar
+                    style="@android:style/Widget.ProgressBar"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="104"
+                    android:importantForAccessibility="no"
+                    android:indeterminate="true"
+                    android:indeterminateDrawable="@drawable/widget_reel_turning"
+                    android:indeterminateOnly="true"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp" />
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="322" />
+
+                <ProgressBar
+                    style="@android:style/Widget.ProgressBar"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="104"
+                    android:importantForAccessibility="no"
+                    android:indeterminate="true"
+                    android:indeterminateDrawable="@drawable/widget_reel_turning"
+                    android:indeterminateOnly="true"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp" />
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="235" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="301" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="wrap_content"

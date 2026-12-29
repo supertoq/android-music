@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The teeth turning anticlockwise, as a tape does that runs from the left reel to the right one. From one tooth to
+     the next they look the same again, so a sixth of a turn is all it takes: 16 pictures, 20 a second. -->
+<animation-list xmlns:android="http://schemas.android.com/apk/res/android"
+    android:oneshot="false">
+    <item android:duration="50">
+        <rotate
+            android:drawable="@drawable/widget_reel_teeth"
+            android:fromDegrees="-0"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="-0" />
+    </item>
+    <item android:duration="50">
+        <rotate
+            android:drawable="@drawable/widget_reel_teeth"
+            android:fromDegrees="-3.75"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="-3.75" />
+    </item>
+    <item android:duration="50">
+        <rotate
+            android:drawable="@drawable/widget_reel_teeth"
+            android:fromDegrees="-7.5"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="-7.5" />
+    </item>
+    <item android:duration="50">
+        <rotate
+            android:drawable="@drawable/widget_reel_teeth"
+            android:fromDegrees="-11.25"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="-11.25" />
+    </item>
+    <item android:duration="50">
+        <rotate
+            android:drawable="@drawable/widget_reel_teeth"
+            android:fromDegrees="-15"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="-15" />
+    </item>
+    <item android:duration="50">
+        <rotate
+            android:drawable="@drawable/widget_reel_teeth"
+            android:fromDegrees="-18.75"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="-18.75" />
+    </item>
+    <item android:duration="50">
+        <rotate
+            android:drawable="@drawable/widget_reel_teeth"
+            android:fromDegrees="-22.5"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="-22.5" />
+    </item>
+    <item android:duration="50">
+        <rotate
+            android:drawable="@drawable/widget_reel_teeth"
+            android:fromDegrees="-26.25"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="-26.25" />
+    </item>
+    <item android:duration="50">
+        <rotate
+            android:drawable="@drawable/widget_reel_teeth"
+            android:fromDegrees="-30"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="-30" />
+    </item>
+    <item android:duration="50">
+        <rotate
+            android:drawable="@drawable/widget_reel_teeth"
+            android:fromDegrees="-33.75"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="-33.75" />
+    </item>
+    <item android:duration="50">
+        <rotate
+            android:drawable="@drawable/widget_reel_teeth"
+            android:fromDegrees="-37.5"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="-37.5" />
+    </item>
+    <item android:duration="50">
+        <rotate
+            android:drawable="@drawable/widget_reel_teeth"
+            android:fromDegrees="-41.25"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="-41.25" />
+    </item>
+    <item android:duration="50">
+        <rotate
+            android:drawable="@drawable/widget_reel_teeth"
+            android:fromDegrees="-45"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="-45" />
+    </item>
+    <item android:duration="50">
+        <rotate
+            android:drawable="@drawable/widget_reel_teeth"
+            android:fromDegrees="-48.75"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="-48.75" />
+    </item>
+    <item android:duration="50">
+        <rotate
+            android:drawable="@drawable/widget_reel_teeth"
+            android:fromDegrees="-52.5"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="-52.5" />
+    </item>
+    <item android:duration="50">
+        <rotate
+            android:drawable="@drawable/widget_reel_teeth"
+            android:fromDegrees="-56.25"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="-56.25" />
+    </item>
+</animation-list>
