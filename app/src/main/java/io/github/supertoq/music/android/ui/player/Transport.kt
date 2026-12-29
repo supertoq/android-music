@@ -270,16 +270,19 @@ class MediaVolume internal constructor(private val audio: AudioManager) {
     }
 
     /**
-     * The mute key. At the lowest step the sound is off however it is set (Android may count it as muted or not), and
-     * unmuting alone would leave it there: then the key brings the sound back, at least 1 % up, as one step or, on a
-     * volume of more than 100 steps, the few that make 1 %.
+     * The mute key: mutes, or brings back the volume there was. While muted Android gives the lowest step for any
+     * volume, so where it really stands shows only after unmuting. If that is the lowest step, unmuting alone leaves
+     * the sound off: then the key brings it back at least 1 % up, as one step or, on a volume of more than 100 steps,
+     * the few that make 1 %.
      */
     fun toggleMute() {
-        if (index <= min && max > min) {
-            if (muted) audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0)
-            audio.setStreamVolume(AudioManager.STREAM_MUSIC, (min + stepsForOnePercent).coerceAtMost(max), 0)
+        refresh()
+        if (!silent) {
+            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0)
         } else {
-            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, 0)
+            if (muted) audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0)
+            refresh()
+            if (index <= min && max > min) audio.setStreamVolume(AudioManager.STREAM_MUSIC, (min + stepsForOnePercent).coerceAtMost(max), 0)
         }
         refresh()
     }

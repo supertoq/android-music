@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -338,9 +339,9 @@ private fun Stage(shapes: ListItemShapes, @DrawableRes icon: Int, name: String, 
 
 /**
  * The Level meter step: the meter itself in the circle, in place of an icon, lying as the bars of the Level meter page do,
- * inside a frame it fills. Circle and meter are in the grey of a stage that leaves the sound as it is, as the meter
- * changes nothing; the moving meter tells it isn't off. Leads to the Level meter page, with left and right and the
- * peaks held.
+ * inside a frame it fills. Circle and meter stand between a stage that leaves the sound as it is and one that changes
+ * it: the meter changes nothing, but it isn't off. Leads to the Level meter page, with left and right and the peaks
+ * held.
  */
 @Composable
 private fun LevelStage(shapes: ListItemShapes, state: String, level: Float, colors: MeterColors, onClick: () -> Unit) {
@@ -349,7 +350,7 @@ private fun LevelStage(shapes: ListItemShapes, state: String, level: Float, colo
         shapes = shapes,
         colors = settingsRowColors(),
         leadingContent = {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(colors.empty), contentAlignment = Alignment.Center) {
                 // The bar in the middle of the circle, its frame round it
                 Box(Modifier.size(width = METER_BOX_WIDTH, height = METER_BOX_HEIGHT).drawBehind { drawLevelMeter(level, colors) })
             }
@@ -484,15 +485,20 @@ private fun rememberOutputLevel(): MutableFloatState {
 }
 
 /**
- * The meter in the Level meter step: in the grey of the stages that leave the sound as it is, frame and fill alike, as
- * it changes nothing; red over 0 dBFS as on the Level meter page.
+ * The meter in the Level meter step, frame and fill alike, and its circle: the grey of the stages that leave the sound
+ * as it is, a little nearer the text's colour (lighter on dark, darker on light); red over 0 dBFS as on the Level meter
+ * page.
  */
 @Composable
 private fun stageMeterColors() = MeterColors(
-    empty = MaterialTheme.colorScheme.surfaceContainerHighest,
-    fill = MaterialTheme.colorScheme.onSurfaceVariant,
+    empty = lerp(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurface, METER_CIRCLE_LIFT),
+    fill = lerp(MaterialTheme.colorScheme.onSurfaceVariant, MaterialTheme.colorScheme.onSurface, METER_LIFT),
     over = METER_OVER_COLOR,
 )
+
+/** How far the Level meter step's meter and its circle go from the grey of an idle stage to the text's colour. */
+private const val METER_LIFT = 0.4f
+private const val METER_CIRCLE_LIFT = 0.06f
 
 /** The meter's size in the Level meter step's circle (40 dp): lying, clear of the round edge. */
 private val METER_LENGTH = 24.dp
