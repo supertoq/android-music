@@ -13,9 +13,8 @@ import io.github.supertoq.music.android.ui.components.SettingsNote
 import io.github.supertoq.music.android.ui.components.SettingsPage
 
 /**
- * The File page over now playing, from the Output page's File step. Not final: what it
- * shows is to be looked at again. For now the file and its format, as Track details has them, and how Music turns it
- * into samples, which Track details showed behind a switch until then.
+ * The File page over now playing, from the Output page's File step: the file and its format, as Track details has them,
+ * and how Music turns it into samples.
  *
  * @param dop whether a DSD file goes on as DoP (the Output page knows it), rather than turned into PCM
  */

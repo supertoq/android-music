@@ -387,7 +387,7 @@ private fun QueueRow(
     val downLabel = stringResource(R.string.label_move_down)
     val removeLabel = stringResource(R.string.label_remove_from_queue)
     val reorderLabel = stringResource(R.string.content_description_reorder, title)
-    // Played rows on the sheet's own background, only their text muted (to try out)
+    // Played rows on the sheet's own background, only their text muted
     val container = if (isCurrent) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
     val content = when {
         isCurrent -> MaterialTheme.colorScheme.onSecondaryContainer

@@ -83,7 +83,7 @@ fun AboutScreen(onBack: () -> Unit, onOpenWhatsNew: () -> Unit, onOpenLicense: (
             Text(stringResource(R.string.label_about_maker), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         SettingsGroup {
-            // Placeholder, invisible: room for a future row (here was "What's new")
+            // Placeholder row, invisible: room for a future one
             row { shapes ->
                 SettingsNavigationRow(shapes, R.drawable.ic_workspace_premium, stringResource(R.string.title_about_license), stringResource(R.string.label_about_license_name), onClick = onOpenLicense)
             }
