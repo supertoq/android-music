@@ -131,32 +131,24 @@ class Widgets(private val app: MusicApplication) {
     }
 
     /**
-     * Each Playlist widget's cassette: drawn again when its playlist is renamed, emptied or deleted, or when the tape
-     * moves – another track of it plays, or it starts or stops being what plays.
+     * Each Playlist widget's cassette: drawn again when its playlist is renamed, emptied or deleted.
      */
     private fun followPlaylists() {
         app.appScope.launch(Dispatchers.Main) {
-            // Which playlist entry plays, and how far through the queue: the tape's place on the reels
-            val tape = combine(app.player.state.map { it.currentEntryId }.distinctUntilChanged(), app.player.queue) { entry, queue ->
-                entry to (if (queue.items.size > 1 && queue.current >= 0) queue.current.toFloat() / (queue.items.size - 1) else 0f)
-            }
-            combine(app.playlists.playlists.filterNotNull(), tape, redraws) { list, playing, _ -> list to playing }.collectLatest { (list, playing) ->
+            combine(app.playlists.playlists.filterNotNull(), redraws) { list, _ -> list }.collectLatest { list ->
                 // Edits come in bursts, and the library's first reading after the playlists'
                 delay(PLAYLIST_SETTLE_MS)
-                val (entry, progress) = playing
                 for (id in PlaylistWidgetProvider.ids(app)) {
                     val playlistId = app.playlistWidgets.get(id) ?: continue
                     val summary = list.firstOrNull { it.playlist.id == playlistId }
-                    val ours = summary != null && entry != null && entry in summary.entryIds
                     val name = summary?.playlist?.name ?: app.getString(R.string.label_widget_playlist_deleted)
-                    val tapeAt = if (ours) progress else 0f
                     // Drawn again only when what it shows is different
                     val band = app.playlistWidgets.band(id)
-                    val key = listOf(name, summary?.tracks?.isNotEmpty(), (tapeAt * 100).toInt(), band)
+                    val key = listOf(name, summary?.tracks?.isNotEmpty(), band)
                     if (drawn[id] == key) continue
                     val shuffle = app.playlistWidgets.shuffle(id)
                     val cassette = withContext(Dispatchers.Default) {
-                        WidgetBitmaps.cassette(name, tapeAt, (CASSETTE_DP * app.resources.displayMetrics.density).toInt(), hand, band)
+                        WidgetBitmaps.cassette(name, (CASSETTE_DP * app.resources.displayMetrics.density).toInt(), hand, band)
                     }
                     PlaylistWidgetProvider.update(app, id, cassette, name, summary?.takeIf { it.tracks.isNotEmpty() }?.playlist?.id, shuffle)
                     drawn[id] = key

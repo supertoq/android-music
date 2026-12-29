@@ -50,9 +50,9 @@ class PlaylistWidgetStore(private val preferences: SharedPreferences) {
 
 /**
  * The Playlist widget: one playlist per widget, as a cassette with the playlist's name written on its label
- * (WidgetBitmaps.cassette), the tape on the reels showing how far it has played. Three tap zones side by side:
- * previous, play or pause, next. Play starts the playlist (from its first track or shuffled, as chosen when placed)
- * unless it is what plays already; then it pauses or goes on. Previous and Next act only while it plays. The playlist
+ * (WidgetBitmaps.cassette). Three tap zones side by side: previous, play or pause, next. Play starts the playlist
+ * (from its first track or shuffled, as chosen when placed) unless it is what plays already; then it pauses or goes
+ * on. Previous and Next act only while it plays. The playlist
  * is chosen when the widget is placed (PlaylistWidgetConfigActivity); a deleted or empty one: every zone asks again.
  * 2×2 when placed, resizable from 2×1 to 4×2; the picture as large as the widget allows, centred.
  */

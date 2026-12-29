@@ -214,13 +214,13 @@ private fun PlaylistChoice(summary: PlaylistSummary, count: String, selected: Bo
     }
 }
 
-/** The cassette as the widget will show it, with [name] on its label and its band in [band]; the tape at its start. */
+/** The cassette as the widget will show it, with [name] on its label and its band in [band]. */
 @Composable
 private fun CassettePreview(name: String, band: Int) {
     val context = LocalContext.current
     val hand = remember { runCatching { ResourcesCompat.getFont(context, R.font.caveat) }.getOrNull() }
     val width = with(LocalDensity.current) { PREVIEW_WIDTH.roundToPx() }
-    val picture = remember(name, band, width) { WidgetBitmaps.cassette(name, 0f, width, hand, band).asImageBitmap() }
+    val picture = remember(name, band, width) { WidgetBitmaps.cassette(name, width, hand, band).asImageBitmap() }
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Image(picture, contentDescription = null, modifier = Modifier.width(PREVIEW_WIDTH))
     }

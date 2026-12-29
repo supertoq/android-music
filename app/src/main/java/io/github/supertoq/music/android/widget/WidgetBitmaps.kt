@@ -27,10 +27,10 @@ object WidgetBitmaps {
      * The Playlist widget's picture: a compact cassette of the classic kind, with no maker's name – a smoky shell
      * the wallpaper shows through, screws, a white label with [name] written on it by hand ([hand], the Caveat
      * font), a band in [band] (CassetteBands) with the window and the two reels, LOW NOISE and 60 printed on it – the
-     * 60 white on a dark band, dark on a light one. [progress] (0 to 1) is how far the playlist has played:
-     * the tape goes from the left reel to the right one. Drawn on a canvas of 1000 × 640 units, [width] pixels wide.
+     * 60 white on a dark band, dark on a light one. The tape is always wound half on each reel. Drawn on a
+     * canvas of 1000 × 640 units, [width] pixels wide.
      */
-    fun cassette(name: String, progress: Float, width: Int, hand: Typeface?, band: Int = CassetteBands.DEFAULT): Bitmap {
+    fun cassette(name: String, width: Int, hand: Typeface?, band: Int = CassetteBands.DEFAULT): Bitmap {
         val scale = width / CASSETTE_W
         val result = createBitmap(width, (CASSETTE_H * scale).toInt())
         val canvas = Canvas(result)
@@ -66,21 +66,19 @@ object WidgetBitmaps {
         canvas.drawRoundRect(label, 8f, 8f, fill.apply { color = band })
         canvas.restore()
         for (y in floatArrayOf(108f, 165f)) canvas.drawLine(78f, y, 922f, y, line.apply { color = Color.rgb(184, 191, 209); strokeWidth = 2f })
-        // The window, smoky as the shell; the black tape wound on each reel as far as the playlist has played
+        // The window, smoky as the shell; the black tape, half of it wound on each reel
         val window = RectF(211f, 206f, 797f, 368f)
         canvas.drawRoundRect(window, 81f, 81f, fill.apply { color = Color.rgb(61, 64, 74) })
         canvas.save()
         canvas.clipPath(Path().apply { addRoundRect(window, 81f, 81f, Path.Direction.CW) })
-        val played = progress.coerceIn(0f, 1f)
-        for ((x, wound) in listOf(REEL_LEFT to 1f - played, REEL_RIGHT to played)) {
-            val radius = REEL + 2f + 64f * wound
-            canvas.drawCircle(x, REEL_Y, radius, fill.apply { color = Color.rgb(18, 18, 20) })
+        for (x in floatArrayOf(REEL_LEFT, REEL_RIGHT)) {
+            canvas.drawCircle(x, REEL_Y, TAPE, fill.apply { color = Color.rgb(18, 18, 20) })
             // A faint sheen on the wound tape's edge
-            canvas.drawCircle(x, REEL_Y, radius, line.apply { color = Color.argb(26, 255, 255, 255); strokeWidth = 2f })
+            canvas.drawCircle(x, REEL_Y, TAPE, line.apply { color = Color.argb(26, 255, 255, 255); strokeWidth = 2f })
         }
         canvas.drawRect(392f, 222f, 608f, 350f, fill.apply { color = Color.argb(56, 153, 161, 179) })
         canvas.restore()
-        for (x in floatArrayOf(REEL_LEFT, REEL_RIGHT)) canvas.drawCircle(x, REEL_Y, REEL, fill.apply { color = Color.rgb(235, 235, 237) })
+        for (x in floatArrayOf(REEL_LEFT, REEL_RIGHT)) canvas.drawCircle(x, REEL_Y, REEL, fill.apply { color = REEL_WHITE })
         // All of it seen through the smoky shell: darker, with a gloss on its upper part
         canvas.save()
         canvas.clipPath(Path().apply { addRoundRect(window, 81f, 81f, Path.Direction.CW) })
@@ -90,17 +88,18 @@ object WidgetBitmaps {
         })
         canvas.restore()
         for (x in floatArrayOf(REEL_LEFT, REEL_RIGHT)) {
-            // The shell's round opening over the reel: a raised rim
-            canvas.drawCircle(x, REEL_Y, REEL + 5f, line.apply { color = Color.argb(115, 0, 0, 0); strokeWidth = 7f })
-            canvas.drawCircle(x, REEL_Y, REEL + 1f, line.apply { color = Color.argb(56, 255, 255, 255); strokeWidth = 2f })
+            // The shell's round opening over the reel: what lies in it is white, with no shell before it; a raised rim
+            canvas.drawCircle(x, REEL_Y, OPENING, fill.apply { color = REEL_WHITE })
+            canvas.drawCircle(x, REEL_Y, OPENING + 3f, line.apply { color = Color.argb(115, 0, 0, 0); strokeWidth = 6f })
+            canvas.drawCircle(x, REEL_Y, OPENING + 1f, line.apply { color = Color.argb(56, 255, 255, 255); strokeWidth = 2f })
             // The hole: see-through to the wallpaper, the shell's soft shadow at its edge
             canvas.drawCircle(x, REEL_Y, HOLE, Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
             canvas.drawCircle(x, REEL_Y, HOLE, Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 shader = RadialGradient(x + 4f, REEL_Y + 6f, HOLE + 2f, intArrayOf(Color.TRANSPARENT, Color.TRANSPARENT, Color.argb(140, 0, 0, 0)), floatArrayOf(0f, 0.54f, 1f), Shader.TileMode.CLAMP)
             })
-            // The hub's six teeth, as grey as the reel behind the shell
+            // The hub's six teeth, in the opening too
             for (k in 0 until 6) canvas.withRotation(k * 60f, x, REEL_Y) {
-                drawRect(x + HOLE - 10f, REEL_Y - 7f, x + HOLE + 6f, REEL_Y + 7f, fill.apply { color = Color.rgb(158, 161, 171) })
+                drawRect(x + HOLE - 10f, REEL_Y - 7f, x + HOLE + 6f, REEL_Y + 7f, fill.apply { color = REEL_WHITE })
             }
         }
         // The band's print, as cassettes had it: the tape's kind small on the left, its length in minutes on the right
@@ -140,9 +139,14 @@ object WidgetBitmaps {
     private const val REEL_RIGHT = 713f
     private const val REEL_Y = 287f
 
-    /** A reel as the shell's opening shows it, nearly as high as the window (as on a real cassette), and its hole. */
+    /** A reel, nearly as high as the window (as on a real cassette), the shell's opening over it, and its hole. */
     private const val REEL = 70f
+    private const val OPENING = 58f
     private const val HOLE = 46f
+    private val REEL_WHITE = Color.rgb(235, 235, 237)
+
+    /** The wound tape's radius with half of a C60's tape on each reel, at the shell's scale. */
+    private const val TAPE = 177f
 
     /** The handwriting's size in units, the smallest it gets for a long name, and the width it may take. */
     private const val HAND_SIZE = 78f
