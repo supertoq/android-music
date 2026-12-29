@@ -568,12 +568,15 @@
     <string name="msg_backup_no_folders">Access to your music folders can\'t be saved. After restoring on a new device, add your folders again – playlists find their tracks after the scan.</string>
     <string name="msg_backup_saved"><![CDATA[Backup saved as <b>%s</b>]]></string>
     <string name="error_backup_write"><![CDATA[Music couldn\'t write <b>%s</b>.]]></string>
-    <string name="title_restore_confirm">Replace your settings and playlists?</string>
+    <string name="title_restore_confirm">Restore this backup?</string>
     <string name="msg_restore_from"><![CDATA[<b>%1$s</b> – made on %2$s with version %3$s. It contains:]]></string>
     <string name="msg_restore_settings">your settings</string>
     <string name="msg_restore_playlists">playlists: %1$d, tracks: %2$d</string>
     <string name="msg_restore_with_starred">%s, Starred included</string>
-    <string name="msg_restore_replaces">Your current settings and all your playlists (%d) will be replaced. Folders and the library will stay as they are.</string>
+    <string name="msg_restore_replaces">What you select replaces what you have now. Everything else stays as it is.</string>
+    <string name="msg_restore_replaces_playlists">All your playlists (%d) will be replaced.</string>
+    <string name="msg_restore_replaces_presets">Your own equalizer presets (%d) will be replaced.</string>
+    <string name="msg_restored_parts">Restored what you selected</string>
     <string name="msg_restored">Restored your settings and playlists (%d)</string>
     <string name="error_backup_not_ours"><![CDATA[<b>%s</b> isn\'t a Music backup.]]></string>
     <string name="error_backup_newer">This backup was made by a newer version of Music. Update the app to restore it.</string>
@@ -691,7 +694,6 @@
     <string name="error_preset_name_taken">A preset with this name already exists</string>
     <string name="msg_restore_equalizer">the equalizer</string>
     <string name="msg_restore_equalizer_presets">the equalizer, presets of your own: %d</string>
-    <string name="msg_restore_replaces_equalizer">Your current settings, all your playlists (%d) and your equalizer presets will be replaced. Folders and the library will stay as they are.</string>
     <string name="desc_backup_item_equalizer">Its values and your own presets</string>
     <string name="label_import_preset">Import from file</string>
     <string name="desc_import_preset">Equalizer APO (AutoEq)</string>

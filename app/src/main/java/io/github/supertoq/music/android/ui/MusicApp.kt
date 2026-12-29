@@ -404,6 +404,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     }
     // After an update, once: "Updated to x.y.z" with What's new
     val restoredText = stringResource(R.string.msg_restored)
+    val restoredPartsText = stringResource(R.string.msg_restored_parts)
     val folderRemovedText = stringResource(R.string.msg_folder_removed)
     val undoText = stringResource(R.string.button_undo)
     val updatedTo = stringResource(R.string.whats_new_updated_snackbar)
@@ -730,16 +731,19 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                     entry<Screen.SettingsLyrics> { LyricsSettingsScreen(onBack = back) }
                     entry<Screen.SettingsReset> { ResetScreen(onBack = back, snackbars = snackbars, messageScope = scope) }
                     entry<Screen.SettingsBackup> {
-                        BackupScreen(onBack = back, snackbars = snackbars, messageScope = scope, onRestored = { count ->
-                            // Library > Playlists, with the result (SPEC-settings-v2 §7.3 step 5)
-                            closeNowPlaying()
-                            tab = Tab.LIBRARY
-                            val libraryStack = stacks.getValue(Tab.LIBRARY)
-                            while (libraryStack.size > 1) libraryStack.removeAt(libraryStack.lastIndex)
-                            browse.showView(LibraryView.PLAYLISTS)
+                        BackupScreen(onBack = back, snackbars = snackbars, messageScope = scope, onRestored = { parts, count ->
+                            // Library > Playlists, with the result (SPEC-settings-v2 §7.3 step 5); without the
+                            // playlists the page stays
+                            if (parts.playlists) {
+                                closeNowPlaying()
+                                tab = Tab.LIBRARY
+                                val libraryStack = stacks.getValue(Tab.LIBRARY)
+                                while (libraryStack.size > 1) libraryStack.removeAt(libraryStack.lastIndex)
+                                browse.showView(LibraryView.PLAYLISTS)
+                            }
                             scope.launch {
                                 snackbars.currentSnackbarData?.dismiss()
-                                snackbars.showSnackbar(restoredText.format(count), duration = SnackbarDuration.Short)
+                                snackbars.showSnackbar(if (parts.settings && parts.playlists) restoredText.format(count) else restoredPartsText, duration = SnackbarDuration.Short)
                             }
                         })
                     }

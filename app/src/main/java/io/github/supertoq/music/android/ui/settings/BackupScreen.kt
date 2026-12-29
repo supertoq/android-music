@@ -12,7 +12,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.CircularProgressIndicator
@@ -30,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
@@ -49,6 +56,7 @@ import io.github.supertoq.music.android.R
 import io.github.supertoq.music.android.backup.BackupCheck
 import io.github.supertoq.music.android.backup.BackupManager
 import io.github.supertoq.music.android.backup.PlayCountTransfer
+import io.github.supertoq.music.android.backup.RestoreParts
 import io.github.supertoq.music.android.ui.components.ConfirmDestructiveDialog
 import io.github.supertoq.music.android.ui.components.RowIcon
 import io.github.supertoq.music.android.ui.components.SettingsDescription
@@ -88,7 +96,7 @@ fun backupDate(context: Context, iso: String): String =
  * picked file, then asks (§7.3); errors come as a snackbar with Show (§7.5).
  */
 @Composable
-fun BackupScreen(onBack: () -> Unit, snackbars: SnackbarHostState, messageScope: CoroutineScope, onRestored: (Int) -> Unit) {
+fun BackupScreen(onBack: () -> Unit, snackbars: SnackbarHostState, messageScope: CoroutineScope, onRestored: (RestoreParts, Int) -> Unit) {
     val context = LocalContext.current
     val app = context.applicationContext as MusicApplication
     val lastBackup by app.backup.lastBackup.collectAsStateWithLifecycle()
@@ -204,9 +212,9 @@ fun BackupScreen(onBack: () -> Unit, snackbars: SnackbarHostState, messageScope:
         RestoreConfirmDialog(
             picked = picked,
             onDismiss = { pending = null },
-            onConfirm = { valid ->
+            onConfirm = { valid, parts ->
                 pending = null
-                messageScope.launch { onRestored(app.backup.restore(valid.backup)) }
+                messageScope.launch { onRestored(parts, app.backup.restore(valid.backup, parts)) }
             },
         )
     }
@@ -254,44 +262,63 @@ fun rememberBackupFailures(): BackupFailures {
 }
 
 /**
- * Restore's confirmation (§7.3 step 3): destructive, with what the file brings and what it replaces;
- * Replace in the error colour, last.
+ * Restore's confirmation (§7.3 step 3): destructive, with what the file brings, each part with a checkbox (all ticked
+ * at first), and what is replaced; Replace in the error colour, last, and only with something ticked.
  */
 @Composable
-private fun RestoreConfirmDialog(picked: BackupManager.Picked, onDismiss: () -> Unit, onConfirm: (BackupCheck.Valid) -> Unit) {
+private fun RestoreConfirmDialog(picked: BackupManager.Picked, onDismiss: () -> Unit, onConfirm: (BackupCheck.Valid, RestoreParts) -> Unit) {
     val valid = picked.check as? BackupCheck.Valid ?: return
     val context = LocalContext.current
     val resources = LocalResources.current
     val app = context.applicationContext as MusicApplication
     val current by app.playlists.playlists.collectAsStateWithLifecycle()
     val currentCount = current.orEmpty().count { !it.starred || it.tracks.isNotEmpty() || it.missing > 0 }
+    val equalizer by app.equalizer.state.collectAsStateWithLifecycle()
     val backup = valid.backup
+    // Absent in a backup from before the equaliser, which then stays as it is
+    var parts by remember(picked) { mutableStateOf(RestoreParts(equalizer = valid.hasEqualizer)) }
     ConfirmDestructiveDialog(
         icon = R.drawable.ic_settings_backup_restore,
         title = AnnotatedString(stringResource(R.string.title_restore_confirm)),
         confirmLabel = stringResource(R.string.button_replace),
-        onConfirm = { onConfirm(valid) },
+        onConfirm = { onConfirm(valid, parts) },
         onDismiss = onDismiss,
+        confirmEnabled = parts.settings || parts.playlists || parts.equalizer,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(boldNamesResource(R.string.msg_restore_from, picked.fileName, backupDate(context, backup.createdAt), backup.appVersion))
-            val playlists = resources.getString(R.string.msg_restore_playlists, valid.playlists, valid.tracks)
-            listOfNotNull(
-                stringResource(R.string.msg_restore_settings),
-                if (valid.hasStarred) resources.getString(R.string.msg_restore_with_starred, playlists) else playlists,
-                // Absent in a backup from before the equaliser, which then stays as it is
-                when {
-                    !valid.hasEqualizer -> null
-                    valid.presets == 0 -> stringResource(R.string.msg_restore_equalizer)
-                    else -> stringResource(R.string.msg_restore_equalizer_presets, valid.presets)
-                },
-            ).forEach { item ->
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("–")
-                    Text(item)
+            Column {
+                RestorePart(stringResource(R.string.msg_restore_settings), parts.settings) { parts = parts.copy(settings = it) }
+                val playlists = resources.getString(R.string.msg_restore_playlists, valid.playlists, valid.tracks)
+                RestorePart(if (valid.hasStarred) resources.getString(R.string.msg_restore_with_starred, playlists) else playlists, parts.playlists) {
+                    parts = parts.copy(playlists = it)
+                }
+                if (valid.hasEqualizer) {
+                    val text = if (valid.presets == 0) stringResource(R.string.msg_restore_equalizer) else stringResource(R.string.msg_restore_equalizer_presets, valid.presets)
+                    RestorePart(text, parts.equalizer) { parts = parts.copy(equalizer = it) }
                 }
             }
-            Text(stringResource(if (valid.hasEqualizer) R.string.msg_restore_replaces_equalizer else R.string.msg_restore_replaces, currentCount))
+            Text(
+                listOfNotNull(
+                    stringResource(R.string.msg_restore_replaces),
+                    // What would be lost for good, named
+                    if (parts.playlists && currentCount > 0) stringResource(R.string.msg_restore_replaces_playlists, currentCount) else null,
+                    if (parts.equalizer && equalizer.presets.isNotEmpty()) stringResource(R.string.msg_restore_replaces_presets, equalizer.presets.size) else null,
+                ).joinToString(" "),
+            )
         }
+    }
+}
+
+/** One part of the backup: the whole row ticks it. */
+@Composable
+private fun RestorePart(text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange).heightIn(min = 48.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(checked = checked, onCheckedChange = null)
+        Text(text)
     }
 }

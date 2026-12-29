@@ -46,6 +46,7 @@ fun ConfirmDestructiveDialog(
     confirmLabel: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    confirmEnabled: Boolean = true,
     text: @Composable () -> Unit,
 ) {
     AlertDialog(
@@ -54,7 +55,7 @@ fun ConfirmDestructiveDialog(
         title = { Text(title) },
         text = text,
         dismissButton = { DialogDismissButton(onClick = onDismiss) { Text(stringResource(R.string.button_cancel)) } },
-        confirmButton = { DialogConfirmButton(onClick = onConfirm, destructive = true) { Text(confirmLabel) } },
+        confirmButton = { DialogConfirmButton(onClick = onConfirm, enabled = confirmEnabled, destructive = true) { Text(confirmLabel) } },
     )
 }
 

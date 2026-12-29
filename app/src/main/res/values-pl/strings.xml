@@ -610,12 +610,15 @@
     <string name="msg_backup_no_folders">Dostępu do folderów z muzyką nie da się zapisać w kopii. Po przywróceniu na nowym telefonie dodaj foldery ponownie – playlisty same odnajdą utwory po skanowaniu.</string>
     <string name="msg_backup_saved"><![CDATA[Zapisano kopię jako <b>%s</b>]]></string>
     <string name="error_backup_write"><![CDATA[Nie udało się zapisać pliku <b>%s</b>.]]></string>
-    <string name="title_restore_confirm">Zastąpić ustawienia i playlisty?</string>
+    <string name="title_restore_confirm">Przywrócić tę kopię?</string>
     <string name="msg_restore_from"><![CDATA[<b>%1$s</b> – kopia z %2$s, wersja %3$s. Zawiera:]]></string>
     <string name="msg_restore_settings">ustawienia</string>
     <string name="msg_restore_playlists">playlisty: %1$d, utwory: %2$d</string>
     <string name="msg_restore_with_starred">%s, w tym Ulubione</string>
-    <string name="msg_restore_replaces">Obecne ustawienia i wszystkie playlisty (%d) zostaną zastąpione. Foldery i biblioteka pozostaną bez zmian.</string>
+    <string name="msg_restore_replaces">Zaznaczone elementy zastąpią obecne. Wszystko inne pozostanie bez zmian.</string>
+    <string name="msg_restore_replaces_playlists">Wszystkie Twoje playlisty (%d) zostaną zastąpione.</string>
+    <string name="msg_restore_replaces_presets">Twoje własne presety korektora (%d) zostaną zastąpione.</string>
+    <string name="msg_restored_parts">Przywrócono zaznaczone elementy</string>
     <string name="msg_restored">Przywrócono ustawienia i playlisty (%d)</string>
     <string name="error_backup_not_ours"><![CDATA[Plik <b>%s</b> nie jest kopią zapasową tej aplikacji.]]></string>
     <string name="error_backup_newer">Tę kopię utworzyła nowsza wersja Muzyki. Zaktualizuj aplikację, żeby ją przywrócić.</string>
@@ -739,7 +742,6 @@
     <string name="error_preset_name_taken">Preset o tej nazwie już istnieje</string>
     <string name="msg_restore_equalizer">korektor</string>
     <string name="msg_restore_equalizer_presets">korektor, presety własne: %d</string>
-    <string name="msg_restore_replaces_equalizer">Obecne ustawienia, wszystkie playlisty (%d) i presety korektora zostaną zastąpione. Foldery i biblioteka pozostaną bez zmian.</string>
     <string name="desc_backup_item_equalizer">Ustawienia i własne presety</string>
     <string name="label_import_preset">Importuj z pliku</string>
     <string name="desc_import_preset">Equalizer APO (AutoEq)</string>

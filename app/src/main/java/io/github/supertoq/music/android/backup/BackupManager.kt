@@ -21,7 +21,7 @@ import io.github.supertoq.music.android.playback.OutputKind
 
 /**
  * Backup and restore (SPEC-settings-v2 §7): writes the settings, all playlists and the equaliser
- * with its presets to a file the user picked, and reads one back. A restore replaces all of them; entries come
+ * with its presets to a file the user picked, and reads one back. A restore replaces all of them or the chosen ones (RestoreParts); entries come
  * back unresolved and find their tracks in the library (now, or after the folders are added).
  * Nothing is logged: names and paths stay private.
  */
@@ -73,40 +73,51 @@ class BackupManager(private val app: MusicApplication, private val stamps: Share
         }
     }
 
-    /** Replaces the settings and every playlist (§7.3 step 4); the number of playlists restored. */
-    suspend fun restore(backup: BackupFile): Int = withContext(Dispatchers.IO) {
-        val now = System.currentTimeMillis()
-        val taken = HashSet<String>()
-        val playlists = backup.playlists.mapNotNull { stored ->
-            val starred = stored.builtIn == BackupPlaylist.STARRED
-            // One Starred; any other built-in a later version may add is left out
-            if (stored.builtIn != null && !starred) return@mapNotNull null
-            if (starred && !taken.add(STARRED_KEY)) return@mapNotNull null
-            val name = if (starred) "Starred" else uniqueName(stored.name, taken)
-            val playlist = Playlist(
-                name = name,
-                createdAt = stored.createdAt.toMillis() ?: now,
-                changedAt = stored.changedAt.toMillis() ?: now,
-                builtin = if (starred) Playlist.STARRED else null,
-            )
-            playlist to stored.entries.map { it.toEntry() }
-        }
-        app.preferences.restoreSettings(backup.settings)
-        // A backup from before the equaliser says nothing about it: it stays as it is
-        backup.settings.equalizer?.let { stored ->
-            val restored = EqualizerBackup.restore(stored, backup.equalizerPresets.orEmpty(), now, PlaylistRepository::nameKey, backup.settings.output)
-            // Which device plays now is no part of a backup
-            app.equalizer.update { restored.withDevice(it.device) }
-        }
+    /** Replaces the chosen [parts] (§7.3 step 4); the number of playlists restored. */
+    suspend fun restore(backup: BackupFile, parts: RestoreParts = RestoreParts()): Int = withContext(Dispatchers.IO) {
+        if (parts.settings) restoreSettings(backup.settings)
+        if (parts.equalizer) restoreEqualizer(backup)
+        if (parts.playlists) restorePlaylists(backup.playlists) else 0
+    }
+
+    private suspend fun restoreSettings(settings: BackupSettings) {
+        app.preferences.restoreSettings(settings)
         // The devices: the backup's list replaces this one. A backup from before devices keeps the list, with
         // its one bit-perfect switch, if it had it, for every USB device
-        val devices = backup.settings.output
-        val everywhere = backup.settings.playback.bitPerfect
+        val devices = settings.output
+        val everywhere = settings.playback.bitPerfect
         if (devices != null) app.outputs.update { EqualizerBackup.restoreDevices(devices) }
         else if (everywhere != null) {
             app.outputs.update { it.withBitPerfectEverywhere(everywhere) }
             // With no USB device remembered here the switch waits for the first one to be connected
             if (everywhere && app.outputs.devices.value.devices.none { it.kind == OutputKind.USB }) app.preferences.setLegacyBitPerfect(true)
+        }
+    }
+
+    private fun restoreEqualizer(backup: BackupFile) {
+        // A backup from before the equaliser says nothing about it: it stays as it is
+        val stored = backup.settings.equalizer ?: return
+        val restored = EqualizerBackup.restore(stored, backup.equalizerPresets.orEmpty(), System.currentTimeMillis(), PlaylistRepository::nameKey, backup.settings.output)
+        // Which device plays now is no part of a backup
+        app.equalizer.update { restored.withDevice(it.device) }
+    }
+
+    private suspend fun restorePlaylists(stored: List<BackupPlaylist>): Int {
+        val now = System.currentTimeMillis()
+        val taken = HashSet<String>()
+        val playlists = stored.mapNotNull { kept ->
+            val starred = kept.builtIn == BackupPlaylist.STARRED
+            // One Starred; any other built-in a later version may add is left out
+            if (kept.builtIn != null && !starred) return@mapNotNull null
+            if (starred && !taken.add(STARRED_KEY)) return@mapNotNull null
+            val name = if (starred) "Starred" else uniqueName(kept.name, taken)
+            val playlist = Playlist(
+                name = name,
+                createdAt = kept.createdAt.toMillis() ?: now,
+                changedAt = kept.changedAt.toMillis() ?: now,
+                builtin = if (starred) Playlist.STARRED else null,
+            )
+            playlist to kept.entries.map { it.toEntry() }
         }
         val dao = app.database.playlistDao()
         val before = dao.allPlaylists()
@@ -120,7 +131,7 @@ class BackupManager(private val app: MusicApplication, private val stamps: Share
         app.playlistWidgets.follow(PlaylistWidgetProvider.ids(app), moved)
         withContext(Dispatchers.Main) { app.widgets.start(redraw = true) }
         app.playlists.requestResolve()
-        playlists.count { (playlist, entries) -> playlist.builtin == null || entries.isNotEmpty() }
+        return playlists.count { (playlist, entries) -> playlist.builtin == null || entries.isNotEmpty() }
     }
 
     private suspend fun snapshot(): BackupFile {

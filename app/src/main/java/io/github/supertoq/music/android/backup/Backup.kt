@@ -185,6 +185,12 @@ internal fun String?.toMillis(): Long? = this?.let {
     }
 }
 
+/**
+ * Which parts of a backup a restore takes; the others stay as they are. The remembered devices with bit-perfect output
+ * and crossfeed belong to [settings], which preset each device uses to [equalizer].
+ */
+data class RestoreParts(val settings: Boolean = true, val playlists: Boolean = true, val equalizer: Boolean = true)
+
 /** What a picked file turned out to be (§7.3 step 2), before anything changes. */
 sealed interface BackupCheck {
     data class Valid(val backup: BackupFile) : BackupCheck {

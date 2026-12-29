@@ -19,12 +19,12 @@
     <string name="title_about_license">Licence</string>
     <string name="msg_backup_intro">A backup holds your settings, playlists (Starred included) and equaliser presets.</string>
     <string name="desc_restore_backup">Replaces your settings, playlists and equaliser presets</string>
+    <string name="msg_restore_replaces_presets">Your own equaliser presets (%d) will be replaced.</string>
     <string name="desc_welcome_restore">Bring back your playlists, settings and equaliser presets</string>
     <string name="title_equalizer">Equaliser</string>
     <string name="label_use_equalizer">Use equaliser</string>
     <string name="msg_restore_equalizer">the equaliser</string>
     <string name="msg_restore_equalizer_presets">the equaliser, presets of your own: %d</string>
-    <string name="msg_restore_replaces_equalizer">Your current settings, all your playlists (%d) and your equaliser presets will be replaced. Folders and the library will stay as they are.</string>
     <string name="error_import_not_preset"><![CDATA[<b>%s</b> isn\'t an equaliser preset Music can read.]]></string>
     <string name="msg_output_note">Music remembers every device you play on. Each one can have its own equaliser preset.</string>
     <string name="desc_equalizer_preset">Equaliser: %s</string>
