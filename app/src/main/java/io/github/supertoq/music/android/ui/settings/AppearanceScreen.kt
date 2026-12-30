@@ -127,7 +127,7 @@ private val IN_MUSIC_SWATCHES = SecondAccents.map { it.color }
 private const val SWATCHES_PER_ROW = 5
 
 /**
- * Settings > Theming: the base (dark or light), the system bars' tint, the launcher icon, the two accents with a preview, and a way back to their defaults.
+ * Settings > Theming: the launcher icon, the base (dark or light), the system bars' tint, the two accents with a preview, and a way back to their defaults.
  * (Settings > Interface and behavior, below, shares this file's cards.)
  */
 @Composable
@@ -140,7 +140,20 @@ fun AppearanceScreen(onBack: () -> Unit) {
     // The seek bar in the preview as the Color the seek bar switch under it has it
     val seekBarAccent by preferences.seekBarAccent.collectAsStateWithLifecycle(false)
     SettingsPage(title = stringResource(R.string.title_settings_appearance), onBack = onBack) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // The launcher icon, chosen by hand: MainActivity switches it once the choice is stored
+        val appIcon by preferences.appIcon.collectAsStateWithLifecycle(null)
+        val launcherNow = remember { AppIcon.current(context) }
+        Column {
+            SettingsGroup(stringResource(R.string.title_app_icon)) {
+                row { shapes ->
+                    Surface(shape = shapes.shape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+                        AppIconPicker(chosen = appIcon ?: launcherNow, onChoose = { scope.launch { preferences.setAppIcon(it) } })
+                    }
+                }
+            }
+            SettingsNote(stringResource(R.string.desc_appearance_icon), modifier = Modifier.padding(top = 8.dp))
+        }
+        Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.selectableGroup()) {
                 SettingsGroup(stringResource(R.string.title_appearance_base)) {
                     listOf(AppBase.DARK to R.string.label_base_dark, AppBase.LIGHT to R.string.label_base_light).forEach { (base, label) ->
@@ -162,19 +175,6 @@ fun AppearanceScreen(onBack: () -> Unit) {
                     )
                 }
             }
-        }
-        // The launcher icon, chosen by hand: MainActivity switches it once the choice is stored
-        val appIcon by preferences.appIcon.collectAsStateWithLifecycle(null)
-        val launcherNow = remember { AppIcon.current(context) }
-        Column(Modifier.padding(top = 16.dp)) {
-            SettingsGroup(stringResource(R.string.title_app_icon)) {
-                row { shapes ->
-                    Surface(shape = shapes.shape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
-                        AppIconPicker(chosen = appIcon ?: launcherNow, onChoose = { scope.launch { preferences.setAppIcon(it) } })
-                    }
-                }
-            }
-            SettingsNote(stringResource(R.string.desc_appearance_icon), modifier = Modifier.padding(top = 8.dp))
         }
         Preview(formatOpacity, seekBarAccent)
         // Right under the preview, whose seek bar follows it, without a group title
