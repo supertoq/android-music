@@ -493,6 +493,8 @@
     <string name="label_preview_format">FLAC 24 bit / 96 kHz</string>
     <string name="label_base_dark">Dark</string>
     <string name="label_base_light">Light</string>
+    <string name="label_tint_system_bars">Tint the system bars</string>
+    <string name="desc_tint_system_bars">Status bar and navigation bar</string>
     <string name="title_settings_language">Language</string>
     <string name="language_system_default">System default</string>
     <string name="language_name_en" translatable="false">English (US)</string>

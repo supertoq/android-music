@@ -86,7 +86,7 @@ class MainActivity : ComponentActivity() {
                             firstRun = false
                         })
                     }
-                    false -> MusicApp(openNowPlaying = openNowPlaying.intValue, openPlaylist = openPlaylist.value)
+                    false -> MusicApp(openNowPlaying = openNowPlaying.intValue, openPlaylist = openPlaylist.value, tintSystemBars = appearance.tintSystemBars)
                 }
             }
         }

@@ -127,7 +127,7 @@ private val IN_MUSIC_SWATCHES = SecondAccents.map { it.color }
 private const val SWATCHES_PER_ROW = 5
 
 /**
- * Settings > Theming: the base (dark or light), the launcher icon, the two accents with a preview, and a way back to their defaults.
+ * Settings > Theming: the base (dark or light), the system bars' tint, the launcher icon, the two accents with a preview, and a way back to their defaults.
  * (Settings > Interface and behavior, below, shares this file's cards.)
  */
 @Composable
@@ -137,17 +137,29 @@ fun AppearanceScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val appearance by preferences.appearance.collectAsStateWithLifecycle(AppearanceSettings())
     val formatOpacity by preferences.formatLabelOpacity.collectAsStateWithLifecycle(FORMAT_LABEL_OPACITY_DEFAULT)
-    // The seek bar in the preview as the Color seek bar switch under it has it
+    // The seek bar in the preview as the Color the seek bar switch under it has it
     val seekBarAccent by preferences.seekBarAccent.collectAsStateWithLifecycle(false)
     SettingsPage(title = stringResource(R.string.title_settings_appearance), onBack = onBack) {
-        Column(Modifier.selectableGroup()) {
-            SettingsGroup(stringResource(R.string.title_appearance_base)) {
-                listOf(AppBase.DARK to R.string.label_base_dark, AppBase.LIGHT to R.string.label_base_light).forEach { (base, label) ->
-                    row { shapes ->
-                        SettingsRadioRow(shapes, stringResource(label), selected = appearance.base == base, onSelect = {
-                            scope.launch { preferences.setAppearanceBase(base) }
-                        })
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.selectableGroup()) {
+                SettingsGroup(stringResource(R.string.title_appearance_base)) {
+                    listOf(AppBase.DARK to R.string.label_base_dark, AppBase.LIGHT to R.string.label_base_light).forEach { (base, label) ->
+                        row { shapes ->
+                            SettingsRadioRow(shapes, stringResource(label), selected = appearance.base == base, onSelect = {
+                                scope.launch { preferences.setAppearanceBase(base) }
+                            })
+                        }
                     }
+                }
+            }
+            // A card of its own right under the theme, without a group title: a switch, not a third choice
+            SettingsGroup {
+                row { shapes ->
+                    DescribedSwitchRow(
+                        shapes, stringResource(R.string.label_tint_system_bars), stringResource(R.string.desc_tint_system_bars),
+                        checked = appearance.tintSystemBars,
+                        onChange = { on -> scope.launch { preferences.setTintSystemBars(on) } },
+                    )
                 }
             }
         }
@@ -459,7 +471,7 @@ private const val PREVIEW_VOLUME = 0.35f
 /** How wide the previews of the volume slider are: about three quarters of the real one, beside the longest label. */
 private val PREVIEW_WIDTH = 150.dp
 
-/** A switch as a row of its group, as Playback has them, with its label and what it does (Queue swipe, Visibility). */
+/** A switch as a row of its group, as Playback has them, with its label and what it does (Tint the system bars, Queue swipe, Visibility). */
 @Composable
 private fun DescribedSwitchRow(shapes: ListItemShapes, label: String, description: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     SegmentedListItem(
@@ -488,7 +500,7 @@ private fun CardRadioRow(label: String, selected: Boolean, onSelect: () -> Unit)
 
 /**
  * Samples of what the accents colour: the format label over a cover, the seek bar (its played part in the accent only
- * where Color seek bar under it says so), a stage that changes the sound.
+ * where Color the seek bar under it says so), a stage that changes the sound.
  */
 @Composable
 private fun Preview(formatOpacity: Int, seekBarAccent: Boolean) {

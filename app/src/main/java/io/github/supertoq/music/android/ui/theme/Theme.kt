@@ -116,12 +116,14 @@ private val LightColorScheme = lightColorScheme(
 /** The base of the app: black or light grey. */
 enum class AppBase { DARK, LIGHT }
 
-/** What Settings > Theming sets: the base and the two accents (as stored, before any adjustment for the base). */
+/** What Settings > Theming sets: the base, the two accents (as stored, before any adjustment for the base) and the system bars' tint. */
 data class AppearanceSettings(
     val base: AppBase = AppBase.DARK,
     val accent1: Color = AccentColor,
     /** Null until chosen: then [SecondAccentDefault], white (drawn as black on the light base). */
     val accent2: Color? = null,
+    /** Whether the status bar and the navigation bar take on the tone of the app's bars beside them; off, they keep the background colour. */
+    val tintSystemBars: Boolean = true,
 )
 
 /** The first accent as the app's own surfaces draw it (bars, curve, loading indicators): on the light base darker (see firstAccentOn). */

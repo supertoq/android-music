@@ -542,6 +542,8 @@
     <string name="label_preview_format">FLAC 24 bit / 96 kHz</string>
     <string name="label_base_dark">Ciemny</string>
     <string name="label_base_light">Jasny</string>
+    <string name="label_tint_system_bars">Barwij paski systemowe</string>
+    <string name="desc_tint_system_bars">Pasek stanu i pasek nawigacji</string>
     <string name="title_settings_language">Język</string>
     <string name="language_system_default">Domyślny systemowy</string>
     <string name="title_settings_reset">Resetowanie</string>

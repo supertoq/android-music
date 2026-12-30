@@ -151,6 +151,7 @@ class Preferences(private val context: Context) {
     private val appearanceBaseKey = stringPreferencesKey("appearance_base")
     private val appearanceAccent1Key = intPreferencesKey("appearance_accent1")
     private val appearanceAccent2Key = intPreferencesKey("appearance_accent2")
+    private val tintSystemBarsKey = booleanPreferencesKey("tint_system_bars")
 
     /** Settings > Theming: the base (black or light) and the two accents; black and orange by default, the second accent white (black on light). */
     val appearance: Flow<AppearanceSettings> = context.settings.data.map { prefs ->
@@ -159,10 +160,13 @@ class Preferences(private val context: Context) {
             base = prefs[appearanceBaseKey]?.let { name -> AppBase.entries.firstOrNull { it.name == name } } ?: default.base,
             accent1 = prefs[appearanceAccent1Key]?.let { Color(it) } ?: default.accent1,
             accent2 = prefs[appearanceAccent2Key]?.let { Color(it) },
+            tintSystemBars = prefs[tintSystemBarsKey] ?: default.tintSystemBars,
         )
     }
 
     suspend fun setAppearanceBase(base: AppBase) = context.settings.edit { it[appearanceBaseKey] = base.name }
+
+    suspend fun setTintSystemBars(on: Boolean) = context.settings.edit { it[tintSystemBarsKey] = on }
 
     private val appIconKey = stringPreferencesKey("app_icon")
 
@@ -191,6 +195,7 @@ class Preferences(private val context: Context) {
         it.remove(appearanceBaseKey)
         it.remove(appearanceAccent1Key)
         it.remove(appearanceAccent2Key)
+        it.remove(tintSystemBarsKey)
     }
 
     private val albumSortKey = stringPreferencesKey("album_sort")
@@ -287,6 +292,7 @@ class Preferences(private val context: Context) {
                 codecLabelOpacity = prefs[formatLabelOpacityKey],
                 sheetFollow = prefs[sheetFollowKey],
                 seekBarAccent = prefs[seekBarAccentKey],
+                tintSystemBars = prefs[tintSystemBarsKey],
                 equalizerInSettings = prefs[equalizerInSettingsKey],
                 pageCovers = prefs[pageCoversKey],
                 volumeSlider = prefs[volumeSliderKey],
@@ -329,6 +335,7 @@ class Preferences(private val context: Context) {
         val formatLabelOpacityBefore = if (backup.appearance == null) prefs[formatLabelOpacityKey] else null
         val appIconBefore = if (backup.appearance?.appIcon == null) prefs[appIconKey] else null
         val seekBarAccentBefore = if (backup.appearance == null) prefs[seekBarAccentKey] else null
+        val tintSystemBarsBefore = if (backup.appearance == null) prefs[tintSystemBarsKey] else null
         val equalizerInSettingsBefore = if (backup.appearance == null) prefs[equalizerInSettingsKey] else null
         val pageCoversBefore = if (backup.appearance == null) prefs[pageCoversKey] else null
         val volumeSliderBefore = if (backup.appearance == null) prefs[volumeSliderKey] else null
@@ -360,6 +367,7 @@ class Preferences(private val context: Context) {
         formatLabelOpacityBefore?.let { prefs[formatLabelOpacityKey] = it }
         appIconBefore?.let { prefs[appIconKey] = it }
         seekBarAccentBefore?.let { prefs[seekBarAccentKey] = it }
+        tintSystemBarsBefore?.let { prefs[tintSystemBarsKey] = it }
         equalizerInSettingsBefore?.let { prefs[equalizerInSettingsKey] = it }
         pageCoversBefore?.let { prefs[pageCoversKey] = it }
         volumeSliderBefore?.let { prefs[volumeSliderKey] = it }
@@ -375,6 +383,7 @@ class Preferences(private val context: Context) {
             appearance.appIcon?.takeIf { name -> LauncherIcon.entries.any { it.name == name } }?.let { prefs[appIconKey] = it }
             appearance.codecLabelOpacity?.takeIf { it in FORMAT_LABEL_OPACITY_RANGE }?.let { prefs[formatLabelOpacityKey] = it }
             appearance.seekBarAccent?.let { prefs[seekBarAccentKey] = it }
+            appearance.tintSystemBars?.let { prefs[tintSystemBarsKey] = it }
             appearance.equalizerInSettings?.let { prefs[equalizerInSettingsKey] = it }
             appearance.pageCovers?.let { prefs[pageCoversKey] = it }
             appearance.volumeSlider?.takeIf { name -> VolumeSliderStyle.entries.any { it.name == name } }?.let { prefs[volumeSliderKey] = it }

@@ -89,6 +89,8 @@ data class BackupSettings(
         val sheetFollow: Int? = null,
         /** The seek bar's played part in the accent; absent in backups from before the switch. */
         val seekBarAccent: Boolean? = null,
+        /** The status bar and the navigation bar in the tone of the app's bars; absent in backups from before the switch. */
+        val tintSystemBars: Boolean? = null,
         /**
          * The equaliser's own row under Settings > Sound (Interface and behavior > Visibility); absent in backups from
          * before the switch.
