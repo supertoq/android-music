@@ -110,6 +110,7 @@ class PlaybackService : MediaSessionService() {
         // Repeat one: Next and Previous start the track again, wherever they come from; Pause and Play fade softly
         // (not a stream going out bit-perfect, which nothing may change)
         val sessionPlayer = SoftPausePlayer(RepeatOnePlayer(player), player) { !softPause || bitPerfect.stream.value?.bitPerfect == true }
+        SoftUnmute.fade = sessionPlayer::unmute
         session = MediaSession.Builder(this, sessionPlayer)
             .setSessionActivity(open)
             .setCallback(Callback())
@@ -529,6 +530,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        SoftUnmute.fade = null
         (application as MusicApplication).bitPerfect.release()
         // Last chance: written at once, the scope is about to go
         if (restored) session?.player?.let { store.save(snapshot(it)) }

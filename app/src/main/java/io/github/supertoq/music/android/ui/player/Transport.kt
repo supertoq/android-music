@@ -86,6 +86,7 @@ import io.github.supertoq.music.android.R
 import io.github.supertoq.music.android.playback.AudioOutput
 import io.github.supertoq.music.android.playback.PlayerConnection
 import io.github.supertoq.music.android.playback.PlayerState
+import io.github.supertoq.music.android.playback.SoftUnmute
 import io.github.supertoq.music.android.ui.settings.outputIcon
 import io.github.supertoq.music.android.ui.settings.outputName
 
@@ -273,17 +274,23 @@ class MediaVolume internal constructor(private val audio: AudioManager) {
      * The mute key: mutes, or brings back the volume there was. While muted Android gives the lowest step for any
      * volume, so where it really stands shows only after unmuting. If that is the lowest step, unmuting alone leaves
      * the sound off: then the key brings it back at least 1 % up, as one step or, on a volume of more than 100 steps,
-     * the few that make 1 %.
+     * the few that make 1 %. What plays fades in.
      */
     fun toggleMute() {
         refresh()
-        if (!silent) {
-            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0)
+        if (silent) {
+            SoftUnmute(::unmute)
         } else {
-            if (muted) audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0)
+            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0)
             refresh()
-            if (index <= min && max > min) audio.setStreamVolume(AudioManager.STREAM_MUSIC, (min + stepsForOnePercent).coerceAtMost(max), 0)
         }
+    }
+
+    private fun unmute() {
+        refresh()
+        if (muted) audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0)
+        refresh()
+        if (index <= min && max > min) audio.setStreamVolume(AudioManager.STREAM_MUSIC, (min + stepsForOnePercent).coerceAtMost(max), 0)
         refresh()
     }
 

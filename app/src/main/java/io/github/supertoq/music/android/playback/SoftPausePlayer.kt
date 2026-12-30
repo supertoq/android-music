@@ -14,7 +14,7 @@ import kotlin.math.cos
  * Pause and play with a short soft fade, instead of the system's few milliseconds, which cut a held note off with a
  * hiss: on Pause the sound fades out over [OUT_MS] and only then stops; when it starts again it fades in over [IN_MS].
  * Every Play and Pause from the app, the notification, the widgets and a headset's keys comes through here (the
- * session's player).
+ * session's player). Unmuting with the app's mute key fades in too ([unmute]).
  *
  * The fade is the audio track's own volume, which the system applies while mixing, gliding from one value to the
  * next: no sample is changed, and at full volume (all the time between the fades) the sound is exactly as before.
@@ -30,6 +30,9 @@ class SoftPausePlayer(player: Player, private val exo: ExoPlayer, private val un
 
     /** A fade-out is running, and Pause follows it. */
     private var pausing = false
+
+    /** An unmuting that waits for the sound to be down ([unmute]). */
+    private var waiting: (() -> Unit)? = null
 
     init {
         exo.addListener(object : Player.Listener {
@@ -80,17 +83,47 @@ class SoftPausePlayer(player: Player, private val exo: ExoPlayer, private val un
         }
     }
 
+    /**
+     * Runs [action], which lifts the system's mute, and fades the sound in over [UNMUTE_MS]. The volume goes down first,
+     * unheard as it is muted, and gets [DOWN_MS] to arrive; the system takes a moment to unmute as well ([UP_MS]).
+     */
+    fun unmute(action: () -> Unit) {
+        if (unchanged() || pausing || !exo.isPlaying) {
+            action()
+            return
+        }
+        cancel()
+        exo.volume = 0f
+        waiting = action
+        val runnable = Runnable {
+            waiting = null
+            step = null
+            action()
+            fadeTo(1f, UNMUTE_MS, UP_MS)
+        }
+        step = runnable
+        handler.postDelayed(runnable, DOWN_MS)
+    }
+
     private fun cancel() {
         step?.let(handler::removeCallbacks)
         step = null
         pausing = false
+        // Never dropped: it would stay muted
+        waiting?.let {
+            waiting = null
+            it()
+        }
     }
 
-    /** Glides the volume from where it is to [target] over [durationMs]: a raised cosine, gentle at both ends (no edge to click). */
-    private fun fadeTo(target: Float, durationMs: Long, done: (() -> Unit)? = null) {
+    /**
+     * Glides the volume from where it is to [target] over [durationMs], [delayMs] from now: a raised cosine, gentle at
+     * both ends (no edge to click).
+     */
+    private fun fadeTo(target: Float, durationMs: Long, delayMs: Long = 0, done: (() -> Unit)? = null) {
         step?.let(handler::removeCallbacks)
         val from = exo.volume
-        val startedAt = SystemClock.uptimeMillis()
+        val startedAt = SystemClock.uptimeMillis() + delayMs
         val runnable = object : Runnable {
             override fun run() {
                 val progress = ((SystemClock.uptimeMillis() - startedAt).toFloat() / durationMs).coerceIn(0f, 1f)
@@ -112,6 +145,9 @@ class SoftPausePlayer(player: Player, private val exo: ExoPlayer, private val un
     private companion object {
         const val OUT_MS = 150L
         const val IN_MS = 100L
+        const val UNMUTE_MS = 400L
+        const val DOWN_MS = 40L
+        const val UP_MS = 40L
         const val STEP_MS = 10L
     }
 }
