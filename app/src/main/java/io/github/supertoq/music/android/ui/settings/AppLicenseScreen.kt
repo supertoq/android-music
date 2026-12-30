@@ -1,8 +1,5 @@
 package io.github.supertoq.music.android.ui.settings
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,17 +19,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.LinkInteractionListener
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import io.github.supertoq.music.android.R
@@ -81,25 +70,12 @@ fun AppLicenseScreen(onBack: () -> Unit) {
 }
 
 /**
- * Where this app comes from: a modified version of Music by HKr (the original's address as a link), with the
- * credit, the licence and the notice of modification the GPL-3.0 asks for (section 5). English only, like the licence.
+ * Where this app comes from: a modified continuation of Music by HKr (with the address of the original's version
+ * 0.3.5), with the credit, the licence and the notice of modification the GPL-3.0 asks for (section 5). English only,
+ * like the licence.
  */
 @Composable
 private fun AttributionNotice() {
-    val context = LocalContext.current
-    val noBrowser = stringResource(R.string.msg_no_browser)
-    val link = AnnotatedString.Builder().apply {
-        val style = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
-        // Opened here, not by the default handler, which throws without a browser
-        val openOriginal = LinkInteractionListener {
-            try {
-                context.startActivity(Intent(Intent.ACTION_VIEW, "https://$ORIGINAL_ADDRESS".toUri()))
-            } catch (_: ActivityNotFoundException) {
-                Toast.makeText(context, noBrowser, Toast.LENGTH_SHORT).show()
-            }
-        }
-        withLink(LinkAnnotation.Url("https://$ORIGINAL_ADDRESS", style, openOriginal)) { append(ORIGINAL_ADDRESS) }
-    }.toAnnotatedString()
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Text(
@@ -109,9 +85,9 @@ private fun AttributionNotice() {
                 modifier = Modifier.semantics { heading() },
             )
             Text(stringResource(R.string.msg_license_attribution_origin), style = MaterialTheme.typography.bodyMedium)
-            Text(link, style = MaterialTheme.typography.bodyMedium)
+            Text(ORIGINAL_ADDRESS, style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.msg_license_attribution_rights), style = MaterialTheme.typography.bodyMedium)
-            // The fork's own address, as About shows it: the original's link above would otherwise read as the one meant
+            // The fork's own address, as About shows it: the original's address above would otherwise read as the one meant
             Text(stringResource(R.string.msg_license_attribution_changes, SOURCE_ADDRESS), style = MaterialTheme.typography.bodyMedium)
         }
     }
@@ -188,5 +164,5 @@ private fun LicenseItem(text: String) {
 private val ITEM_MARKER = Regex("""^([a-z]\))\s+""")
 private const val ASSET = "licenses/gpl-3.0.html"
 
-/** The original project this app is based on. */
-private const val ORIGINAL_ADDRESS = "git.hnet.sh/hkr/music"
+/** The source code of the original project's version this app is based on. */
+private const val ORIGINAL_ADDRESS = "git.hnet.sh/hkr/music/src/tag/v0.3.5"
