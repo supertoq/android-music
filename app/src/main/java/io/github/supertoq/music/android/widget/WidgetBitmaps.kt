@@ -26,8 +26,8 @@ object WidgetBitmaps {
     /**
      * The Playlist widget's picture: a compact cassette of the classic kind, with no maker's name – a smoky shell
      * the wallpaper shows through, screws, a white label with [name] written on it by hand ([hand], the Caveat
-     * font), a band in [band] (CassetteBands) with the window and the two reels, LOW NOISE and 60 printed on it – the
-     * 60 white on a dark band, dark on a light one. The tape is always wound half on each reel. Without
+     * font), a band in [band] (CassetteBands) with the window and the two reels, LOW NOISE, 60 and three arrows printed on
+     * it – the 60 white on a dark band, dark on a light one. The tape is always wound half on each reel. Without
      * [teeth] the reels lack theirs: the widget then turns them over the picture. Drawn on a canvas of 1000 × 640
      * units, [width] pixels wide.
      */
@@ -68,7 +68,7 @@ object WidgetBitmaps {
         canvas.restore()
         for (y in floatArrayOf(108f, 165f)) canvas.drawLine(78f, y, 922f, y, line.apply { color = Color.rgb(184, 191, 209); strokeWidth = 2f })
         // The window, smoky as the shell; the black tape, half of it wound on each reel
-        val window = RectF(211f, 206f, 797f, 368f)
+        val window = RectF(207f, 206f, 793f, 368f)
         canvas.drawRoundRect(window, 81f, 81f, fill.apply { color = Color.rgb(61, 64, 74) })
         canvas.save()
         canvas.clipPath(Path().apply { addRoundRect(window, 81f, 81f, Path.Direction.CW) })
@@ -110,10 +110,13 @@ object WidgetBitmaps {
             textSize = 30f
         }
         canvas.drawText(PRINT_KIND, 84f, 420f, print)
+        // What the widget's three zones do, as cassettes had it printed: back and on beside the window, below it the
+        // way the tape runs
+        canvas.drawPath(printedArrows(), print)
         print.apply {
             color = if (CassetteBands.light(band)) PRINT_DARK else Color.WHITE
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            textSize = 80f
+            textSize = 96f
             textAlign = Paint.Align.RIGHT
         }
         canvas.drawText(PRINT_LENGTH, 916f, 430f, print)
@@ -127,6 +130,23 @@ object WidgetBitmaps {
         val text = TextUtils.ellipsize(name, ink, HAND_ROOM, TextUtils.TruncateAt.END).toString()
         canvas.withRotation(-1.2f, 84f, 156f) { drawText(text, 84f, 156f, ink) }
         return result
+    }
+
+    /** The double arrows, mirrored about the cassette's middle and level with the reels, and the arrow between them. */
+    private fun printedArrows() = Path().apply {
+        for (side in floatArrayOf(-1f, 1f)) for (tip in floatArrayOf(371.5f, 350f)) {
+            moveTo(CASSETTE_W / 2 + side * tip, REEL_Y)
+            lineTo(CASSETTE_W / 2 + side * (tip - 21.5f), REEL_Y - 28f)
+            lineTo(CASSETTE_W / 2 + side * (tip - 21.5f), REEL_Y + 28f)
+            close()
+        }
+        // A shaft with half a head, standing on LOW NOISE's line
+        moveTo(408.5f, 420f)
+        lineTo(408.5f, 399.5f)
+        lineTo(546.5f, 399.5f)
+        lineTo(546.5f, 376.5f)
+        lineTo(591.5f, 420f)
+        close()
     }
 
     /** Printed on the band: words of the tape, not of the app, so in English in every language. */
