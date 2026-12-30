@@ -61,7 +61,7 @@ Under the hood, Music uses Media3 ExoPlayer for decoding, gapless playback, the 
 - **Bit-perfect output**: With a USB DAC, the audio goes out unchanged at each file's own sample rate, bypassing the system mixer; switched on for each DAC separately on its page in Settings > Output devices, which also shows the formats the DAC accepts
 - **Queue**: Reorder, remove with Undo, save as a playlist; albums, artists, genres and tracks can be added to its end, and it can be opened with a swipe up below the play button
 - **Now playing**: Cover, lyrics, codec label (on the cover, between cover and title, or off), the ReplayGain applied or bit-perfect output, seek bar, volume with the output in use (which opens the sound path), and the track's tags
-- **Soft pause and play**: Play fades in over 100 ms and Pause fades out over 150 ms, smoother than Android's own very short transition; on by default, can be switched off, and left out with bit-perfect output
+- **Soft pause and play**: Play fades in over 100 ms and Pause fades out over 150 ms, smoother than Android's own very short transition; unmuting with the app's mute key fades in over 400 ms; on by default, can be switched off, and left out with bit-perfect output
 
 ### Playlists
 
@@ -71,12 +71,12 @@ Under the hood, Music uses Media3 ExoPlayer for decoding, gapless playback, the 
 ### Interface
 
 - **Custom look** instead of the original Material 3 Expressive design; a plain, flat style with a dark or light theme, two accent colours you can choose, square covers and small rounded corners throughout, and a choice of app icons
-- **Home-screen widgets**: Designed from scratch, Now playing as a record sleeve, a playlist on a cassette and a player that grows from a mini player to the whole player
+- **Home-screen widgets**: Designed from scratch, Now playing as a record sleeve, a playlist on a cassette whose reels turn during playback and a player that grows from a mini player to the whole player
 - **Languages**: English (US), English (UK) and Polish (unverified)
 
 ### Settings
 
-- **Backup and restore** of settings, playlists, equaliser presets and remembered devices to a file you choose, also offered on the first start; play counts are saved and imported separately
+- **Backup and restore** of settings, playlists, equaliser presets and remembered devices to a file you choose, also offered on the first start; when restoring, you choose what to take over: settings, playlists or equaliser; play counts are saved and imported separately
 
 ## Requirements
 

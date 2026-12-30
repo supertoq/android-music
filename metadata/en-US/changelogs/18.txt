@@ -1,0 +1,24 @@
+v1.0
+
+Changes since v0.9.0
+
+New:
+
+- Choice of what to restore from a backup: settings, playlists or equalizer.
+- Turning reels on the cassette widget while its playlist plays.
+- Short fade-in when unmuting.
+
+Fixes:
+
+- Unmuting now returns to the previous volume.
+- "No results" message no longer appears briefly while typing in the search.
+
+Changes:
+
+- Short fade when ReplayGain changes during a track.
+- Less power used by the playing indicator and by saving the queue.
+- Cassette drawing on the Search page.
+- Artist names on the album page underlined, each opens its own artist page.
+- Pre-amp of the Default equalizer preset lowered to -1.1 dB.
+- Cassette widget reworked.
+- Small general adjustments and text corrections.
