@@ -17,7 +17,7 @@
 <h4 align="center">Offline music player for audiophiles who value privacy and a plain design</h4>
    
 
-This repository is my personal continuation of version 0.3.5 of HKr's [Music](https://git.hnet.sh/hkr/music/releases/tag/v0.3.5) player, with changes and features tailored to my preferences. The artist page has been redesigned, with artist images and separate pages for the most-played and recently played tracks. It also adds visual customisations and extensive configuration options, displays lyrics from .lrc files over the album cover in the player, and includes a few other improvements, such as crossfeed for headphones and its own home-screen widgets.  
+This repository is my personal continuation of version 0.3.5 of HKr's [music](https://git.hnet.sh/hkr/music/releases/tag/v0.3.5) player, with changes and features tailored to my preferences. The artist page has been redesigned, with artist images and separate pages for the most-played and recently played tracks. It also adds visual customisations and extensive configuration options, displays lyrics from .lrc files over the album cover in the player, and includes a few other improvements, such as crossfeed for headphones and its own home-screen widgets.  
 
 Changes in this repository are my own; they are not part of the original project and are not endorsed by its author.
 
@@ -131,7 +131,7 @@ If you'd like to contribute to the original project, please see https://git.hnet
 
 ## Licence
 
-This repository is a modified fork of https://git.hnet.sh/hkr/music.  
+This repository is a modified fork of Music by HKr.  
 The original project is licensed under the GNU General Public License v3.0 [(GPL-3.0)](https://www.gnu.org/licenses/gpl-3.0.en.html).
 
 This fork retains the GPL-3.0 licence. The original authors retain their copyright in the original code. My changes are identified in the relevant files or commit history.
