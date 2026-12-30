@@ -128,10 +128,10 @@
     <string name="title_artist_albums">Albums</string>
     <string name="title_artist_most_played">Most played</string>
     <string name="title_artist_recently_played">Recently played</string>
-    <string name="msg_artist_not_played">Nothing of this artist has been listened to yet. Listens are counted when “Count plays” is on (Settings › Playback).</string>
+    <string name="msg_artist_not_played">Nothing by this artist has been played yet. Plays are counted when “Count plays” is on (Settings › Playback).</string>
     <string name="msg_artist_appears_on_none">This artist appears on no other artist\'s album.</string>
     <string name="title_artist_appears_on">Appears on</string>
-    <string name="title_artist_tracks_without_album">Tracks without album</string>
+    <string name="title_artist_tracks_without_album">Tracks without an album</string>
     <plurals name="button_show_all_tracks">
         <item quantity="one">Show %s track</item>
         <item quantity="other">Show all %s tracks</item>
@@ -411,10 +411,10 @@
     <string name="title_settings_group_app">App</string>
     <string name="title_settings_group_data">Data</string>
     <string name="label_sample_guard">Pause on invalid audio</string>
-    <string name="label_seek_bar_accent">Color seek bar</string>
+    <string name="label_seek_bar_accent">Color the seek bar</string>
     <string name="title_visibility">Visibility</string>
     <string name="label_equalizer_in_settings">Equalizer in Settings</string>
-    <string name="desc_equalizer_in_settings">Under Settings › Sound, not only from each device</string>
+    <string name="desc_equalizer_in_settings">Show in Settings, not only under each device</string>
     <string name="label_page_covers">Pictures on pages</string>
     <string name="desc_page_covers">At the top of artist and genre pages</string>
     <string name="title_volume_slider">Volume slider</string>
@@ -422,7 +422,7 @@
     <string name="label_volume_slider_scale">Scale</string>
     <string name="label_volume_slider_segments">Segments</string>
     <string name="label_volume_ticks">Ticks on each mark</string>
-    <string name="desc_cover_star">Star with one tap</string>
+    <string name="desc_cover_star">Star the track with one tap</string>
     <string name="label_cover_star">Star button on the cover</string>
     <string name="desc_sample_guard">Pauses before invalid audio turns into loud noise</string>
     <string name="title_settings_appearance">Theming</string>
@@ -442,7 +442,7 @@
     <string name="title_settings_lyrics">Lyrics</string>
     <string name="desc_settings_lyrics_row">Show lyrics from .lrc files</string>
     <string name="desc_lyrics_page">Lyrics are read from .lrc files stored with your music. Nothing is loaded from the Internet.</string>
-    <string name="title_lyrics_locations">Search locations</string>
+    <string name="title_lyrics_locations">Lyrics folders</string>
     <string name="label_lyrics_album_folder">Album folder and its LRC folder</string>
     <string name="desc_lyrics_album_folder">Searched when a track plays</string>
     <string name="label_lyrics_add_folder">Add folder</string>
@@ -638,7 +638,7 @@
     <string name="desc_own_preset">Your own</string>
     <string name="desc_modified">Modified</string>
     <string name="label_eq_preamp">Pre-amp</string>
-    <string name="title_filters">EQ Bands (%d)</string>
+    <string name="title_filters">EQ bands (%d)</string>
     <string name="label_filter_type_peak">Peak</string>
     <string name="label_filter_type_low_shelf">Low shelf</string>
     <string name="label_filter_type_high_shelf">High shelf</string>
@@ -754,7 +754,7 @@
     <string name="msg_crossfeed_bit_perfect">Bypassed while bit-perfect is on: the DAC gets the file unchanged.</string>
     <string name="label_like_other_devices">Same as other devices</string>
     <string name="msg_device_preset">The preset this device uses when music plays on it. Its values are changed on the Equalizer page while the device plays.</string>
-    <string name="msg_device_preset_eq_off">The equalizer is off: the preset is used once it is switched on.</string>
+    <string name="msg_device_preset_eq_off">The equalizer is off. Switch it on to use the preset.</string>
     <string name="msg_other_formats_mixer">Files in other formats play through the system mixer.</string>
     <string name="msg_connect_for_formats">Connect %s to see the formats it plays bit-perfect.</string>
     <string name="msg_bit_perfect_needs_usb">Bit-perfect output needs a USB audio device.</string>
@@ -768,7 +768,7 @@
     </plurals>
     <string name="label_other_devices">Other devices</string>
     <string name="label_other_devices_lower">other devices</string>
-    <string name="desc_other_devices">New and unticked devices. Now: %s</string>
+    <string name="desc_other_devices">New and unselected devices. Now: %s</string>
     <string name="desc_now_preset">Now: %s</string>
     <string name="desc_bit_perfect_not_heard">Bit-perfect on: not heard</string>
     <string name="desc_not_used">Not used</string>

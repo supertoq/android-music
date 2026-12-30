@@ -47,7 +47,7 @@ object Albums {
     fun isDiscFolder(name: String): Boolean = DISC_FOLDER.matches(name.trim())
 
     /**
-     * Groups tracks into albums; tracks without an album tag stay out. They are under Tracks without album on their
+     * Groups tracks into albums; tracks without an album tag stay out. They are under Tracks without an album on their
      * artist's page, on their genre's page (or No genre's) and, without an artist too, under No artist; the Tracks
      * view is hidden for now.
      */

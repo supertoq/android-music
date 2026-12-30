@@ -463,7 +463,7 @@
     <string name="label_seek_bar_accent">Koloruj pasek przewijania</string>
     <string name="title_visibility">Widoczność</string>
     <string name="label_equalizer_in_settings">Korektor w Ustawieniach</string>
-    <string name="desc_equalizer_in_settings">W Ustawieniach › Dźwięk, nie tylko z poziomu urządzeń</string>
+    <string name="desc_equalizer_in_settings">Pokaż w Ustawieniach, nie tylko przy każdym urządzeniu</string>
     <string name="label_page_covers">Obrazy na stronach</string>
     <string name="desc_page_covers">U góry stron wykonawców i gatunków</string>
     <string name="title_volume_slider">Suwak głośności</string>

@@ -205,7 +205,7 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
 
     /**
      * An artist's tracks without an album tag, by title: on no album, they are listed last on the artist's page
-     * (Tracks without album), only when there are any.
+     * (Tracks without an album), only when there are any.
      */
     fun artistTracksWithoutAlbum(name: String): Flow<List<LibraryTrack>> = combine(artist(name), listLocale) { artist, locale ->
         val loose = artist?.tracks?.filter { it.album.isNullOrBlank() }.orEmpty()

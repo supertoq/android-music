@@ -71,7 +71,7 @@ import io.github.supertoq.music.android.ui.components.formatCount
  * An artist (SPEC §6.2, rearranged): name and picture, Play / Shuffle, buttons to their Most played,
  * Recently played and Appears on (only when they appear on others' albums), then their own albums as a list. Without
  * Show Appears on as a separate page (Settings › Library views), the appearances follow the own albums instead. Their
- * tracks without an album tag come last, under Tracks without album, only when there are any. The
+ * tracks without an album tag come last, under Tracks without an album, only when there are any. The
  * tracks counted, played and listed as most and recently played are the same: those of their own albums, then their
  * tracks on others' albums and elsewhere ([Artist.playOrder]).
  */
