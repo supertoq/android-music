@@ -141,11 +141,11 @@ object WidgetBitmaps {
             close()
         }
         // A shaft with half a head, standing on LOW NOISE's line
-        moveTo(408.5f, 420f)
-        lineTo(408.5f, 399.5f)
-        lineTo(546.5f, 399.5f)
-        lineTo(546.5f, 376.5f)
-        lineTo(591.5f, 420f)
+        moveTo(446.5f, 420f)
+        lineTo(446.5f, 399.5f)
+        lineTo(508.5f, 399.5f)
+        lineTo(508.5f, 376.5f)
+        lineTo(553.5f, 420f)
         close()
     }
 
