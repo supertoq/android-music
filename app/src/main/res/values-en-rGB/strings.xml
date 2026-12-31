@@ -10,7 +10,7 @@
     <string name="title_color_customization">Colour customisation</string>
     <string name="title_accent_1">Accent colour</string>
     <string name="desc_accent_1">Gives its colour to the codec label, the equaliser curve and the progress bars</string>
-    <string name="title_accent_2">Output page accent colour</string>
+    <string name="title_accent_2">Second accent colour</string>
     <string name="content_description_accent_custom">Enter a colour of your own</string>
     <string name="label_accent_hex">Hex colour</string>
     <string name="button_reset_colors">Reset colours</string>

@@ -132,7 +132,7 @@ fun CrossfeedScreen(key: String, onBack: () -> Unit, topInsets: Boolean = true) 
                 }
             }
         }
-        SettingsDescription(stringResource(if (bypassed) R.string.msg_crossfeed_bit_perfect else R.string.msg_crossfeed))
+        SettingsNote(stringResource(if (bypassed) R.string.msg_crossfeed_bit_perfect else R.string.msg_crossfeed))
     }
 }
 

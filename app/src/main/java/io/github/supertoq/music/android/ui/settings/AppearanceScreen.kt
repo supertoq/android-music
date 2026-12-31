@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -120,7 +119,7 @@ private val SWATCHES = NAMED_SWATCHES.map { it.first }
 internal fun accentNameOf(color: Color): Int =
     NAMED_SWATCHES.firstOrNull { it.first.toArgb() == color.toArgb() }?.second ?: R.string.label_color_custom
 
-/** The colours on offer for "Output page accent color" (on the light base each drawn darker, the white as black). */
+/** The colours on offer for "Second accent color" (on the light base each drawn darker, the white as black). */
 private val IN_MUSIC_SWATCHES = SecondAccents.map { it.color }
 
 /** Both pickers in two even rows: ten swatches each (the first accent's nine and its own colour). */
@@ -179,8 +178,14 @@ fun AppearanceScreen(onBack: () -> Unit) {
         Preview(formatOpacity, seekBarAccent)
         // Right under the preview, whose seek bar follows it, without a group title
         Column(Modifier.padding(top = 8.dp)) {
-            ColorSection(title = null, description = null) {
-                CardSwitchRow(stringResource(R.string.label_seek_bar_accent), checked = seekBarAccent, onChange = { on -> scope.launch { preferences.setSeekBarAccent(on) } })
+            SettingsGroup {
+                row { shapes ->
+                    DescribedSwitchRow(
+                        shapes, stringResource(R.string.label_seek_bar_accent), description = null,
+                        checked = seekBarAccent,
+                        onChange = { on -> scope.launch { preferences.setSeekBarAccent(on) } },
+                    )
+                }
             }
         }
         Column(Modifier.padding(top = 16.dp, bottom = 24.dp)) {
@@ -246,7 +251,7 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
         // Title, artist, album and codec label together, only as far as the player measured room below the cover
         Column {
             SettingsGroupHeader(stringResource(R.string.title_player_text_size))
-            ColorSection(title = null, description = stringResource(R.string.desc_player_text_size)) {
+            ColorSection(title = null, description = null) {
                 val top = textRoom?.coerceAtMost(PLAYER_TEXT_SCALE_RANGE.last)
                 if (top != null && top > PLAYER_TEXT_SCALE_RANGE.first) {
                     PercentSlider(
@@ -254,13 +259,13 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                         onChange = { scope.launch { preferences.setPlayerTextScale(it) } },
                     )
                 } else {
-                    PercentSlider(PLAYER_TEXT_SCALE_RANGE.first, PLAYER_TEXT_SCALE_RANGE, label = stringResource(R.string.label_player_text_size), onChange = {}, enabled = false)
-                    Text(
-                        stringResource(if (top == null) R.string.msg_player_text_unknown else R.string.msg_player_text_no_room),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    PercentSlider(
+                        PLAYER_TEXT_SCALE_RANGE.first, PLAYER_TEXT_SCALE_RANGE, label = stringResource(R.string.label_player_text_size),
+                        onChange = {}, enabled = false,
+                        note = stringResource(if (top == null) R.string.msg_player_text_unknown else R.string.msg_player_text_no_room),
                     )
                 }
+                SliderDescription(stringResource(R.string.desc_player_text_size))
             }
         }
         // Where the codec label stands, if anywhere, and how opaque its backdrop is (kept for when it shows again)
@@ -339,8 +344,9 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
         // How closely now playing follows the finger when it is swiped up out of the mini player or down to close
         Column(Modifier.padding(top = 16.dp)) {
             SettingsGroupHeader(stringResource(R.string.title_sheet_follow))
-            ColorSection(title = null, description = stringResource(R.string.desc_sheet_follow)) {
+            ColorSection(title = null, description = null) {
                 SheetFollowSlider(sheetFollow, label = stringResource(R.string.title_sheet_follow), onChange = { scope.launch { preferences.setSheetFollow(it) } })
+                SliderDescription(stringResource(R.string.desc_sheet_follow))
             }
         }
         // What shows in the app, each switched on or off here, in this order: the star button on the cover in Now
@@ -375,7 +381,7 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
     }
 }
 
-/** A setting's title (if any), its description (if any) and its choices, together on a dark grey card. */
+/** A setting's title (if any), its description (if any) and its choices, together on a dark grey card; the texts as a row's. */
 @Composable
 private fun ColorSection(title: String?, description: String?, content: @Composable () -> Unit) {
     Surface(
@@ -384,19 +390,35 @@ private fun ColorSection(title: String?, description: String?, content: @Composa
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (title != null) Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { heading() })
-            if (description != null) Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (title != null) Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.semantics { heading() })
+            if (description != null) CardDescription(description)
             content()
         }
     }
 }
 
-/** The steps of [SHEET_FOLLOW_STEPS], Soft at the left and Exact at the right; saved when the finger lets go. */
+/** What a setting on a card does, under its title, in a row's supporting size. */
+@Composable
+private fun CardDescription(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** What a slider on a card does, under it, small like the note under a group. */
+@Composable
+private fun SliderDescription(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** The steps of [SHEET_FOLLOW_STEPS], over them Soft at the left and Exact at the right; saved when the finger lets go. */
 @Composable
 private fun SheetFollowSlider(saved: Int, label: String, onChange: (Int) -> Unit) {
     val range = SHEET_FOLLOW_STEPS.first.toFloat()..SHEET_FOLLOW_STEPS.last.toFloat()
     val slider = remember(saved) { SliderState(value = saved.toFloat(), steps = SHEET_FOLLOW_STEPS.count() - 2, trackRange = range) }
     Column {
+        Row(Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.label_sheet_follow_soft), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.label_sheet_follow_exact), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+        }
         Slider(
             state = slider,
             onValueChange = { slider.value = it.roundToInt().toFloat() },
@@ -405,16 +427,13 @@ private fun SheetFollowSlider(saved: Int, label: String, onChange: (Int) -> Unit
             track = { ThickTrack(it, range, stops = SHEET_FOLLOW_STEPS.count()) },
             modifier = Modifier.semantics { contentDescription = label },
         )
-        Row(Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.label_sheet_follow_soft), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.label_sheet_follow_exact), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
     }
 }
 
 /**
  * A percentage over [range] in whole percent with no stops on the track (the codec label's backdrop opacity, the
- * player text size); saved when the finger lets go. Switched off ([enabled] false) it stands at the start, greyed.
+ * player text size); saved when the finger lets go. Switched off ([enabled] false) it stands at the start, greyed, with
+ * the reason in [note] between label and slider.
  */
 @Composable
 private fun PercentSlider(
@@ -424,6 +443,7 @@ private fun PercentSlider(
     onChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    note: String? = null,
 ) {
     val track = range.first.toFloat()..range.last.toFloat()
     val slider = remember(saved, range) { SliderState(value = saved.coerceIn(range).toFloat(), trackRange = track) }
@@ -437,6 +457,7 @@ private fun PercentSlider(
                 color = textColor,
             )
         }
+        note?.let { CardDescription(it) }
         Slider(
             state = slider,
             enabled = enabled,
@@ -449,19 +470,6 @@ private fun PercentSlider(
     }
 }
 
-/** A switch on a card: its text, and the switch at the end; the whole row switches it. */
-@Composable
-private fun CardSwitchRow(text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // In the text colour, white on dark
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f).padding(end = 16.dp))
-        Switch(checked = checked, onCheckedChange = null)
-    }
-}
-
 /** Where the preview's seek bar stands: well inside, so both its parts show. */
 private const val PREVIEW_SEEK = 0.4f
 
@@ -471,16 +479,16 @@ private const val PREVIEW_VOLUME = 0.35f
 /** How wide the previews of the volume slider are: about three quarters of the real one, beside the longest label. */
 private val PREVIEW_WIDTH = 150.dp
 
-/** A switch as a row of its group, as Playback has them, with its label and what it does (Tint the system bars, Queue swipe, Visibility). */
+/** A switch as a row of its group, as Playback has them, with its label and, if any, what it does (Theming, Queue swipe, Visibility). */
 @Composable
-private fun DescribedSwitchRow(shapes: ListItemShapes, label: String, description: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun DescribedSwitchRow(shapes: ListItemShapes, label: String, description: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
     SegmentedListItem(
         checked = checked,
         onCheckedChange = onChange,
         shapes = shapes,
         colors = settingsRowColors(),
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },
-        supportingContent = { Text(description) },
+        supportingContent = description?.let { { Text(it) } },
     ) {
         Text(label)
     }
