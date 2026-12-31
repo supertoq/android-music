@@ -263,8 +263,8 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                     CardDescription(stringResource(if (top == null) R.string.msg_player_text_unknown else R.string.msg_player_text_no_room))
                     PercentSlider(PLAYER_TEXT_SCALE_RANGE.first, PLAYER_TEXT_SCALE_RANGE, label = stringResource(R.string.label_player_text_size), onChange = {}, enabled = false)
                 }
-                SliderDescription(stringResource(R.string.desc_player_text_size))
             }
+            SettingsNote(stringResource(R.string.desc_player_text_size), modifier = Modifier.padding(top = 8.dp))
         }
         // Where the codec label stands, if anywhere, and how opaque its backdrop is (kept for when it shows again)
         Column(Modifier.padding(top = 16.dp)) {
@@ -326,26 +326,28 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                     }
                 }
             }
+            SettingsNote(stringResource(R.string.desc_volume_slider), modifier = Modifier.padding(top = 8.dp))
         }
         // A swipe up under the play button in Now playing opens the queue (off by default)
         Column(Modifier.padding(top = 16.dp)) {
             SettingsGroup(stringResource(R.string.title_queue_swipe)) {
                 row { shapes ->
                     DescribedSwitchRow(
-                        shapes, stringResource(R.string.label_queue_swipe), stringResource(R.string.desc_queue_swipe),
+                        shapes, stringResource(R.string.label_queue_swipe), description = null,
                         checked = queueSwipe,
                         onChange = { on -> scope.launch { preferences.setQueueSwipe(on) } },
                     )
                 }
             }
+            SettingsNote(stringResource(R.string.desc_queue_swipe), modifier = Modifier.padding(top = 8.dp))
         }
         // How closely now playing follows the finger when it is swiped up out of the mini player or down to close
         Column(Modifier.padding(top = 16.dp)) {
             SettingsGroupHeader(stringResource(R.string.title_sheet_follow))
             ColorSection(title = null, description = null) {
                 SheetFollowSlider(sheetFollow, label = stringResource(R.string.title_sheet_follow), onChange = { scope.launch { preferences.setSheetFollow(it) } })
-                SliderDescription(stringResource(R.string.desc_sheet_follow))
             }
+            SettingsNote(stringResource(R.string.desc_sheet_follow), modifier = Modifier.padding(top = 8.dp))
         }
         // What shows in the app, each switched on or off here, in this order: the star button on the cover in Now
         // playing (starring stays in its three-dot menu), the pictures at the top of artist and genre pages, the
@@ -399,12 +401,6 @@ private fun ColorSection(title: String?, description: String?, content: @Composa
 @Composable
 private fun CardDescription(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
-/** What a slider on a card does, under it, small like the note under a group. */
-@Composable
-private fun SliderDescription(text: String) {
-    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /** The steps of [SHEET_FOLLOW_STEPS], over them Soft at the left and Exact at the right; saved when the finger lets go. */

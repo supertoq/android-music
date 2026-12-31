@@ -422,6 +422,7 @@
     <string name="label_volume_slider_scale">Scale</string>
     <string name="label_volume_slider_segments">Segments</string>
     <string name="label_volume_ticks">Ticks on each mark</string>
+    <string name="desc_volume_slider">Look of the volume slider in Now playing and short vibrations on its marks</string>
     <string name="desc_cover_star">Star the track with one tap</string>
     <string name="label_cover_star">Star button on the cover</string>
     <string name="desc_sample_guard">Pauses before invalid audio turns into loud noise</string>
@@ -448,22 +449,22 @@
     <string name="label_lyrics_add_folder">Add folder</string>
     <string name="desc_lyrics_add_folder">Not available yet</string>
     <string name="desc_lyrics_files">Put the .lrc file in the album folder or in a folder named LRC inside it.\nName the file \u201cArtist-Title.lrc\u201d. In the LRC folder the track number works too: 01.lrc, or 02-03.lrc for disc 2, track 3.</string>
-    <string name="label_lyrics_enabled">Show lyrics</string>
+    <string name="label_lyrics_enabled">Use lyrics</string>
     <string name="title_lyrics_display">Lyrics on the cover</string>
     <string name="label_lyrics_text_size">Text size</string>
     <string name="label_lyrics_opacity">Background opacity</string>
     <string name="desc_lyrics_opacity">The background over the cover follows the theme: white on light, black on dark</string>
     <string name="label_percent">%1$d %%</string>
-    <string name="desc_lyrics_player">In Now playing, choose Lyrics in the three-dot menu: the text runs along with the track over the cover. Tap it to hide it. It is off after every start.</string>
+    <string name="desc_lyrics_player">In Now playing, choose Lyrics in the three-dot menu. The text moves with the track. Tap it to hide it. After every app start it is hidden again.</string>
     <string name="title_appearance_base">Theme</string>
     <string name="title_appearance_preview">Preview</string>
     <string name="title_format_label">Codec label</string>
     <string name="desc_format_label">Set the codec label position in Now playing.</string>
     <string name="title_queue_swipe">Queue swipe</string>
-    <string name="label_queue_swipe">Swipe up to open the queue</string>
-    <string name="desc_queue_swipe">Below the play button</string>
+    <string name="label_queue_swipe">Swipe up for queue</string>
+    <string name="desc_queue_swipe">Opens the queue when you swipe up below the play button in Now playing</string>
     <string name="title_sheet_follow">Now playing swipe</string>
-    <string name="desc_sheet_follow">How closely the sheet follows your finger</string>
+    <string name="desc_sheet_follow">How closely the Now playing sheet follows your finger</string>
     <string name="label_sheet_follow_soft">Soft</string>
     <string name="label_sheet_follow_exact">Exact</string>
     <string name="label_format_off">Off</string>
@@ -484,7 +485,7 @@
     <string name="desc_appearance_icon">The app\'s screen will close when you switch</string>
     <string name="title_color_customization">Color customization</string>
     <string name="title_accent_1">Accent color</string>
-    <string name="desc_accent_1">Gives its color to the codec label, the equalizer curve and the progress bars</string>
+    <string name="desc_accent_1">Colors the codec label, the equalizer curve and the progress bars</string>
     <string name="title_accent_2">Second accent color</string>
     <string name="desc_accent_2">Highlights sound changes in Output</string>
     <string name="content_description_accent_custom">Enter a color of your own</string>
@@ -515,7 +516,7 @@
     <string name="title_license_attribution" translatable="false">Origin and attribution</string>
     <string name="msg_license_attribution_origin" translatable="false">This app is a modified continuation of Music by HKr and is based on the source code of version 0.3.5, which is available at:</string>
     <string name="msg_license_attribution_rights" translatable="false">The original work and its authorship belong to HKr, who published it under the GNU General Public License, version 3. This modified version builds on that work with respect and gratitude, and keeps its license, its copyright notices and its attribution intact.</string>
-    <string name="msg_license_attribution_changes" translatable="false">Modified in 2026 by supertoq. The changes are described in the commit history at %1$s. They are marked by this notice as section 5 of the license requires and are released under the same license, whose text follows below.</string>
+    <string name="msg_license_attribution_changes" translatable="false">Modified in 2026 by supertoq.\nThe changes are described in the commit history at %1$s. They are marked by this notice as section 5 of the license requires and are released under the same license, whose text follows below.</string>
     <string name="title_about_source">Source code</string>
     <string name="msg_no_browser">No app to open the link</string>
     <string name="whats_new_title">What\'s new</string>
@@ -555,7 +556,7 @@
     <string name="label_skip_off">Off</string>
     <string name="label_skip_value">%d s</string>
     <string name="label_shorter_than">Shorter than %d s</string>
-    <string name="msg_skip_short_explain">Leaves out sounds, jingles and voice notes kept in your music folders. They show on each folder\'s page.</string>
+    <string name="msg_skip_short_explain">Leaves out sounds, jingles and voice notes kept in your music folders. They are listed on each folder\'s page.</string>
     <string name="title_skipped_short">Too short</string>
     <string name="msg_skipped_short">Shorter than %1$d s (%2$s)</string>
     <!-- Settings v2: backup and restore, first-run wizard -->
@@ -626,7 +627,7 @@
     <string name="label_tech_dsd">%1$s %2$s MHz</string>
     <string name="title_dsd">DSD</string>
     <string name="label_dsd_pcm_rate">PCM sample rate</string>
-    <string name="msg_dsd_pcm_rate">DSD files are converted to PCM for playback. The higher rate keeps more of the range above 20 kHz and takes more work from the device. It applies from the next track.</string>
+    <string name="msg_dsd_pcm_rate">DSD files are converted to PCM for playback. The higher rate keeps more of the range above 20 kHz and is more demanding for the device. It applies from the next track.</string>
     <string name="label_khz">%s kHz</string>
     <!-- Equalizer (SPEC-equalizer) -->
     <string name="title_equalizer">Equalizer</string>
@@ -755,7 +756,7 @@
     <string name="msg_crossfeed">Crossfeed mixes part of each stereo channel into the opposite ear to simulate a speaker-like sound when listening through headphones.</string>
     <string name="msg_crossfeed_bit_perfect">Bypassed while bit-perfect is on: the DAC gets the file unchanged.</string>
     <string name="label_like_other_devices">Same as other devices</string>
-    <string name="msg_device_preset">The preset this device uses when music plays on it. Its values are changed on the Equalizer page while the device plays.</string>
+    <string name="msg_device_preset">The preset this device uses when music plays on it. Change its values on the Equalizer page while it is playing.</string>
     <string name="msg_device_preset_eq_off">The equalizer is off. Switch it on to use the preset.</string>
     <string name="msg_other_formats_mixer">Files in other formats play through the system mixer.</string>
     <string name="msg_connect_for_formats">Connect %s to see the formats it plays bit-perfect.</string>
@@ -813,7 +814,7 @@
     </plurals>
     <string name="button_reset">Reset</string>
     <string name="msg_level">The sample peak of each channel after ReplayGain, Equalizer and Crossfeed, before the volume control. Above 0 dBFS the device\'s conversion clips; if it goes over often, check the equalizer\'s pre-amp and the ReplayGain settings.</string>
-    <string name="msg_level_file">Bit-perfect: the level as it is in the file, nothing in Music changes it.</string>
+    <string name="msg_level_file">Bit-perfect: the level exactly as in the file, unchanged by Music.</string>
     <string name="label_stage_volume">System volume</string>
     <string name="label_skipped_bit_perfect">Skipped (bit-perfect)</string>
     <string name="label_gain_album">%1$s dB (album)</string>
@@ -888,7 +889,7 @@
     <string name="title_player_widget">Player widget</string>
     <string name="label_widget_background">Background</string>
     <string name="label_widget_opacity">Opacity</string>
-    <string name="desc_widget_opacity">How much of the black shows over the wallpaper</string>
+    <string name="desc_widget_opacity">How strongly the black covers the wallpaper</string>
     <!-- A track the player couldn't play and skipped (or stopped at); %1$s the track's title, %2$s the format's name (ALAC, MP2) -->
     <string name="error_play_no_decoder"><![CDATA[Couldn\'t play <b>%1$s</b>: %2$s isn\'t supported on this device.]]></string>
     <string name="error_play_no_decoder_unknown"><![CDATA[Couldn\'t play <b>%1$s</b>: its format isn\'t supported on this device.]]></string>

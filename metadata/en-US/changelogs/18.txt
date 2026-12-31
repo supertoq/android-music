@@ -20,5 +20,5 @@ Changes:
 - Cassette drawing on the Search page.
 - Artist names on the album page underlined, each opens its own artist page.
 - Pre-amp of the Default equalizer preset lowered to -1.1 dB.
-- Cassette widget reworked.
+- Cassette widget reworked, with printed arrows for previous, play/pause and next.
 - Small general adjustments and text corrections.

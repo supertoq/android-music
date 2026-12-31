@@ -33,7 +33,6 @@ import io.github.supertoq.music.android.lyricsStep
 import io.github.supertoq.music.android.MusicApplication
 import io.github.supertoq.music.android.R
 import io.github.supertoq.music.android.ui.components.RingThumb
-import io.github.supertoq.music.android.ui.components.SettingsDescription
 import io.github.supertoq.music.android.ui.components.SettingsGroup
 import io.github.supertoq.music.android.ui.components.SettingsNote
 import io.github.supertoq.music.android.ui.components.SettingsPage
@@ -57,20 +56,22 @@ fun LyricsSettingsScreen(onBack: () -> Unit) {
         val scale = scaleRead ?: return@SettingsPage
         val opacity = opacityRead ?: return@SettingsPage
         val enabled = enabledRead ?: return@SettingsPage
-        SettingsGroup {
-            row { shapes ->
-                SegmentedListItem(
-                    checked = enabled,
-                    onCheckedChange = { on -> scope.launch { preferences.setLyricsEnabled(on) } },
-                    shapes = shapes,
-                    colors = settingsRowColors(),
-                    trailingContent = { Switch(checked = enabled, onCheckedChange = null) },
-                ) {
-                    Text(stringResource(R.string.label_lyrics_enabled))
+        Column {
+            SettingsGroup {
+                row { shapes ->
+                    SegmentedListItem(
+                        checked = enabled,
+                        onCheckedChange = { on -> scope.launch { preferences.setLyricsEnabled(on) } },
+                        shapes = shapes,
+                        colors = settingsRowColors(),
+                        trailingContent = { Switch(checked = enabled, onCheckedChange = null) },
+                    ) {
+                        Text(stringResource(R.string.label_lyrics_enabled))
+                    }
                 }
             }
+            SettingsNote(stringResource(R.string.desc_lyrics_page), modifier = Modifier.padding(top = 8.dp))
         }
-        SettingsDescription(stringResource(R.string.desc_lyrics_page))
         Column {
             SettingsGroup(stringResource(R.string.title_lyrics_locations)) {
                 row { shapes ->
