@@ -259,11 +259,9 @@ fun DisplayBehaviorScreen(onBack: () -> Unit) {
                         onChange = { scope.launch { preferences.setPlayerTextScale(it) } },
                     )
                 } else {
-                    PercentSlider(
-                        PLAYER_TEXT_SCALE_RANGE.first, PLAYER_TEXT_SCALE_RANGE, label = stringResource(R.string.label_player_text_size),
-                        onChange = {}, enabled = false,
-                        note = stringResource(if (top == null) R.string.msg_player_text_unknown else R.string.msg_player_text_no_room),
-                    )
+                    // Why the slider is off, over its label
+                    CardDescription(stringResource(if (top == null) R.string.msg_player_text_unknown else R.string.msg_player_text_no_room))
+                    PercentSlider(PLAYER_TEXT_SCALE_RANGE.first, PLAYER_TEXT_SCALE_RANGE, label = stringResource(R.string.label_player_text_size), onChange = {}, enabled = false)
                 }
                 SliderDescription(stringResource(R.string.desc_player_text_size))
             }
@@ -397,7 +395,7 @@ private fun ColorSection(title: String?, description: String?, content: @Composa
     }
 }
 
-/** What a setting on a card does, under its title, in a row's supporting size. */
+/** A setting's description on a card, in a row's supporting size. */
 @Composable
 private fun CardDescription(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -432,8 +430,7 @@ private fun SheetFollowSlider(saved: Int, label: String, onChange: (Int) -> Unit
 
 /**
  * A percentage over [range] in whole percent with no stops on the track (the codec label's backdrop opacity, the
- * player text size); saved when the finger lets go. Switched off ([enabled] false) it stands at the start, greyed, with
- * the reason in [note] between label and slider.
+ * player text size); saved when the finger lets go. Switched off ([enabled] false) it stands at the start, greyed.
  */
 @Composable
 private fun PercentSlider(
@@ -443,7 +440,6 @@ private fun PercentSlider(
     onChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    note: String? = null,
 ) {
     val track = range.first.toFloat()..range.last.toFloat()
     val slider = remember(saved, range) { SliderState(value = saved.coerceIn(range).toFloat(), trackRange = track) }
@@ -457,7 +453,6 @@ private fun PercentSlider(
                 color = textColor,
             )
         }
-        note?.let { CardDescription(it) }
         Slider(
             state = slider,
             enabled = enabled,
