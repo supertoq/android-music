@@ -27,8 +27,8 @@ object WidgetBitmaps {
      * The Playlist widget's picture: a compact cassette of the classic kind, with no maker's name – a smoky shell
      * the wallpaper shows through, screws, a white label with [name] written on it by hand ([hand], the Caveat
      * font), a band in [band] (CassetteBands) with the window and the two reels, LOW NOISE, 60 and three arrows printed on
-     * it – the 60 white on a dark band, dark on a light one. The tape is always wound half on each reel. Without
-     * [teeth] the reels lack theirs: the widget then turns them over the picture. Drawn on a canvas of 1000 × 640
+     * it – the 60 and the arrows white on a dark band, dark on a light one. The tape is always wound half on each reel.
+     * Without [teeth] the reels lack theirs: the widget then turns them over the picture. Drawn on a canvas of 1000 × 640
      * units, [width] pixels wide.
      */
     fun cassette(name: String, width: Int, hand: Typeface?, band: Int = CassetteBands.DEFAULT, teeth: Boolean = true): Bitmap {
@@ -111,10 +111,10 @@ object WidgetBitmaps {
         }
         canvas.drawText(PRINT_KIND, 84f, 420f, print)
         // What the widget's three zones do, as cassettes had it printed: back and on beside the window, below it the
-        // way the tape runs
+        // way the tape runs; in the 60's colour
+        print.color = if (CassetteBands.light(band)) PRINT_DARK else Color.WHITE
         canvas.drawPath(printedArrows(), print)
         print.apply {
-            color = if (CassetteBands.light(band)) PRINT_DARK else Color.WHITE
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
             textSize = 96f
             textAlign = Paint.Align.RIGHT
